@@ -10,9 +10,9 @@ import {
 } from 'lucide-react';
 import facts from '../../data/facts.json';
 import type { Fact, ResolvedEvent } from '../types';
-import { formatRange, ddayLabel, CAT_LABEL } from '../lib/format';
+import { formatRange, CAT_LABEL } from '../lib/format';
 import { whyNow } from '../lib/engine';
-import { StatusBadge, CatChip, Disclaimer, SourceFooter, ddayClass } from './EventBits';
+import { StatusBadge, CatChip, Disclaimer, SourceFooter, ddayClass, ddayText } from './EventBits';
 import { useTimeline } from '../lib/useTimeline';
 import { useApp } from '../lib/store';
 
@@ -100,7 +100,7 @@ export default function EventDetailModal({
           </div>
           <div className="kv">
             <span className="k">남은 기간</span>
-            <span className={`v num ${ddayClass(event)}`}>{ddayLabel(event.daysLeft)}</span>
+            <span className={`v num ${ddayClass(event)}`}>{ddayText(event)}</span>
           </div>
           {event.where && (
             <div className="kv">

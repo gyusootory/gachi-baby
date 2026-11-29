@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Baby, CalendarDays, ChevronLeft } from 'lucide-react';
 import { useApp } from '../lib/store';
+import { DateSelect } from '../components/DateSelect';
 
 const REGIONS = [
   '남양주시',
@@ -115,14 +116,11 @@ export default function Onboarding() {
           </div>
           <div className="field">
             <label htmlFor="birth">{mode === 'due' ? '출생예정일' : '생년월일'}</label>
-            <input
-              id="birth"
-              type="date"
-              className="input num"
+            <DateSelect
               value={date}
-              max={mode === 'birth' ? today : undefined}
-              min={mode === 'due' ? today : '2000-01-01'}
-              onChange={(e) => setDate(e.target.value)}
+              onChange={setDate}
+              minYear={new Date().getFullYear() - 8}
+              maxYear={new Date().getFullYear() + (mode === 'due' ? 3 : 0)}
             />
           </div>
           <p className="tiny">

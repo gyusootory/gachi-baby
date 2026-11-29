@@ -3,6 +3,7 @@ import facts from '../../data/facts.json';
 import type { Cat, Fact, ResolvedEvent } from '../types';
 import { CAT_LABEL, CAT_SHORT, STATUS_LABEL, ddayLabel, formatRange } from '../lib/format';
 import { whyNow } from '../lib/engine';
+import { diffDays, todayISO } from '../lib/date';
 
 const FACTS = facts as Record<string, Fact>;
 
@@ -41,6 +42,16 @@ export function TentativeBadge() {
   return <span className="badge badge-tentative">미확정</span>;
 }
 
+/** 예정된 일은 '시작까지' 남은 날을 보여준다. D-612 같은 오해를 막는다. */
+export function ddayText(e: ResolvedEvent): string {
+  if (e.status === 'upcoming') {
+    const n = diffDays(todayISO(), e.fromISO);
+    if (n <= 0) return '오늘 시작';
+    return `시작 D-${n}`;
+  }
+  return ddayLabel(e.daysLeft);
+}
+
 export function ddayClass(e: ResolvedEvent): string {
   if (e.status === 'overdue') return 'dday danger';
   if (e.status === 'closing') return 'dday warn';
@@ -71,7 +82,7 @@ export function TopCard({
           {event.tentative ? <TentativeBadge /> : null}
           {event.status === 'done' ? <span className="badge badge-done">완료</span> : null}
         </span>
-        <span className={`${ddayClass(event)} num`}>{ddayLabel(event.daysLeft)}</span>
+        <span className={`${ddayClass(event)} num`}>{ddayText(event)}</span>
       </div>
       <h3>{event.title}</h3>
       <p className="why">{whyNow(event)}</p>
@@ -117,7 +128,7 @@ export function EventRow({
       </div>
       <div className="right">
         <StatusBadge event={event} />
-        <span className="tiny num">{ddayLabel(event.daysLeft)}</span>
+        <span className="tiny num">{ddayText(event)}</span>
       </div>
     </button>
   );

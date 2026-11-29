@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ChevronLeft, RotateCcw, Save } from 'lucide-react';
 import { useApp } from '../lib/store';
 import { useToast } from '../lib/toast';
+import { DateSelect } from '../components/DateSelect';
 
 const REGIONS = [
   '남양주시',
@@ -77,12 +78,11 @@ export default function Settings() {
 
           <div className="field">
             <label htmlFor="s-birth">{isDueDate ? '출생예정일(또는 실제 생년월일)' : '생년월일'}</label>
-            <input
-              id="s-birth"
-              type="date"
-              className="input num"
+            <DateSelect
               value={birthDate}
-              onChange={(e) => setBirthDate(e.target.value)}
+              onChange={setBirthDate}
+              minYear={new Date().getFullYear() - 8}
+              maxYear={new Date().getFullYear() + 3}
             />
           </div>
 
