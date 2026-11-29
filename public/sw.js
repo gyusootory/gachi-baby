@@ -1,5 +1,5 @@
 // 가치육아 오프라인 캐시 — 네트워크 우선, 실패하면 캐시
-const CACHE = 'gachi-baby-v3';
+const CACHE = 'gachi-baby-v3-2026-11-29';
 const SHELL = [
   '/',
   '/index.html',
@@ -36,7 +36,8 @@ self.addEventListener('fetch', (event) => {
 
   if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(req)
+      // 화면 껍데기는 항상 네트워크에서 새로 받는다(배포 직후 옛 화면이 남지 않게)
+      fetch(req, { cache: 'no-store' })
         .then((res) => {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put('/index.html', copy)).catch(() => undefined);
