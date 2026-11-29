@@ -108,7 +108,6 @@ export default function Timeline() {
   const pastMonths = months.filter((m) => m < currentMonth);
   const pastCount = pastMonths.reduce((n, m) => n + (groups.get(m)?.length ?? 0), 0);
   const event = events.find((e) => e.id === selected) ?? null;
-  const autoOpen = status !== 'all';
 
   const toggle = (e: ResolvedEvent) => {
     setCheck(e.id, !e.done);
