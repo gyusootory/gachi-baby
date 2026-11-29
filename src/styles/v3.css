@@ -124,11 +124,6 @@ body {
   letter-spacing: -0.045em;
 }
 
-.hero-big.num {
-  /* 큰 제목은 Pretendard 로 (DM Mono 는 굵은 weight 가 없어 합성 굵기가 된다) */
-  font-family: inherit;
-}
-
 .hero-meta {
   margin: 3px 0 0;
   font-size: 12.5px;
