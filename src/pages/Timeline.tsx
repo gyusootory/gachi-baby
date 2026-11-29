@@ -145,20 +145,20 @@ export default function Timeline() {
               </button>
             ))}
           </div>
+        </div>
 
-          <div className="filters" role="tablist" aria-label="카테고리 필터">
-            {FILTERS.map((f) => (
-              <button
-                key={f.key}
-                type="button"
-                className="filter-chip"
-                aria-pressed={cat === f.key}
-                onClick={() => setCat(f.key)}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
+        <div className="filters" role="tablist" aria-label="카테고리 필터">
+          {FILTERS.map((f) => (
+            <button
+              key={f.key}
+              type="button"
+              className="filter-chip"
+              aria-pressed={cat === f.key}
+              onClick={() => setCat(f.key)}
+            >
+              {f.label}
+            </button>
+          ))}
         </div>
 
         <p className="tiny timeline-hint">
