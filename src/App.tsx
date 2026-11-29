@@ -20,8 +20,15 @@ function BottomNav() {
     <nav className="bottom-nav" aria-label="주요 메뉴">
       {items.map(({ to, label, icon: Icon }) => (
         <NavLink key={to} to={to} className="nav-item">
-          <Icon size={22} strokeWidth={2.2} />
-          <span>{label}</span>
+          {({ isActive }) => (
+            <>
+              <span className={`nav-ico ${isActive ? 'is-on' : ''}`} aria-hidden>
+                <Icon size={21} strokeWidth={isActive ? 2.5 : 2.1} />
+              </span>
+              <span className="nav-label">{label}</span>
+              <i className={`nav-marker ${isActive ? 'is-on' : ''}`} aria-hidden />
+            </>
+          )}
         </NavLink>
       ))}
     </nav>

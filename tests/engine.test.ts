@@ -12,7 +12,19 @@ import {
   resolve,
   toISO,
 } from '../src/lib/date';
-import { resolveEvent, scoreEvent, topThree, rankNow, closingSoon, moneyItems, moneySoon } from '../src/lib/engine';
+import {
+  resolveEvent,
+  scoreEvent,
+  topThree,
+  rankNow,
+  closingSoon,
+  moneyItems,
+  moneySoon,
+  filterByPhase,
+  missedDeadlines,
+  phaseCounts,
+  phaseOf,
+} from '../src/lib/engine';
 import { buildICS, countValarms } from '../src/lib/ics';
 import { busyDays, dayDots, dayItems, monthGrid, shiftMonth, todayParts } from '../src/lib/calendar';
 import { CAT_LABEL, CAT_ORDER } from '../src/lib/format';
@@ -267,5 +279,59 @@ describe('캘린더 달력', () => {
       mk('d', '2026-11-07', '2026-11-07', 'CAR', true),
     ];
     expect(busyDays(evs, 2026, 10)).toBe(4);
+  });
+});
+
+
+describe('타임라인 3구분 (예정 · 놓침 · 완료)', () => {
+  const all = (today: string, checks: Record<string, number> = {}) =>
+    seeds.map((s) => resolveEvent(s, TORI, today, checks));
+
+  it('기한 전·진행 중·마감 임박은 모두 예정', () => {
+    expect(phaseOf(resolved('vac_rota1', '2027-01-10'))).toBe('planned'); // upcoming
+    expect(phaseOf(resolved('vac_rota1', '2027-04-01'))).toBe('planned'); // open
+    expect(phaseOf(resolved('vac_rota1', '2027-05-15'))).toBe('planned'); // closing
+  });
+
+  it('기한이 지났고 완료하지 않았으면 놓침', () => {
+    expect(phaseOf(resolved('vac_rota1', '2027-05-18'))).toBe('missed');
+    expect(phaseOf(resolved('vac_rota1', '2028-01-01'))).toBe('missed');
+  });
+
+  it('완료 체크가 있으면 기한이 지나도 완료', () => {
+    expect(phaseOf(resolved('vac_rota1', '2028-01-01', { vac_rota1: 1 }))).toBe('done');
+    expect(phaseOf(resolved('vac_rota1', '2027-01-01', { vac_rota1: 1 }))).toBe('done');
+  });
+
+  it('세 구분 합계가 전체 개수와 같다(겹침·누락 없음)', () => {
+    for (const today of ['2026-11-29', '2027-05-10', '2028-08-20', '2031-03-01']) {
+      const events = all(today);
+      const counts = phaseCounts(events);
+      expect(counts.planned + counts.missed + counts.done).toBe(events.length);
+      expect(filterByPhase(events, 'planned').length).toBe(counts.planned);
+      expect(filterByPhase(events, 'missed').length).toBe(counts.missed);
+      expect(filterByPhase(events, 'done').length).toBe(counts.done);
+    }
+  });
+
+  it('놓침 수치는 홈의 놓친 마감(missedDeadlines)과 100% 일치한다', () => {
+    const checks = { admin_birth_report: 1, vac_rota1: 1, chk_1: 1 };
+    for (const today of ['2026-12-01', '2027-05-18', '2028-02-02', '2029-06-30']) {
+      const events = all(today, checks);
+      expect(phaseCounts(events).missed).toBe(missedDeadlines(events).length);
+      expect(filterByPhase(events, 'missed').map((e) => e.id).sort()).toEqual(
+        missedDeadlines(events).map((e) => e.id).sort()
+      );
+    }
+  });
+
+  it('완료로 체크하면 놓침이 줄고 완료가 늘어난다', () => {
+    const today = '2028-02-02';
+    const before = phaseCounts(all(today));
+    const missedOne = all(today).find((e) => phaseOf(e) === 'missed')!;
+    const after = phaseCounts(all(today, { [missedOne.id]: 1 }));
+    expect(after.missed).toBe(before.missed - 1);
+    expect(after.done).toBe(before.done + 1);
+    expect(after.planned).toBe(before.planned);
   });
 });

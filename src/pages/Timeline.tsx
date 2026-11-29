@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { ChevronDown, ChevronUp, ListChecks } from 'lucide-react';
 import { useTimeline } from '../lib/useTimeline';
-import { monthGroups } from '../lib/engine';
+import { filterByPhase, monthGroups, phaseCounts, phaseOf } from '../lib/engine';
 import { ageInMonths, addMonths, parseDate, toISO } from '../lib/date';
-import { CAT_LABEL, CAT_ORDER, formatDate } from '../lib/format';
-import type { Cat, ResolvedEvent } from '../types';
+import { CAT_LABEL, CAT_ORDER, PHASE_LABEL, formatDate } from '../lib/format';
+import type { Cat, Phase, ResolvedEvent } from '../types';
 import { EventRow } from '../components/EventBits';
 import EventDetailModal from '../components/EventDetailModal';
 import { useToast } from '../lib/toast';
@@ -15,6 +16,22 @@ const FILTERS: { key: 'ALL' | Cat; label: string }[] = [
   ...CAT_ORDER.map((c) => ({ key: c, label: CAT_LABEL[c] })),
 ];
 
+type StatusKey = 'all' | Phase;
+
+const STATUS_TABS: { key: StatusKey; label: string }[] = [
+  { key: 'all', label: '전체' },
+  { key: 'planned', label: PHASE_LABEL.planned },
+  { key: 'missed', label: PHASE_LABEL.missed },
+  { key: 'done', label: PHASE_LABEL.done },
+];
+
+const EMPTY_TEXT: Record<StatusKey, string> = {
+  all: '이 카테고리에는 일정이 없어요.',
+  planned: '앞으로 할 일이 없어요. 다음 일정은 전체에서 볼 수 있어요.',
+  missed: '놓친 일정이 없어요. 잘하고 계세요.',
+  done: '아직 완료한 일정이 없어요. 카드 오른쪽 동그라미를 눌러 보세요.',
+};
+
 export default function Timeline() {
   const { child, today, events } = useTimeline();
   const { setCheck } = useApp();
@@ -22,8 +39,17 @@ export default function Timeline() {
   const [cat, setCat] = useState<'ALL' | Cat>('ALL');
   const [selected, setSelected] = useState<string | null>(null);
   const [showPast, setShowPast] = useState(false);
+  const [params, setParams] = useSearchParams();
   const currentRef = useRef<HTMLDivElement | null>(null);
   const scrolled = useRef(false);
+
+  const rawStatus = params.get('status');
+  const status: StatusKey =
+    rawStatus === 'planned' || rawStatus === 'missed' || rawStatus === 'done' ? rawStatus : 'all';
+  const setStatus = (next: StatusKey) => {
+    setParams(next === 'all' ? {} : { status: next }, { replace: true });
+    scrolled.current = true;
+  };
 
   const currentMonth = useMemo(() => {
     if (!child) return 0;
@@ -31,18 +57,30 @@ export default function Timeline() {
     return Math.max(0, ageInMonths(child.birthDate, today));
   }, [child, today]);
 
-  const filtered = useMemo(
+  const counts = useMemo(() => phaseCounts(events), [events]);
+
+  const inCat = useMemo(
     () => (cat === 'ALL' ? events : events.filter((e) => e.cat === cat)),
     [events, cat]
   );
+
+  const filtered = useMemo(() => filterByPhase(inCat, status), [inCat, status]);
+
+  /** 3구분 탭은 전체 기준 개수를 보여준다(카테고리 필터와 무관). */
+  const tabCount = (key: StatusKey) =>
+    key === 'all' ? events.length : counts[key];
+
   const groups = useMemo<Map<number, ResolvedEvent[]>>(
     () => (child ? monthGroups(filtered, child.birthDate) : new Map()),
     [filtered, child]
   );
-  const months = useMemo(
-    () => [...groups.keys()].filter((m) => m <= 90).sort((a, b) => a - b),
-    [groups]
-  );
+
+  const descending = status === 'missed' || status === 'done';
+
+  const months = useMemo(() => {
+    const list = [...groups.keys()].filter((m) => m <= 90).sort((a, b) => a - b);
+    return descending ? list.reverse() : list;
+  }, [groups, descending]);
 
   const [open, setOpen] = useState<Record<number, boolean>>({});
 
@@ -57,19 +95,20 @@ export default function Timeline() {
   }, [currentMonth, months]);
 
   useEffect(() => {
-    if (scrolled.current) return;
+    if (scrolled.current || status !== 'all') return;
     const t = window.setTimeout(() => {
       currentRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
       scrolled.current = true;
     }, 220);
     return () => window.clearTimeout(t);
-  }, [currentMonth]);
+  }, [currentMonth, status]);
 
   if (!child) return null;
 
   const pastMonths = months.filter((m) => m < currentMonth);
   const pastCount = pastMonths.reduce((n, m) => n + (groups.get(m)?.length ?? 0), 0);
   const event = events.find((e) => e.id === selected) ?? null;
+  const autoOpen = status !== 'all';
 
   const toggle = (e: ResolvedEvent) => {
     setCheck(e.id, !e.done);
@@ -80,52 +119,91 @@ export default function Timeline() {
     <>
       <header className="appbar">
         <div>
-          <p className="eyebrow">0세부터 7세까지</p>
+          <p className="eyebrow">0세부터 7세까지 · {events.length}개 일정</p>
           <h1>타임라인</h1>
         </div>
-        <span className="tiny num">
-          {filtered.length}/{events.length}
+        <span className="appbar-pill num">
+          완료 <b>{counts.done}</b>/{events.length}
         </span>
       </header>
 
       <main className="page" style={{ paddingTop: 0 }}>
-        <div className="filters" role="tablist" aria-label="카테고리 필터">
-          {FILTERS.map((f) => (
-            <button
-              key={f.key}
-              type="button"
-              className="filter-chip"
-              aria-pressed={cat === f.key}
-              onClick={() => setCat(f.key)}
-            >
-              {f.label}
-            </button>
-          ))}
+        <div className="tl-sticky">
+          <div className="seg-status" role="tablist" aria-label="상태 필터">
+            {STATUS_TABS.map((t) => (
+              <button
+                key={t.key}
+                type="button"
+                role="tab"
+                aria-selected={status === t.key}
+                className={`seg-item ${status === t.key ? 'is-on' : ''}`}
+                data-key={t.key}
+                onClick={() => setStatus(t.key)}
+              >
+                <span className="seg-label">{t.label}</span>
+                <span className="seg-count num">{tabCount(t.key)}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="filters" role="tablist" aria-label="카테고리 필터">
+            {FILTERS.map((f) => (
+              <button
+                key={f.key}
+                type="button"
+                className="filter-chip"
+                aria-pressed={cat === f.key}
+                onClick={() => setCat(f.key)}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <p className="tiny timeline-hint">오른쪽 동그라미를 누르면 상세 화면 없이 바로 완료돼요</p>
+        <p className="tiny timeline-hint">
+          {status === 'all'
+            ? '오른쪽 동그라미를 누르면 상세 화면 없이 바로 완료돼요'
+            : status === 'planned'
+              ? '기한이 남은 일정만 모았어요. 가까운 순서로 볼 수 있어요'
+              : status === 'missed'
+                ? '기한이 지났지만 아직 완료하지 않은 일정이에요'
+                : '완료로 표시한 일정이에요. 다시 누르면 되돌릴 수 있어요'}
+        </p>
 
-        {pastCount > 0 && (
+        {status === 'all' && pastCount > 0 && (
           <button type="button" className="past-toggle" onClick={() => setShowPast((v) => !v)}>
             {showPast ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
             {showPast ? '지난 일 접기' : `지난 일 ${pastCount}개 보기`}
           </button>
         )}
 
-        {months.length === 0 && <p className="empty">이 카테고리에는 일정이 없어요.</p>}
+        {months.length === 0 && (
+          <div className="empty-block">
+            <img src="/illust-sticker.png" alt="" width={104} height={104} className="empty-art" />
+            <p className="empty-title">{EMPTY_TEXT[status]}</p>
+            <p className="tiny">
+              {status === 'all' ? '다른 카테고리를 눌러 보세요.' : '위 탭에서 다른 상태를 볼 수 있어요.'}
+            </p>
+          </div>
+        )}
 
         {months.map((m) => {
           const isPast = m < currentMonth;
-          if (isPast && !showPast) return null;
-          const list = (groups.get(m) ?? []).slice().sort((a, b) => a.fromISO.localeCompare(b.fromISO));
-          const isOpen = open[m] ?? false;
-          const hasMissed = list.some((e) => e.status === 'overdue');
+          if (status === 'all' && isPast && !showPast) return null;
+          const list = (groups.get(m) ?? [])
+            .slice()
+            .sort((a, b) =>
+              descending ? b.fromISO.localeCompare(a.fromISO) : a.fromISO.localeCompare(b.fromISO)
+            );
+          const isOpen = open[m] ?? autoOpen;
+          const missedInGroup = list.filter((e) => phaseOf(e) === 'missed').length;
           const anchor = formatDate(toISO(addMonths(parseDate(child.birthDate), m)));
           return (
             <div
               key={m}
               className={`month ${m === currentMonth ? 'month-open' : ''}`}
-              ref={m === currentMonth ? currentRef : undefined}
+              ref={status === 'all' && m === currentMonth ? currentRef : undefined}
             >
               <button
                 type="button"
@@ -134,15 +212,20 @@ export default function Timeline() {
                 onClick={() => setOpen((prev) => ({ ...prev, [m]: !isOpen }))}
               >
                 <span className="flex flex-col items-start">
-                  <span className="age num">{m}개월</span>
-                  <span className="when">
-                    {anchor}
-                    {m === currentMonth ? ' · 지금' : ''}
+                  <span className="age num">
+                    {m}개월{m === currentMonth ? <em className="now-tag">지금</em> : null}
                   </span>
+                  <span className="when">{anchor}</span>
                 </span>
-                {hasMissed && <span className="overdue-dot" style={{ marginTop: 0 }} />}
+                {missedInGroup > 0 && (
+                  <span className="month-miss">놓침 {missedInGroup}</span>
+                )}
                 <span className="count num">{list.length}</span>
-                {isOpen ? <ChevronUp size={18} color="var(--text-weak)" /> : <ChevronDown size={18} color="var(--text-weak)" />}
+                {isOpen ? (
+                  <ChevronUp size={18} color="var(--text-weak)" />
+                ) : (
+                  <ChevronDown size={18} color="var(--text-weak)" />
+                )}
               </button>
               {isOpen && (
                 <div className="month-body">
@@ -160,9 +243,12 @@ export default function Timeline() {
           );
         })}
 
-        <p className="tiny mt-4 text-center" style={{ color: 'var(--text-weak)' }}>
-          모든 기간은 {child.birthDate} 기준 계산값이에요. 금액·기한은 공식 링크에서 다시 확인하세요.
-        </p>
+        {months.length > 0 && (
+          <p className="tiny mt-4 text-center" style={{ color: 'var(--text-weak)' }}>
+            <ListChecks size={13} style={{ display: 'inline', verticalAlign: -2, marginRight: 4 }} />
+            모든 기간은 {child.birthDate} 기준 계산값이에요. 금액·기한은 공식 링크에서 다시 확인하세요.
+          </p>
+        )}
       </main>
 
       {event && <EventDetailModal event={event} onClose={() => setSelected(null)} onToast={toast} />}

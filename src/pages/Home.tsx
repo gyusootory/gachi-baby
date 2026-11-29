@@ -1,8 +1,16 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarPlus, ChevronDown, Settings, TriangleAlert } from 'lucide-react';
+import {
+  CalendarClock,
+  CalendarPlus,
+  ChevronDown,
+  ChevronRight,
+  Settings,
+  TriangleAlert,
+  Wallet,
+} from 'lucide-react';
 import { useTimeline } from '../lib/useTimeline';
-import { closingSoon, missedDeadlines, moneyItems, rankNow } from '../lib/engine';
+import { closingSoon, missedDeadlines, moneyItems, phaseCounts, rankNow } from '../lib/engine';
 import { ageText } from '../lib/ageText';
 import { diffDays } from '../lib/date';
 import { formatKRW, formatDateKo } from '../lib/format';
@@ -27,11 +35,12 @@ export default function Home() {
   const missed = useMemo(() => missedDeadlines(events), [events]);
   const closing = useMemo(() => closingSoon(events), [events]);
   const moneyList = useMemo(() => moneyItems(events), [events]);
+  const counts = useMemo(() => phaseCounts(events), [events]);
 
   if (!child) return null;
 
   const money = moneyList.reduce((sum, e) => sum + (e.amount?.krw ?? 0), 0);
-  const done = events.filter((e) => e.done).length;
+  const done = counts.done;
   const total = events.length;
   const age = ageText(child, today);
   const stale = events.some((e) => diffDays(e.verifiedAt, today) > 180);
@@ -72,40 +81,79 @@ export default function Home() {
 
       <main className="page">
         <section className="hero">
-          <p className="name">{child.isDueDate ? '출생을 기다리는 중' : '오늘도 잘 자라고 있어요'}</p>
-          <p className="big num">{age.big}</p>
-          <p className="meta">{age.meta}</p>
-          <div className="bar">
-            <i style={{ width: `${pct}%` }} />
+          <div className="hero-top">
+            <div className="hero-main">
+              <p className="hero-eyebrow">
+                {child.isDueDate ? '출생을 기다리는 중' : '오늘도 잘 자라고 있어요'}
+              </p>
+              <p className="hero-big num">{age.big}</p>
+              <p className="hero-meta">{age.meta}</p>
+            </div>
+            <img className="hero-art" src="/illust-sticker.png" alt="" width={92} height={92} />
           </div>
-          <div className="hero-foot">
-            <span className="num">
-              완료 {done}/{total}
-            </span>
-            <span className="num">{pct}%</span>
+          <div className="hero-progress">
+            <div className="bar">
+              <i style={{ width: `${pct}%` }} />
+            </div>
+            <div className="hero-foot">
+              <span className="num">
+                완료 {done}/{total}
+              </span>
+              <span className="num hero-pct">{pct}%</span>
+            </div>
           </div>
         </section>
 
+        <nav className="phase-strip" aria-label="상태별 일정">
+          <Link to="/timeline?status=planned" className="phase-link" data-phase="planned">
+            예정 <b className="num">{counts.planned}</b>
+          </Link>
+          <Link to="/timeline?status=missed" className="phase-link" data-phase="missed">
+            놓침 <b className="num">{counts.missed}</b>
+          </Link>
+          <Link to="/timeline?status=done" className="phase-link" data-phase="done">
+            완료 <b className="num">{counts.done}</b>
+          </Link>
+        </nav>
+
         <div className="summary" role="group" aria-label="요약">
-          <button type="button" className="tile" onClick={() => setSheet('closing')}>
+          <button type="button" className="tile" data-tone="blue" onClick={() => setSheet('closing')}>
+            <span className="tile-ico">
+              <CalendarClock size={18} />
+            </span>
             <span className="tile-label">이번 주 마감</span>
             <span className="tile-value num">
               {closing.length}
               <small>건</small>
             </span>
+            <ChevronRight className="tile-arrow" size={15} />
           </button>
-          <button type="button" className="tile" onClick={() => setSheet('money')}>
+          <button type="button" className="tile" data-tone="green" onClick={() => setSheet('money')}>
+            <span className="tile-ico">
+              <Wallet size={18} />
+            </span>
             <span className="tile-label">받을 돈</span>
             <span className={`tile-value num ${money > 0 ? 'ok' : ''}`}>
               {money > 0 ? formatKRW(money) : '—'}
             </span>
+            <ChevronRight className="tile-arrow" size={15} />
           </button>
-          <button type="button" className="tile" onClick={() => setSheet('missed')}>
+          <button
+            type="button"
+            className="tile"
+            data-tone="coral"
+            data-empty={missed.length === 0}
+            onClick={() => setSheet('missed')}
+          >
+            <span className="tile-ico">
+              <TriangleAlert size={18} />
+            </span>
             <span className="tile-label">놓친 마감</span>
             <span className={`tile-value num ${missed.length ? 'danger' : ''}`}>
               {missed.length}
               <small>건</small>
             </span>
+            <ChevronRight className="tile-arrow" size={15} />
           </button>
         </div>
 
@@ -136,7 +184,8 @@ export default function Home() {
 
           {top.length === 0 ? (
             <div className="card empty-card">
-              <p className="muted" style={{ margin: 0 }}>
+              <img src="/illust-sticker.png" alt="" width={84} height={84} className="empty-art" />
+              <p className="muted" style={{ margin: '4px 0 0' }}>
                 지금 할 일이 없어요. 다음 일정은 타임라인에서 미리 볼 수 있어요.
               </p>
               <Link to="/timeline" className="btn btn-secondary mt-4">

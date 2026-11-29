@@ -1,8 +1,8 @@
 import { Check, ChevronRight } from 'lucide-react';
 import facts from '../../data/facts.json';
-import type { Cat, Fact, ResolvedEvent } from '../types';
-import { CAT_LABEL, CAT_SHORT, STATUS_LABEL, ddayLabel, formatRange } from '../lib/format';
-import { whyNow } from '../lib/engine';
+import type { Cat, Fact, Phase, ResolvedEvent } from '../types';
+import { CAT_LABEL, CAT_SHORT, PHASE_LABEL, ddayLabel, formatRange } from '../lib/format';
+import { phaseOf, whyNow } from '../lib/engine';
 import { diffDays, todayISO } from '../lib/date';
 
 const FACTS = facts as Record<string, Fact>;
@@ -23,19 +23,19 @@ export function CatChip({ cat, short = false }: { cat: Cat; short?: boolean }) {
   );
 }
 
-export function StatusBadge({ event }: { event: ResolvedEvent }) {
-  const cls =
-    event.status === 'done'
-      ? 'badge-done'
-      : event.status === 'open'
-        ? 'badge-open'
-        : event.status === 'closing'
-          ? 'badge-closing'
-          : event.status === 'overdue'
-            ? 'badge-overdue'
-            : 'badge-upcoming';
-  return <span className={`badge ${cls}`}>{STATUS_LABEL[event.status]}</span>;
+/** 예정·놓침·완료 3구분 배지 — 예정 블루, 놓침 코랄, 완료 그린 */
+export function PhaseBadge({ event, label }: { event: ResolvedEvent; label?: string }) {
+  const phase: Phase = phaseOf(event);
+  return (
+    <span className={`badge badge-${phase}`}>
+      <i aria-hidden className="badge-dot" />
+      {label ?? PHASE_LABEL[phase]}
+    </span>
+  );
 }
+
+/** 이전 이름 유지 — 상세 화면 등에서 그대로 쓴다. */
+export const StatusBadge = PhaseBadge;
 
 export function TentativeBadge() {
   return <span className="badge badge-tentative">미확정</span>;
@@ -53,7 +53,9 @@ export function ddayText(e: ResolvedEvent): string {
 }
 
 export function ddayClass(e: ResolvedEvent): string {
-  if (e.status === 'overdue') return 'dday danger';
+  const phase = phaseOf(e);
+  if (phase === 'done') return 'dday done';
+  if (phase === 'missed') return 'dday danger';
   if (e.status === 'closing') return 'dday warn';
   if (e.status === 'upcoming') return 'dday muted';
   return 'dday';
@@ -99,9 +101,11 @@ export function TopCard({
   onClick: () => void;
   onToggleCheck?: () => void;
 }) {
+  const phase = phaseOf(event);
   return (
     <div
       className={`top-card ${event.status === 'overdue' ? 'is-danger' : ''} ${event.done ? 'is-done' : ''}`}
+      data-phase={phase}
       role="button"
       tabIndex={0}
       onClick={onClick}
@@ -113,27 +117,23 @@ export function TopCard({
       }}
       aria-label={`${event.title} 자세히 보기`}
     >
+      <span className="top-rail" aria-hidden />
       <span className="rank num">{rank}</span>
       <div className="top-row">
         <span className="flex items-center gap-2">
           <CatChip cat={event.cat} short />
           {event.tentative ? <TentativeBadge /> : null}
-          {event.status === 'done' ? <span className="badge badge-done">완료</span> : null}
         </span>
-        <span className={`${ddayClass(event)} num`}>{ddayText(event)}</span>
+        <span className={`dday-chip ${ddayClass(event)} num`}>{ddayText(event)}</span>
       </div>
       <h3>{event.title}</h3>
       <p className="why">{whyNow(event)}</p>
-      {event.amount?.text && (
-        <p className="top-amount num">{event.amount.text}</p>
-      )}
+      {event.amount?.text && <p className="top-amount num">{event.amount.text}</p>}
       <div className="top-row foot">
         <span className="tiny">{event.ageLabel ?? formatRange(event.fromISO, event.toISO)}</span>
         {onToggleCheck ? (
-          <span className="flex items-center gap-1.5">
-            <span className="tiny" style={{ color: 'var(--text-sub)' }}>
-              {event.done ? '완료됨' : '완료'}
-            </span>
+          <span className="check-wrap">
+            <span className="tiny check-label">{event.done ? '완료됨' : '완료'}</span>
             <CheckButton event={event} onToggle={onToggleCheck} size="sm" />
           </span>
         ) : (
@@ -159,9 +159,11 @@ export function EventRow({
   showDate?: boolean;
   caption?: string;
 }) {
+  const phase = phaseOf(event);
   return (
     <div
       className={`row ${event.done ? 'is-done' : ''} ${onToggleCheck ? 'has-check' : ''}`}
+      data-phase={phase}
       role="button"
       tabIndex={0}
       onClick={onClick}
@@ -173,24 +175,21 @@ export function EventRow({
       }}
       aria-label={`${event.title} 자세히 보기`}
     >
-      {event.status === 'overdue' ? (
-        <span className="overdue-dot" aria-hidden />
-      ) : (
-        <span className="catdot" style={{ background: CAT_COLOR[event.cat] }} aria-hidden />
-      )}
+      <span className="row-rail" aria-hidden />
       <div className="row-main">
-        <div className="title" style={event.done ? { color: 'var(--text-weak)' } : undefined}>
-          {event.title}
-        </div>
+        <div className="title">{event.title}</div>
         <div className="sub">
           {caption ? `${caption} · ` : ''}
+          <span className="row-cat">{CAT_SHORT[event.cat]}</span>
+          <span className="sub-sep" aria-hidden>
+            ·
+          </span>
           {showDate ? formatRange(event.fromISO, event.toISO) : event.ageLabel}
-          {event.ageLabel && showDate ? ` · ${event.ageLabel}` : ''}
         </div>
       </div>
       <div className="right">
-        <StatusBadge event={event} />
-        {!event.done && <span className="tiny num">{ddayText(event)}</span>}
+        <PhaseBadge event={event} />
+        {!event.done && <span className={`dday-mini ${ddayClass(event)} num`}>{ddayText(event)}</span>}
       </div>
       {onToggleCheck && <CheckButton event={event} onToggle={onToggleCheck} />}
     </div>

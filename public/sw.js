@@ -1,6 +1,13 @@
 // 가치육아 오프라인 캐시 — 네트워크 우선, 실패하면 캐시
-const CACHE = 'gachi-baby-v1';
-const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg'];
+const CACHE = 'gachi-baby-v3';
+const SHELL = [
+  '/',
+  '/index.html',
+  '/manifest.webmanifest',
+  '/icon.svg',
+  '/icon-192.png',
+  '/illust-sticker.png',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -46,7 +53,7 @@ self.addEventListener('fetch', (event) => {
         cached ||
         fetch(req)
           .then((res) => {
-            if (res.ok && (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/'))) {
+            if (res.ok && (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/') || url.pathname.endsWith('.png'))) {
               const copy = res.clone();
               caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => undefined);
             }

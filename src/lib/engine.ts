@@ -1,4 +1,4 @@
-import type { Child, EventSeed, ResolvedEvent, Status } from '../types';
+import type { Child, EventSeed, Phase, ResolvedEvent, Status } from '../types';
 import { diffDays, resolve } from './date';
 
 export function getStatus(fromISO: string, toISO: string, today: string, done: boolean): Status {
@@ -61,6 +61,28 @@ export function resolveAll(
 }
 
 /**
+ * 타임라인 3구분의 단일 판정 함수.
+ * 홈의 '놓친 마감'(missedDeadlines)도 이 함수를 그대로 쓰므로 수치가 어긋날 수 없다.
+ */
+export function phaseOf(e: ResolvedEvent): Phase {
+  if (e.done) return 'done';
+  return e.status === 'overdue' ? 'missed' : 'planned';
+}
+
+export const PHASE_ORDER: Phase[] = ['planned', 'missed', 'done'];
+
+export function phaseCounts(events: ResolvedEvent[]): Record<Phase, number> {
+  const counts: Record<Phase, number> = { planned: 0, missed: 0, done: 0 };
+  for (const e of events) counts[phaseOf(e)] += 1;
+  return counts;
+}
+
+export function filterByPhase(events: ResolvedEvent[], phase: Phase | 'all'): ResolvedEvent[] {
+  if (phase === 'all') return events;
+  return events.filter((e) => phaseOf(e) === phase);
+}
+
+/**
  * 지금 당장 할 일 후보 전체 순서: 지금 할 수 있는 일(진행 중·마감 임박) 먼저,
  * 그다음 가까운 예정. 지난 일은 '놓친 마감'에서 따로 보여준다.
  */
@@ -103,7 +125,7 @@ export function compareRank(a: ResolvedEvent, b: ResolvedEvent): number {
 /** 놓친 마감: 기한이 지났고 완료하지 않은 일 */
 export function missedDeadlines(events: ResolvedEvent[]): ResolvedEvent[] {
   return events
-    .filter((e) => !e.done && e.status === 'overdue')
+    .filter((e) => phaseOf(e) === 'missed')
     .sort((a, b) => {
       const ah = a.hardDeadline ? 1 : 0;
       const bh = b.hardDeadline ? 1 : 0;

@@ -2,6 +2,12 @@ export type Cat = 'BEN' | 'ADM' | 'HEA' | 'CAR';
 export type AgeBasis = 'chronological' | 'corrected';
 export type Status = 'upcoming' | 'open' | 'closing' | 'overdue' | 'done';
 
+/**
+ * 타임라인 3구분 — 화면에서 사용자가 보는 유일한 상태 체계.
+ * 예정: 기한 전·미완료 / 놓침: 기한이 지났는데 미완료 / 완료: 사용자가 체크
+ */
+export type Phase = 'planned' | 'missed' | 'done';
+
 export type Offset = {
   d?: number;
   m?: number;
