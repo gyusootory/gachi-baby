@@ -1,0 +1,249 @@
+{
+ "V01": {
+  "title": "출생신고 기한",
+  "value": "출생 후 1개월 이내, 5만원 이하 과태료",
+  "url": "https://www.law.go.kr/LSW/lsLinkProc.do?joNo=004400&lsClsCd=L&lsNm=%EA%B0%80%EC%A1%B1%EA%B4%80%EA%B3%84%EC%9D%98%EB%93%B1%EB%A1%9D%EB%93%B1%EC%97%90%EA%B4%80%ED%95%9C%EB%B2%95%EB%A5%A0&mode=4",
+  "verifiedAt": "2026-11-29",
+  "asOf": "2026-10-15"
+ },
+ "V02": {
+  "title": "출생통보제",
+  "value": "2024-07-19 시행, 병원 무관 온라인 출생신고",
+  "url": "https://efamily.scourt.go.kr/ar/ArChkPrcd.do",
+  "verifiedAt": "2026-11-29"
+ },
+ "V03": {
+  "title": "행복출산 원스톱",
+  "value": "부모급여·첫만남·아동수당·전기료 경감 통합 신청",
+  "url": "https://www.gov.kr/portal/onestopSvc/happyBirth",
+  "verifiedAt": "2026-11-29"
+ },
+ "V04": {
+  "title": "건강보험 피부양자",
+  "value": "신생아 자격취득일=출생한 날(시행규칙 §2)",
+  "url": "https://www.law.go.kr/LSW/lsInfoR.do?efYd=20260928&lsiSeq=290599",
+  "verifiedAt": "2026-11-29"
+ },
+ "V05": {
+  "title": "아기 여권",
+  "value": "18세 미만 5년, 8세 미만 35,000원(58면)",
+  "url": "https://www.passport.go.kr/home/kor/contents.do?menuPos=4",
+  "verifiedAt": "2026-11-29"
+ },
+ "V06": {
+  "title": "취학통지",
+  "value": "명부 10/31, 통지서 12/3~20, 예비소집 12~1월",
+  "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=294&boardSeq=107809&lev=0&m=020402&opType=N&page=1&s=moe&searchType=null&statusYN=W",
+  "verifiedAt": "2026-11-29"
+ },
+ "V07": {
+  "title": "배우자 출산휴가",
+  "value": "20일(3회 분할), 출산 50일 전~120일",
+  "url": "https://www.moel.go.kr/common/downloadFile.do?bbs_id=12&bbs_seq=19768&file_ext=pdf&file_seq=20260800899",
+  "verifiedAt": "2026-11-29"
+ },
+ "V08": {
+  "title": "육아휴직",
+  "value": "최대 1.5년, 단기 1~2주",
+  "url": "https://law.go.kr/lsLawLinkInfo.do?chrClsCd=010202&lsJoLnkSeq=1000446231",
+  "verifiedAt": "2026-11-29"
+ },
+ "V09": {
+  "title": "첫만남이용권",
+  "value": "첫째 200만/둘째+ 300만, 2년",
+  "url": "https://law.go.kr/LSW/lsLinkProc.do?joNo=001003&lsNm=%EC%95%84%EB%8F%99%EC%88%98%EB%8B%B9%EB%B2%95+%EC%8B%9C%ED%96%89%EB%A0%B9&mode=11",
+  "verifiedAt": "2026-11-29"
+ },
+ "V10": {
+  "title": "부모급여",
+  "value": "0세 100만/1세 50만, 60일 소급",
+  "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148957936",
+  "verifiedAt": "2026-11-29"
+ },
+ "V11": {
+  "title": "아동수당",
+  "value": "2026년 9세 미만, 월 10~13만(법률 제21489호 부칙)",
+  "url": "https://www.law.go.kr/LSW/lsInfoP.do?chrClsCd=010202&efYd=20260327&lsiSeq=284619&urlMode=lsInfoP",
+  "verifiedAt": "2026-11-29"
+ },
+ "V12": {
+  "title": "2027 개편(미확정)",
+  "value": "2027-07-01 이후 출생아 아이맞이지원금·아동기본수당",
+  "url": "https://www.korea.kr/news/policyFocusView.do?newsId=148971130&pkgId=49500845",
+  "verifiedAt": "2026-11-29"
+ },
+ "V13": {
+  "title": "보육료",
+  "value": "0세 584,000/1세 515,000/2세 426,000/3~5세 280,000",
+  "url": "https://www.wonju.go.kr/welfare/contents.do?key=2288",
+  "verifiedAt": "2026-11-29"
+ },
+ "V14": {
+  "title": "가정양육수당",
+  "value": "24~86개월 월 10만",
+  "url": "https://www.yangju.go.kr/www/contents.do?key=478",
+  "verifiedAt": "2026-11-29"
+ },
+ "V15": {
+  "title": "유아학비",
+  "value": "국공립 10만/사립 28만, 방과후 5만/7만",
+  "url": "https://welfare.gonow.kr/services/WLF00000969",
+  "verifiedAt": "2026-11-29"
+ },
+ "V16": {
+  "title": "출산가구 전기",
+  "value": "30%, 월 16,000원 한도, 3년",
+  "url": "https://www.gov.kr/mw/EgovPageLink.do?link=minwon%2Fnew_junip%2FAA040_popup_urf",
+  "verifiedAt": "2026-11-29"
+ },
+ "V17": {
+  "title": "출산가구 도시가스",
+  "value": "제도 없음(다자녀 3자녀부터)",
+  "url": "https://www.kogas.or.kr/site/koGas/1020408010000",
+  "verifiedAt": "2026-11-29"
+ },
+ "V18": {
+  "title": "남양주 출산축하금",
+  "value": "100만원 상품권, 30일 내",
+  "url": "https://www.yugacrew.com/gyeonggi/namyangju/support-money/pregnancy",
+  "verifiedAt": "2026-11-29"
+ },
+ "V19": {
+  "title": "남양주 산후조리비",
+  "value": "50만원, 12개월 내",
+  "url": "https://www.wooaz.com/birth-support/gyeonggi/namyangju-si/",
+  "verifiedAt": "2026-11-29"
+ },
+ "V20": {
+  "title": "첫만남 사용처",
+  "value": "유흥·사행·마사지·레저·상품권 제외",
+  "url": "https://www.seocho.go.kr/site/seocho/04/10402010101002015062601.jsp",
+  "verifiedAt": "2026-11-29"
+ },
+ "V21": {
+  "title": "표준예방접종일정 2026",
+  "value": "19종, 질병관리청 고시 2026-1호",
+  "url": "https://kdca.go.kr/kdca/2858/subview.do",
+  "verifiedAt": "2026-11-29"
+ },
+ "V22": {
+  "title": "접종 지원 범위",
+  "value": "BCG 경피용·이모젭·HPV9가 미지원",
+  "url": "https://www.ddm.go.kr/health/contents.do?key=1230",
+  "verifiedAt": "2026-11-29"
+ },
+ "V23": {
+  "title": "로타 데드라인",
+  "value": "1차 14주6일, 2~3차 8개월 0일",
+  "url": "https://www.ddm.go.kr/health/contents.do?key=1230",
+  "verifiedAt": "2026-11-29"
+ },
+ "V24": {
+  "title": "영유아검진",
+  "value": "1차 14~35일 … 8차 66~71개월",
+  "url": "https://www.nhis.or.kr/nhis/healthin/wbhaca04800m01.do",
+  "verifiedAt": "2026-11-29"
+ },
+ "V25": {
+  "title": "구강검진",
+  "value": "18~29/30~41/42~53/54~65개월",
+  "url": "https://www.nhis.or.kr/nhis/healthin/wbhaca04800m01.do",
+  "verifiedAt": "2026-11-29"
+ },
+ "V26": {
+  "title": "검진 항목",
+  "value": "3차부터 K-DST, 6차 귓속말, 8차 접종확인",
+  "url": "https://www.nhis.or.kr/nhis/healthin/wbhaca04800m01.do",
+  "verifiedAt": "2026-11-29"
+ },
+ "V27": {
+  "title": "미숙아 교정연령",
+  "value": "성장·발달·이유식 교정, 접종 생활연령, 24개월까지",
+  "url": "https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=6304",
+  "verifiedAt": "2026-11-29"
+ },
+ "V28": {
+  "title": "미숙아 B형간염",
+  "value": "2kg 미만 4회(0·1·2·6개월)",
+  "url": "https://nip.kdca.go.kr/irhp/infm/goVcntInfo.do?menuCd=133&menuLv=1",
+  "verifiedAt": "2026-11-29"
+ },
+ "V29": {
+  "title": "접종 사전알림",
+  "value": "예약일 2일 전 문자, 국민비서",
+  "url": "https://nip.kdca.go.kr/irhp/infm/goVcntInfo.do?menuCd=138&menuLv=1",
+  "verifiedAt": "2026-11-29"
+ },
+ "V30": {
+  "title": "입소대기",
+  "value": "3개소, 7일 연장, 3개월 복구",
+  "url": "https://central.childcare.go.kr/lcentral/d1_40000/d1_40007.jsp",
+  "verifiedAt": "2026-11-29"
+ },
+ "V31": {
+  "title": "보육나이",
+  "value": "2025년 이후 출생=만0세(2026-03)",
+  "url": "https://tmcis.childcare.go.kr/nursery/enterwait/enterwait.do",
+  "verifiedAt": "2026-11-29"
+ },
+ "V32": {
+  "title": "2027 유치원 모집",
+  "value": "우선 11/2~4, 일반 11/17~23",
+  "url": "https://www.go-firstschool.go.kr/PAMS_SS/selectScheduleList.do",
+  "verifiedAt": "2026-11-29"
+ },
+ "V33": {
+  "title": "유보통합포털",
+  "value": "유치원 입학 신청 창구",
+  "url": "https://enter.childinfo.go.kr",
+  "verifiedAt": "2026-11-29"
+ },
+ "V34": {
+  "title": "유보통합 개선",
+  "value": "찜하기·마이데이터 자녀등록(2026-10-28)",
+  "url": "https://www.childcare.go.kr",
+  "verifiedAt": "2026-11-29"
+ },
+ "V35": {
+  "title": "초등 입학",
+  "value": "만 6세 다음 해 3월 1일",
+  "url": "https://www.goegn.kr/goegn/cm/cntnts/cntntsView.do?cntntsId=4821&mi=17629",
+  "verifiedAt": "2026-11-29"
+ },
+ "V36": {
+  "title": "취학 대상",
+  "value": "2027학년도=2020년생",
+  "url": "https://www.ddm.go.kr/www/selectBbsNttView.do?bbsNo=38&key=198&nttNo=195313&pageIndex=1",
+  "verifiedAt": "2026-11-29"
+ },
+ "V37": {
+  "title": "이유식",
+  "value": "분유 4~6개월, 모유 6개월, 알레르기 늦추지 않음",
+  "url": "https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=5470",
+  "verifiedAt": "2026-11-29"
+ },
+ "V38": {
+  "title": "이유식 준비 신호",
+  "value": "목 가누기·앉기·음식 관심·체중 2배",
+  "url": "https://www.pediatrics.or.kr",
+  "verifiedAt": "2026-11-29"
+ },
+ "V39": {
+  "title": "배변훈련",
+  "value": "18~24개월 시작, 평균 3개월",
+  "url": "https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=2107",
+  "verifiedAt": "2026-11-29"
+ },
+ "V40": {
+  "title": "카시트 법",
+  "value": "6세 미만, 과태료 6만원",
+  "url": "https://www.ibabynews.com/contents/guide-car-seat",
+  "verifiedAt": "2026-11-29"
+ },
+ "V41": {
+  "title": "카시트 R129",
+  "value": "15개월 뒤보기, 앞보기 76cm",
+  "url": "https://yugadogam.com/car-seat-age",
+  "verifiedAt": "2026-11-29"
+ }
+}

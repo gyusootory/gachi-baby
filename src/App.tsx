@@ -1,0 +1,124 @@
+import { BrowserRouter, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { CalendarDays, House, Info, ListChecks } from 'lucide-react';
+import { AppProvider, useApp } from './lib/store';
+import { ToastProvider } from './lib/toast';
+import Onboarding from './pages/Onboarding';
+import Home from './pages/Home';
+import Timeline from './pages/Timeline';
+import CalendarPage from './pages/CalendarPage';
+import Settings from './pages/Settings';
+import About from './pages/About';
+
+function BottomNav() {
+  const items = [
+    { to: '/home', label: '홈', icon: House },
+    { to: '/timeline', label: '타임라인', icon: ListChecks },
+    { to: '/calendar', label: '캘린더', icon: CalendarDays },
+    { to: '/about', label: '정보', icon: Info },
+  ];
+  return (
+    <nav className="bottom-nav" aria-label="주요 메뉴">
+      {items.map(({ to, label, icon: Icon }) => (
+        <NavLink key={to} to={to} className="nav-item">
+          <Icon size={22} strokeWidth={2.2} />
+          <span>{label}</span>
+        </NavLink>
+      ))}
+    </nav>
+  );
+}
+
+function RequireChild({ children }: { children: React.ReactNode }) {
+  const { child, ready } = useApp();
+  if (!ready) {
+    return (
+      <div className="page" style={{ paddingTop: 40 }}>
+        <div className="skeleton" />
+        <div className="skeleton mt-3" style={{ height: 64 }} />
+        <div className="skeleton mt-3" style={{ height: 140 }} />
+      </div>
+    );
+  }
+  if (!child) return <Navigate to="/" replace />;
+  return <>{children}</>;
+}
+
+function Root() {
+  const { child, ready } = useApp();
+  if (!ready) {
+    return (
+      <div className="page" style={{ paddingTop: 60 }}>
+        <div className="skeleton" />
+      </div>
+    );
+  }
+  if (child) return <Navigate to="/home" replace />;
+  return <Onboarding />;
+}
+
+function Layout() {
+  const location = useLocation();
+  const { child } = useApp();
+  const hideNav = location.pathname === '/';
+  return (
+    <div className="shell">
+      <Routes>
+        <Route path="/" element={<Root />} />
+        <Route
+          path="/home"
+          element={
+            <RequireChild>
+              <Home />
+            </RequireChild>
+          }
+        />
+        <Route
+          path="/timeline"
+          element={
+            <RequireChild>
+              <Timeline />
+            </RequireChild>
+          }
+        />
+        <Route
+          path="/calendar"
+          element={
+            <RequireChild>
+              <CalendarPage />
+            </RequireChild>
+          }
+        />
+        <Route
+          path="/settings"
+          element={
+            <RequireChild>
+              <Settings />
+            </RequireChild>
+          }
+        />
+        <Route
+          path="/about"
+          element={
+            <RequireChild>
+              <About />
+            </RequireChild>
+          }
+        />
+        <Route path="*" element={<Navigate to={child ? '/home' : '/'} replace />} />
+      </Routes>
+      {!hideNav && child && <BottomNav />}
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AppProvider>
+        <ToastProvider>
+          <Layout />
+        </ToastProvider>
+      </AppProvider>
+    </BrowserRouter>
+  );
+}

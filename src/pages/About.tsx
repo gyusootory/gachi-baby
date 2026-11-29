@@ -1,0 +1,121 @@
+import { useState } from 'react';
+import { ChevronDown, ChevronUp, Database, ExternalLink, ShieldCheck } from 'lucide-react';
+import facts from '../../data/facts.json';
+import type { Fact } from '../types';
+
+const FACTS = facts as Record<string, Fact>;
+const VERSION = '2026.11.29';
+
+export default function About() {
+  const [openId, setOpenId] = useState<string | null>(null);
+  const entries = Object.entries(FACTS);
+
+  return (
+    <>
+      <header className="appbar">
+        <div>
+          <p className="eyebrow">가치육아</p>
+          <h1>정보</h1>
+        </div>
+        <span className="tiny num">v{VERSION}</span>
+      </header>
+
+      <main className="page">
+        <section className="card">
+          <div className="flex items-center gap-2">
+            <Database size={18} color="var(--brand)" />
+            <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>데이터</h2>
+          </div>
+          <p className="tiny mt-2" style={{ marginBottom: 0 }}>
+            버전 {VERSION} · 이벤트 86개 · 출처 {entries.length}건. 모든 카드에 기준일과 공식 링크가 있어요.
+          </p>
+          <div className="divider" />
+          <p className="tiny" style={{ fontWeight: 700, marginBottom: 6 }}>
+            최근 변경
+          </p>
+          <ul className="tiny" style={{ paddingLeft: 18, margin: 0 }}>
+            <li>2026.11.29 — 데이터 v1.0 공개: 0~7세 이벤트 86개, 계산 엔진, 캘린더 내보내기</li>
+            <li>2026.11.29 — 지자체 지원금은 남양주시(V18·V19)만 금액 표시, 나머지는 확인 링크</li>
+            <li>2026.11.29 — 2027-07-01 개편안은 ‘미확정’으로 표시하고 금액을 강조하지 않음</li>
+          </ul>
+        </section>
+
+        <section className="card mt-4">
+          <div className="flex items-center gap-2">
+            <ShieldCheck size={18} color="var(--ok)" />
+            <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>개인정보</h2>
+          </div>
+          <ul className="tiny mt-2" style={{ paddingLeft: 18, margin: 0, lineHeight: '20px' }}>
+            <li>아이 이름·생년월일·완료 체크는 이 기기 브라우저(localStorage)에만 저장돼요.</li>
+            <li>회원가입·전화번호·공동인증서를 받지 않아요. 서버로 보내는 개인정보가 없어요.</li>
+            <li>위젯 코드에 담기는 값은 태명과 오늘의 Top3뿐이에요. 생년월일은 담기지 않아요.</li>
+            <li>브라우저 데이터를 지우면 저장한 정보도 함께 지워져요.</li>
+          </ul>
+        </section>
+
+        <section className="mt-4">
+          <div className="section-title">
+            <h2>출처 목록</h2>
+            <span className="meta num">{entries.length}건</span>
+          </div>
+          <div className="card" style={{ padding: '4px 16px' }}>
+            {entries.map(([id, f]) => {
+              const open = openId === id;
+              return (
+                <div key={id}>
+                  <button
+                    type="button"
+                    className="row"
+                    onClick={() => setOpenId(open ? null : id)}
+                    aria-expanded={open}
+                  >
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div className="title" style={{ fontSize: 14 }}>
+                        {f.title}
+                      </div>
+                      <div className="sub num">
+                        {id} · 기준 {f.verifiedAt}
+                      </div>
+                    </div>
+                    {open ? <ChevronUp size={16} color="var(--text-weak)" /> : <ChevronDown size={16} color="var(--text-weak)" />}
+                  </button>
+                  {open && (
+                    <div style={{ padding: '0 2px 14px' }}>
+                      <p className="tiny" style={{ margin: '0 0 6px' }}>
+                        {f.value}
+                        {f.asOf ? ` (${f.asOf} 기준)` : ''}
+                      </p>
+                      <a className="link tiny" href={f.url} target="_blank" rel="noreferrer">
+                        <ExternalLink size={12} style={{ display: 'inline', verticalAlign: -2 }} /> 원문 보기
+                      </a>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="mt-4">
+          <div className="section-title">
+            <h2>면책</h2>
+          </div>
+          <p className="tiny" style={{ lineHeight: '20px' }}>
+            가치육아는 공개된 공식 자료를 정리해 날짜를 계산해 주는 도구예요. 지원금·기한·접종 일정은 정부 정책과
+            기관 안내에 따라 바뀔 수 있어요. 신청 전 반드시 카드의 공식 링크에서 최신 내용을 확인해 주세요. 건강
+            정보는 참고용이며, 진단·처방·최종 판단은 의료진과 상담하세요. 이 앱은 의료 조언을 제공하지 않아요.
+          </p>
+          <p className="tiny mt-3" style={{ color: 'var(--text-weak)' }}>
+            문의 채널은 준비 중이에요. 데이터 오류를 발견하면 알려 주세요.
+          </p>
+        </section>
+
+        <p className="tiny mt-6 text-center" style={{ color: 'var(--text-weak)' }}>
+          우리 아이 날짜로, 잊지 않게.
+          <br />
+          gachi-baby.web.app
+        </p>
+      </main>
+    </>
+  );
+}

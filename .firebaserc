@@ -1,0 +1,12 @@
+{
+  "projects": {
+    "default": "gachi-naming"
+  },
+  "targets": {
+    "gachi-naming": {
+      "hosting": {
+        "gachi-baby": ["gachi-baby"]
+      }
+    }
+  }
+}

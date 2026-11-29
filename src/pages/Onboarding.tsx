@@ -1,0 +1,195 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowRight, Baby, CalendarDays, ChevronLeft } from 'lucide-react';
+import { useApp } from '../lib/store';
+
+const REGIONS = [
+  '남양주시',
+  '서울특별시',
+  '경기도(남양주 외)',
+  '인천광역시',
+  '부산광역시',
+  '대구광역시',
+  '대전광역시',
+  '광주광역시',
+  '그 외 지역',
+];
+
+export default function Onboarding() {
+  const { setChild } = useApp();
+  const navigate = useNavigate();
+  const [step, setStep] = useState(0);
+  const [nickname, setNickname] = useState('');
+  const [mode, setMode] = useState<'birth' | 'due'>('due');
+  const [date, setDate] = useState('');
+  const [gestWeeks, setGestWeeks] = useState('40');
+  const [region, setRegion] = useState('남양주시');
+  const [birthOrder, setBirthOrder] = useState<1 | 2 | 3>(1);
+
+  const today = new Date().toISOString().slice(0, 10);
+
+  const finish = () => {
+    if (!date) return;
+    setChild({
+      nickname: nickname.trim(),
+      birthDate: date,
+      isDueDate: mode === 'due',
+      dueDate: mode === 'due' ? date : null,
+      gestWeeks: Number(gestWeeks) || 40,
+      region,
+      birthOrder,
+    });
+    navigate('/home', { replace: true });
+  };
+
+  return (
+    <div className="onboard">
+      <div className="flex items-center justify-between">
+        <div className="brand">
+          <span className="logo">
+            <Baby size={19} />
+          </span>
+          가치육아
+        </div>
+        {step > 0 && (
+          <button type="button" className="icon-btn" onClick={() => setStep((s) => s - 1)} aria-label="이전 단계">
+            <ChevronLeft size={20} />
+          </button>
+        )}
+      </div>
+
+      <div className="steps" aria-label={`${step + 1} / 3 단계`}>
+        {[0, 1, 2].map((i) => (
+          <i key={i} className={i <= step ? 'on' : ''} />
+        ))}
+      </div>
+
+      {step === 0 && (
+        <>
+          <h2>
+            우리 아이를
+            <br />
+            뭐라고 부를까요?
+          </h2>
+          <p className="lead">태명이나 이름이면 충분해요. 비워 두고 시작해도 됩니다.</p>
+          <div className="field">
+            <label htmlFor="nickname">태명 또는 이름</label>
+            <input
+              id="nickname"
+              className="input"
+              placeholder="예: 토리"
+              maxLength={12}
+              value={nickname}
+              onChange={(e) => setNickname(e.target.value)}
+              autoComplete="off"
+            />
+          </div>
+          <p className="tiny">이름은 이 기기 브라우저에만 저장되고 서버로 보내지 않아요.</p>
+          <div className="spacer" />
+          <button type="button" className="btn btn-primary" onClick={() => setStep(1)}>
+            다음 <ArrowRight size={18} />
+          </button>
+          <button type="button" className="btn btn-ghost mt-2" style={{ border: 0 }} onClick={() => setStep(1)}>
+            건너뛰기
+          </button>
+        </>
+      )}
+
+      {step === 1 && (
+        <>
+          <h2>
+            아이의 날짜를
+            <br />
+            알려주세요
+          </h2>
+          <p className="lead">
+            이 날짜 하나로 0~7세 일정 86개가 전부 우리 아이 날짜로 계산돼요.
+          </p>
+          <div className="segmented mb-4">
+            <button type="button" aria-pressed={mode === 'due'} onClick={() => setMode('due')}>
+              출생예정일
+            </button>
+            <button type="button" aria-pressed={mode === 'birth'} onClick={() => setMode('birth')}>
+              생년월일
+            </button>
+          </div>
+          <div className="field">
+            <label htmlFor="birth">{mode === 'due' ? '출생예정일' : '생년월일'}</label>
+            <input
+              id="birth"
+              type="date"
+              className="input num"
+              value={date}
+              max={mode === 'birth' ? today : undefined}
+              min={mode === 'due' ? today : '2000-01-01'}
+              onChange={(e) => setDate(e.target.value)}
+            />
+          </div>
+          <p className="tiny">
+            <CalendarDays size={13} style={{ display: 'inline', verticalAlign: -2 }} /> 예정일로 시작하면 출생 후
+            설정에서 실제 생년월일로 고칠 수 있어요.
+          </p>
+          <div className="spacer" />
+          <button type="button" className="btn btn-primary" disabled={!date} onClick={() => setStep(2)}>
+            다음 <ArrowRight size={18} />
+          </button>
+        </>
+      )}
+
+      {step === 2 && (
+        <>
+          <h2>
+            마지막으로
+            <br />
+            조금만 더
+          </h2>
+          <p className="lead">미숙아 교정연령과 지자체 지원금에만 쓰여요. 건너뛰어도 괜찮아요.</p>
+
+          <div className="field">
+            <label htmlFor="weeks">출생 주수</label>
+            <select id="weeks" className="select" value={gestWeeks} onChange={(e) => setGestWeeks(e.target.value)}>
+              {Array.from({ length: 19 }, (_, i) => 24 + i).map((w) => (
+                <option key={w} value={w}>
+                  {w}주{w === 40 ? ' (만삭)' : w < 37 ? ' (미숙아)' : ''}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="field">
+            <label htmlFor="region">거주 지역</label>
+            <select id="region" className="select" value={region} onChange={(e) => setRegion(e.target.value)}>
+              {REGIONS.map((r) => (
+                <option key={r} value={r}>
+                  {r}
+                </option>
+              ))}
+            </select>
+            <p className="tiny mt-2">
+              남양주시 외 지역은 검증된 지자체 금액이 없어 금액 대신 공식 확인 링크만 보여드려요.
+            </p>
+          </div>
+
+          <div className="field">
+            <label>출생 순위</label>
+            <div className="segmented">
+              {[1, 2, 3].map((n) => (
+                <button key={n} type="button" aria-pressed={birthOrder === n} onClick={() => setBirthOrder(n as 1 | 2 | 3)}>
+                  {n === 1 ? '첫째' : n === 2 ? '둘째' : '셋째 이상'}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="spacer" />
+          <button type="button" className="btn btn-primary" onClick={finish}>
+            타임라인 만들기 <ArrowRight size={18} />
+          </button>
+          <button type="button" className="btn btn-ghost mt-2" style={{ border: 0 }} onClick={finish}>
+            건너뛰기
+          </button>
+        </>
+      )}
+    </div>
+  );
+}

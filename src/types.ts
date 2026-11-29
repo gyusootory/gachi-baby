@@ -1,0 +1,72 @@
+export type Cat = 'ADM' | 'BEN' | 'HEA' | 'CAR' | 'DEV';
+export type AgeBasis = 'chronological' | 'corrected';
+export type Status = 'upcoming' | 'open' | 'closing' | 'overdue' | 'done';
+
+export type Offset = {
+  d?: number;
+  m?: number;
+  y?: number;
+  plusDays?: number;
+  minusDays?: number;
+};
+
+export interface EventSeed {
+  id: string;
+  cat: Cat;
+  kind: 'deadline' | 'window' | 'vaccine' | 'checkup' | 'benefit' | 'admin' | 'milestone' | 'info';
+  title: string;
+  short?: string;
+  ageLabel?: string;
+  ageBasis: AgeBasis;
+  window: { from: Offset; to: Offset };
+  hardDeadline?: Offset;
+  priority: 0 | 1 | 2 | 3;
+  prep?: string[];
+  where?: string;
+  url: string;
+  src: string[];
+  verifiedAt: string;
+  note?: string;
+  tentative?: boolean;
+  amount?: { text: string; krw?: number };
+  disclaimer?: boolean;
+  dependsOn?: string[];
+}
+
+export interface Fact {
+  title: string;
+  value: string;
+  url: string;
+  verifiedAt: string;
+  asOf?: string;
+}
+
+export interface Child {
+  nickname: string;
+  birthDate: string; // ISO, 생년월일 또는 출생예정일
+  isDueDate: boolean;
+  dueDate?: string | null;
+  gestWeeks?: number | null;
+  region?: string;
+  birthOrder?: 1 | 2 | 3;
+}
+
+export interface Checks {
+  [eventId: string]: number; // 완료 시각(ms)
+}
+
+export interface Prefs {
+  theme?: 'light' | 'dark' | 'system';
+  icsCats?: Cat[];
+  icsMoms?: ('D-7' | 'D-1' | 'D-0')[];
+}
+
+export interface ResolvedEvent extends EventSeed {
+  fromISO: string;
+  toISO: string;
+  hardISO?: string;
+  status: Status;
+  daysLeft: number; // to 기준 D-day(오늘부터)
+  score: number;
+  done: boolean;
+}

@@ -1,0 +1,2642 @@
+[
+ {
+  "id": "admin_birth_report",
+  "cat": "ADM",
+  "kind": "deadline",
+  "title": "출생신고",
+  "ageLabel": "출생 후 1개월 이내",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": 0
+   },
+   "to": {
+    "m": 1
+   }
+  },
+  "hardDeadline": {
+   "m": 1
+  },
+  "priority": 0,
+  "prep": [
+   "출생증명서",
+   "신분증"
+  ],
+  "where": "정부24 행복출산 또는 주민센터",
+  "url": "https://www.gov.kr/portal/onestopSvc/happyBirth",
+  "src": [
+   "V01",
+   "V02",
+   "V03"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "정당한 사유 없이 기한을 넘기면 5만원 이하 과태료. 병원 출생통보로 온라인 신고 가능.",
+  "dependsOn": [
+   "admin_happybirth",
+   "ben_parent_pay",
+   "ben_child_allow"
+  ]
+ },
+ {
+  "id": "admin_happybirth",
+  "cat": "ADM",
+  "kind": "admin",
+  "title": "행복출산 원스톱 신청",
+  "ageLabel": "출생신고와 동시",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": 0
+   },
+   "to": {
+    "d": 30
+   }
+  },
+  "priority": 0,
+  "prep": [
+   "신분증",
+   "통장사본",
+   "전기 고객번호"
+  ],
+  "where": "정부24 또는 주민센터",
+  "url": "https://www.gov.kr/portal/onestopSvc/happyBirth",
+  "src": [
+   "V03",
+   "V16"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "부모급여·첫만남이용권·아동수당·출산가구 전기료 경감을 한 번에. 감면은 다음 달 고지서 반영.",
+  "dependsOn": [
+   "ben_first_meeting",
+   "ben_parent_pay",
+   "ben_child_allow",
+   "ben_electric"
+  ]
+ },
+ {
+  "id": "admin_health_ins",
+  "cat": "ADM",
+  "kind": "admin",
+  "title": "아기 건강보험 피부양자 확인",
+  "ageLabel": "출생신고 후 1주 내",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": 1
+   },
+   "to": {
+    "d": 14
+   }
+  },
+  "priority": 1,
+  "prep": [
+   "가족관계증명서(필요 시)",
+   "부모 신분증"
+  ],
+  "where": "The건강보험 앱·공단 1577-1000",
+  "url": "https://www.nhis.or.kr",
+  "src": [
+   "V04"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "자격취득일은 출생일. 출생신고만으로 전산 반영이 끝났다고 단정하지 말고 자격확인서로 확인.",
+  "dependsOn": []
+ },
+ {
+  "id": "admin_card",
+  "cat": "ADM",
+  "kind": "admin",
+  "title": "국민행복카드 발급",
+  "ageLabel": "출생 후 1개월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": 0
+   },
+   "to": {
+    "m": 1
+   }
+  },
+  "priority": 1,
+  "prep": [
+   "신분증"
+  ],
+  "where": "카드사·은행 앱",
+  "url": "https://www.bokjiro.go.kr",
+  "src": [
+   "V09",
+   "V13"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "첫만남이용권·보육료·유아학비가 이 카드 포인트/바우처로 지급된다.",
+  "dependsOn": [
+   "ben_first_meeting",
+   "ben_daycare_fee"
+  ]
+ },
+ {
+  "id": "admin_passport",
+  "cat": "ADM",
+  "kind": "admin",
+  "title": "아기 여권 만들기",
+  "ageLabel": "생후 1~6개월(여행 계획 시)",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": 28
+   },
+   "to": {
+    "m": 6
+   }
+  },
+  "priority": 3,
+  "prep": [
+   "여권용 사진 3.5×4.5cm",
+   "법정대리인 동의서",
+   "인감증명서(대리 접수 시)",
+   "기본증명서"
+  ],
+  "where": "여권사무 대행기관",
+  "url": "https://www.passport.go.kr/home/kor/contents.do?menuPos=4",
+  "src": [
+   "V05"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "18세 미만 5년. 8세 미만 58면 35,000원. 사진은 6개월 내 촬영, 보호자·장난감 노출 금지.",
+  "dependsOn": []
+ },
+ {
+  "id": "admin_daycare_wait",
+  "cat": "ADM",
+  "kind": "admin",
+  "title": "어린이집 입소대기 신청",
+  "ageLabel": "출생신고 직후",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": 7
+   },
+   "to": {
+    "m": 1
+   }
+  },
+  "priority": 1,
+  "prep": [
+   "아이 주민등록번호",
+   "희망 어린이집 3곳"
+  ],
+  "where": "아이사랑 또는 유보통합포털",
+  "url": "https://www.childcare.go.kr",
+  "src": [
+   "V30",
+   "V31",
+   "V34"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "미재원 아동은 3개소까지. 우선순위 점수→신청일 순. 다른 원 등록 시 7일 내 연장, 취소 후 3개월 복구.",
+  "dependsOn": [
+   "care_daycare_start"
+  ]
+ },
+ {
+  "id": "admin_kinder_guide",
+  "cat": "ADM",
+  "kind": "admin",
+  "title": "유치원 모집요강 확인",
+  "ageLabel": "만 3세 전해 10월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 32,
+    "plusDays": 26
+   },
+   "to": {
+    "m": 33,
+    "minusDays": 1
+   }
+  },
+  "priority": 2,
+  "prep": [
+   "유보통합포털 회원가입",
+   "자녀 등록"
+  ],
+  "where": "유보통합포털 유치원입학",
+  "url": "https://enter.childinfo.go.kr",
+  "src": [
+   "V32",
+   "V33"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "10월 28일 09:00 공개(2027학년도 기준). 우선순위 4순위 이하는 유치원별로 다르다.",
+  "dependsOn": [
+   "admin_kinder_priority",
+   "admin_kinder_general"
+  ]
+ },
+ {
+  "id": "admin_kinder_priority",
+  "cat": "ADM",
+  "kind": "deadline",
+  "title": "유치원 우선모집 접수",
+  "ageLabel": "만 3세 전해 11월 초",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 33
+   },
+   "to": {
+    "m": 33,
+    "plusDays": 2
+   }
+  },
+  "priority": 2,
+  "prep": [
+   "모집요강",
+   "증빙서류"
+  ],
+  "where": "유보통합포털",
+  "url": "https://enter.childinfo.go.kr",
+  "src": [
+   "V32"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "2027학년도 11/2~11/4 18:00. 전국 공통 일정이며 매년 10월 공고로 재확인.",
+  "dependsOn": [
+   "admin_kinder_register"
+  ]
+ },
+ {
+  "id": "admin_kinder_general",
+  "cat": "ADM",
+  "kind": "deadline",
+  "title": "유치원 일반모집 접수",
+  "ageLabel": "만 3세 전해 11월 중순",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 33,
+    "plusDays": 15
+   },
+   "to": {
+    "m": 33,
+    "plusDays": 21
+   }
+  },
+  "priority": 2,
+  "prep": [
+   "모집요강",
+   "증빙서류"
+  ],
+  "where": "유보통합포털",
+  "url": "https://enter.childinfo.go.kr",
+  "src": [
+   "V32"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "2027학년도 11/17~11/23 18:00. 최대 3곳 지원, 등록은 1곳만.",
+  "dependsOn": [
+   "admin_kinder_register"
+  ]
+ },
+ {
+  "id": "admin_kinder_register",
+  "cat": "ADM",
+  "kind": "deadline",
+  "title": "유치원 등록",
+  "ageLabel": "선발 발표 후",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 33,
+    "plusDays": 8
+   },
+   "to": {
+    "m": 33,
+    "plusDays": 28
+   }
+  },
+  "priority": 1,
+  "prep": [
+   "선발 결과"
+  ],
+  "where": "유보통합포털 또는 유치원",
+  "url": "https://enter.childinfo.go.kr",
+  "src": [
+   "V32"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "기한 내 등록하지 않으면 포기 처리.",
+  "dependsOn": [
+   "ben_nuri"
+  ]
+ },
+ {
+  "id": "admin_school_list",
+  "cat": "ADM",
+  "kind": "admin",
+  "title": "취학아동명부 열람",
+  "ageLabel": "취학 전해 10월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 80,
+    "minusDays": 1
+   },
+   "to": {
+    "m": 80,
+    "plusDays": 29
+   }
+  },
+  "priority": 2,
+  "prep": [],
+  "where": "주민센터",
+  "url": "https://www.moe.go.kr",
+  "src": [
+   "V06"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "10월 1일 기준 거주지 아동. 명부 작성은 10월 31일까지, 10일 이상 열람.",
+  "dependsOn": [
+   "admin_school_notice"
+  ]
+ },
+ {
+  "id": "admin_school_notice",
+  "cat": "ADM",
+  "kind": "deadline",
+  "title": "취학통지서 발급",
+  "ageLabel": "취학 전해 12월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 82,
+    "plusDays": 1
+   },
+   "to": {
+    "m": 82,
+    "plusDays": 18
+   }
+  },
+  "hardDeadline": {
+   "m": 82,
+   "plusDays": 18
+  },
+  "priority": 1,
+  "prep": [
+   "보호자 본인인증"
+  ],
+  "where": "정부24 또는 우편",
+  "url": "https://www.gov.kr",
+  "src": [
+   "V06"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "2026년부터 부모도 정부24 발급 가능. 2027학년도 기준 12/3~20 온라인, 12/10~20 우편.",
+  "dependsOn": [
+   "admin_school_pre"
+  ]
+ },
+ {
+  "id": "admin_school_pre",
+  "cat": "ADM",
+  "kind": "admin",
+  "title": "초등 예비소집",
+  "ageLabel": "취학 전해 12월~당해 1월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 82,
+    "plusDays": 20
+   },
+   "to": {
+    "m": 83
+   }
+  },
+  "priority": 1,
+  "prep": [
+   "취학통지서",
+   "아이 동반"
+  ],
+  "where": "배정 초등학교",
+  "url": "https://www.moe.go.kr",
+  "src": [
+   "V06"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "보호자와 아이가 함께 참석. 불참 시 소재 확인·수사의뢰 대상.",
+  "dependsOn": [
+   "admin_school_entry"
+  ]
+ },
+ {
+  "id": "admin_school_entry",
+  "cat": "ADM",
+  "kind": "info",
+  "title": "초등학교 입학",
+  "ageLabel": "만 6세 다음 해 3월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 85
+   },
+   "to": {
+    "m": 85
+   }
+  },
+  "priority": 1,
+  "prep": [
+   "취학통지서",
+   "입학준비물"
+  ],
+  "where": "배정 초등학교",
+  "url": "https://www.moe.go.kr",
+  "src": [
+   "V35"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "3월 1일 입학(2027학년도는 3월 2일 개학 사례). 돌봄이 필요하면 '온동네 돌봄' 안내 확인.",
+  "dependsOn": [
+   "care_elem_care"
+  ]
+ },
+ {
+  "id": "ben_first_meeting",
+  "cat": "BEN",
+  "kind": "benefit",
+  "title": "첫만남이용권",
+  "ageLabel": "출생 후 신청 · 2년 내 사용",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": 0
+   },
+   "to": {
+    "m": 1
+   }
+  },
+  "hardDeadline": {
+   "y": 2
+  },
+  "priority": 0,
+  "prep": [
+   "보호자 신분증",
+   "국민행복카드"
+  ],
+  "where": "주민센터·복지로·정부24",
+  "url": "https://www.gov.kr/portal/service/serviceInfo/135200005015",
+  "src": [
+   "V09",
+   "V20"
+  ],
+  "verifiedAt": "2026-11-29",
+  "amount": {
+   "text": "첫째 200만원 / 둘째 이상 300만원",
+   "krw": 2000000
+  },
+  "note": "포인트 지급. 출생일부터 2년 안에 못 쓰면 소멸. 유흥·사행·마사지·레저·상품권 등 제외.",
+  "dependsOn": [
+   "ben_daycare_fee"
+  ]
+ },
+ {
+  "id": "ben_parent_pay",
+  "cat": "BEN",
+  "kind": "benefit",
+  "title": "부모급여 신청",
+  "ageLabel": "출생 후 60일 이내(소급)",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": 0
+   },
+   "to": {
+    "d": 59
+   }
+  },
+  "priority": 0,
+  "prep": [
+   "신분증",
+   "통장사본"
+  ],
+  "where": "주민센터·복지로·정부24",
+  "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148957936",
+  "src": [
+   "V10"
+  ],
+  "verifiedAt": "2026-11-29",
+  "amount": {
+   "text": "0세 월 100만원 / 1세 월 50만원",
+   "krw": 1000000
+  },
+  "note": "출생일 포함 60일 내 신청 시 출생월부터 소급. 어린이집 이용 시 0세는 보육료 58.4만 차감 후 41.6만 현금.",
+  "dependsOn": [
+   "ben_daycare_fee",
+   "ben_home_allow"
+  ]
+ },
+ {
+  "id": "ben_child_allow",
+  "cat": "BEN",
+  "kind": "benefit",
+  "title": "아동수당 신청",
+  "ageLabel": "출생 후 60일 이내(소급)",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": 0
+   },
+   "to": {
+    "d": 59
+   }
+  },
+  "priority": 0,
+  "prep": [
+   "신분증",
+   "통장사본"
+  ],
+  "where": "주민센터·복지로·정부24",
+  "url": "https://www.bokjiro.go.kr",
+  "src": [
+   "V11"
+  ],
+  "verifiedAt": "2026-11-29",
+  "amount": {
+   "text": "2026년 월 10만원(수도권)~13만원(인구감소지역 상품권)",
+   "krw": 100000
+  },
+  "note": "2026년 지급 연령은 9세 미만. 이후 매년 1세씩 상향되어 2030년 13세 미만.",
+  "dependsOn": []
+ },
+ {
+  "id": "ben_namyangju",
+  "cat": "BEN",
+  "kind": "benefit",
+  "title": "남양주시 출산축하금",
+  "ageLabel": "출생 후 30일 이내",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": 0
+   },
+   "to": {
+    "d": 30
+   }
+  },
+  "priority": 1,
+  "prep": [
+   "신분증",
+   "통장 또는 지역화폐 앱"
+  ],
+  "where": "주민센터·정부24",
+  "url": "https://www.yugacrew.com/gyeonggi/namyangju/support-money/pregnancy",
+  "src": [
+   "V18"
+  ],
+  "verifiedAt": "2026-11-29",
+  "amount": {
+   "text": "출생아 1인당 100만원 남양주사랑상품권",
+   "krw": 1000000
+  },
+  "note": "출생 순위 차등 없음. 주민등록번호 부여일로부터 30일 내 신청. 유효기간 36개월. 타 지자체는 금액을 추정하지 말고 '확인 필요'.",
+  "dependsOn": [
+   "ben_namyangju_care"
+  ]
+ },
+ {
+  "id": "ben_namyangju_care",
+  "cat": "BEN",
+  "kind": "benefit",
+  "title": "남양주시 산후조리비",
+  "ageLabel": "출생 후 12개월 이내",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": 0
+   },
+   "to": {
+    "m": 12
+   }
+  },
+  "priority": 2,
+  "prep": [
+   "신분증"
+  ],
+  "where": "주민센터",
+  "url": "https://www.wooaz.com/birth-support/gyeonggi/namyangju-si/",
+  "src": [
+   "V19"
+  ],
+  "verifiedAt": "2026-11-29",
+  "amount": {
+   "text": "출생아 1명당 50만원 지역화폐",
+   "krw": 500000
+  },
+  "note": "남양주시 거주·출생 12개월 내 신청.",
+  "dependsOn": []
+ },
+ {
+  "id": "ben_electric",
+  "cat": "BEN",
+  "kind": "benefit",
+  "title": "출산가구 전기요금 경감",
+  "ageLabel": "출생 후 3년",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": 0
+   },
+   "to": {
+    "m": 1
+   }
+  },
+  "priority": 2,
+  "prep": [
+   "전기 고객번호"
+  ],
+  "where": "행복출산 신청 시 함께",
+  "url": "https://www.gov.kr/mw/EgovPageLink.do?link=minwon%2Fnew_junip%2FAA040_popup_urf",
+  "src": [
+   "V16"
+  ],
+  "verifiedAt": "2026-11-29",
+  "amount": {
+   "text": "주택용 30%, 월 16,000원 한도",
+   "krw": 16000
+  },
+  "note": "출생일부터 3년 미만 영아 포함 가구. 다자녀 감면과 중복 불가. 신청한 달부터 적용.",
+  "dependsOn": []
+ },
+ {
+  "id": "ben_gas_check",
+  "cat": "BEN",
+  "kind": "info",
+  "title": "도시가스 감면은 출산가구 대상이 아님",
+  "ageLabel": "확인용",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": 0
+   },
+   "to": {
+    "d": 30
+   }
+  },
+  "priority": 3,
+  "prep": [],
+  "where": "도시가스사·정부24",
+  "url": "https://www.gov.kr/portal/service/serviceInfo/174100000049",
+  "src": [
+   "V17"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "2026년 11월 기준 도시가스 경감 대상은 수급·차상위·장애·유공자·다자녀(3자녀)뿐. 출산가구 항목은 없다. 잘못된 정보를 퍼뜨리지 않기 위한 안내 카드.",
+  "dependsOn": []
+ },
+ {
+  "id": "ben_daycare_fee",
+  "cat": "BEN",
+  "kind": "benefit",
+  "title": "보육료 자격 신청(어린이집)",
+  "ageLabel": "입소 결정 후",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 1
+   },
+   "to": {
+    "m": 2
+   }
+  },
+  "priority": 2,
+  "prep": [
+   "아이행복카드"
+  ],
+  "where": "주민센터·복지로",
+  "url": "https://www.bokjiro.go.kr",
+  "src": [
+   "V13",
+   "V10"
+  ],
+  "verifiedAt": "2026-11-29",
+  "amount": {
+   "text": "0세 584,000 / 1세 515,000 / 2세 426,000 / 3~5세 280,000원",
+   "krw": 584000
+  },
+  "note": "15일 이전 신청 시 당월부터, 16일 이후는 다음 달부터. 어린이집 이용 시 부모급여는 차액만 현금.",
+  "dependsOn": [
+   "ben_nuri"
+  ]
+ },
+ {
+  "id": "ben_home_allow",
+  "cat": "BEN",
+  "kind": "benefit",
+  "title": "가정양육수당 전환",
+  "ageLabel": "24개월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 24,
+    "minusDays": 1
+   },
+   "to": {
+    "m": 26
+   }
+  },
+  "priority": 2,
+  "prep": [],
+  "where": "주민센터·복지로",
+  "url": "https://www.yangju.go.kr/www/contents.do?key=478",
+  "src": [
+   "V14"
+  ],
+  "verifiedAt": "2026-11-29",
+  "amount": {
+   "text": "월 10만원(24~86개월)",
+   "krw": 100000
+  },
+  "note": "부모급여 종료 후 자동 전환. 어린이집·유치원 이용 시 중복 불가.",
+  "dependsOn": [
+   "ben_nuri"
+  ]
+ },
+ {
+  "id": "ben_nuri",
+  "cat": "BEN",
+  "kind": "benefit",
+  "title": "3세 누리과정 시작",
+  "ageLabel": "만 3세 3월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 37
+   },
+   "to": {
+    "m": 38
+   }
+  },
+  "priority": 1,
+  "prep": [
+   "유아학비 신청",
+   "아이행복카드"
+  ],
+  "where": "복지로·주민센터",
+  "url": "https://welfare.gonow.kr/services/WLF00000969",
+  "src": [
+   "V15"
+  ],
+  "verifiedAt": "2026-11-29",
+  "amount": {
+   "text": "유아학비 국공립 월 10만 / 사립 월 28만, 방과후 5만 / 7만",
+   "krw": 280000
+  },
+  "note": "지원 기간 3년 초과 불가. 어린이집 보육료에서 유아학비로 변경 신청 필요(소급 없음).",
+  "dependsOn": [
+   "care_kinder_after"
+  ]
+ },
+ {
+  "id": "vac_hepb1",
+  "cat": "HEA",
+  "kind": "vaccine",
+  "title": "B형간염 1차",
+  "ageLabel": "출생 시",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": 0
+   },
+   "to": {
+    "d": 0
+   }
+  },
+  "priority": 0,
+  "prep": [
+   "예방접종수첩",
+   "보호자 신분증"
+  ],
+  "where": "분만병원·위탁의료기관",
+  "url": "https://nip.kdca.go.kr",
+  "src": [
+   "V21",
+   "V28"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "모체 HBsAg 양성이면 12시간 내 면역글로불린+백신. 미숙아 2kg 미만은 2kg 도달 후 첫 접종으로 간주(총 4회).",
+  "dependsOn": [
+   "vac_hepb2"
+  ]
+ },
+ {
+  "id": "vac_bcg",
+  "cat": "HEA",
+  "kind": "vaccine",
+  "title": "결핵(BCG)",
+  "ageLabel": "생후 4주 이내",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": 0
+   },
+   "to": {
+    "d": 28
+   }
+  },
+  "hardDeadline": {
+   "d": 28
+  },
+  "priority": 0,
+  "prep": [
+   "예방접종수첩"
+  ],
+  "where": "위탁의료기관·보건소",
+  "url": "https://nip.kdca.go.kr",
+  "src": [
+   "V21",
+   "V22"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "피내용만 무료. 3개월 이상이면 TST 결과 음성 확인 후 접종. 경피용은 본인부담.",
+  "dependsOn": []
+ },
+ {
+  "id": "vac_hepb2",
+  "cat": "HEA",
+  "kind": "vaccine",
+  "title": "B형간염 2차",
+  "ageLabel": "생후 1개월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 1
+   },
+   "to": {
+    "m": 1
+   }
+  },
+  "priority": 1,
+  "prep": [
+   "예방접종수첩"
+  ],
+  "where": "위탁의료기관",
+  "url": "https://nip.kdca.go.kr",
+  "src": [
+   "V21"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "1차 후 최소 4주 간격.",
+  "dependsOn": [
+   "vac_hepb3"
+  ]
+ },
+ {
+  "id": "vac_6in1_1",
+  "cat": "HEA",
+  "kind": "vaccine",
+  "title": "DTaP·IPV·Hib·폐렴구균 1차",
+  "ageLabel": "생후 2개월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 2
+   },
+   "to": {
+    "m": 2
+   }
+  },
+  "priority": 1,
+  "prep": [
+   "예방접종수첩",
+   "예진표",
+   "체온 확인"
+  ],
+  "where": "위탁의료기관",
+  "url": "https://nip.kdca.go.kr",
+  "src": [
+   "V21"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "혼합백신(DTaP-IPV/Hib 등)으로 한 번에 접종 가능. 같은 날 여러 백신 접종 가능.",
+  "dependsOn": [
+   "vac_6in1_2"
+  ]
+ },
+ {
+  "id": "vac_rota1",
+  "cat": "HEA",
+  "kind": "vaccine",
+  "title": "로타바이러스 1차",
+  "ageLabel": "생후 2개월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 2
+   },
+   "to": {
+    "d": 104
+   }
+  },
+  "hardDeadline": {
+   "d": 104
+  },
+  "priority": 0,
+  "prep": [
+   "예방접종수첩"
+  ],
+  "where": "위탁의료기관",
+  "url": "https://nip.kdca.go.kr",
+  "src": [
+   "V23"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "1차는 생후 14주 6일(104일)까지. 이 날을 넘기면 1차 접종 자체가 불가하다. 1가(RV1) 2회 / 5가(RV5) 3회.",
+  "dependsOn": [
+   "vac_rota2"
+  ]
+ },
+ {
+  "id": "vac_6in1_2",
+  "cat": "HEA",
+  "kind": "vaccine",
+  "title": "DTaP·IPV·Hib·폐렴구균 2차",
+  "ageLabel": "생후 4개월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 4
+   },
+   "to": {
+    "m": 4
+   }
+  },
+  "priority": 1,
+  "prep": [
+   "예방접종수첩"
+  ],
+  "where": "위탁의료기관",
+  "url": "https://nip.kdca.go.kr",
+  "src": [
+   "V21"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "1차 후 최소 4주 간격.",
+  "dependsOn": [
+   "vac_6in1_3"
+  ]
+ },
+ {
+  "id": "vac_rota2",
+  "cat": "HEA",
+  "kind": "vaccine",
+  "title": "로타바이러스 2차",
+  "ageLabel": "생후 4개월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 4
+   },
+   "to": {
+    "m": 8
+   }
+  },
+  "hardDeadline": {
+   "m": 8
+  },
+  "priority": 1,
+  "prep": [
+   "예방접종수첩"
+  ],
+  "where": "위탁의료기관",
+  "url": "https://nip.kdca.go.kr",
+  "src": [
+   "V23"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "2~3차는 생후 8개월 0일까지.",
+  "dependsOn": [
+   "vac_rota3"
+  ]
+ },
+ {
+  "id": "vac_6in1_3",
+  "cat": "HEA",
+  "kind": "vaccine",
+  "title": "DTaP·IPV·Hib·폐렴구균 3차",
+  "ageLabel": "생후 6개월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 6
+   },
+   "to": {
+    "m": 6
+   }
+  },
+  "priority": 1,
+  "prep": [
+   "예방접종수첩"
+  ],
+  "where": "위탁의료기관",
+  "url": "https://nip.kdca.go.kr",
+  "src": [
+   "V21"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "3차는 생후 6~18개월 사이 가능.",
+  "dependsOn": [
+   "vac_hib_pcv4"
+  ]
+ },
+ {
+  "id": "vac_rota3",
+  "cat": "HEA",
+  "kind": "vaccine",
+  "title": "로타바이러스 3차(5가만)",
+  "ageLabel": "생후 6개월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 6
+   },
+   "to": {
+    "m": 8
+   }
+  },
+  "hardDeadline": {
+   "m": 8
+  },
+  "priority": 1,
+  "prep": [
+   "예방접종수첩"
+  ],
+  "where": "위탁의료기관",
+  "url": "https://nip.kdca.go.kr",
+  "src": [
+   "V23"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "5가 백신만 3차. 1가 백신은 2회로 완료.",
+  "dependsOn": []
+ },
+ {
+  "id": "vac_hepb3",
+  "cat": "HEA",
+  "kind": "vaccine",
+  "title": "B형간염 3차",
+  "ageLabel": "생후 6개월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 6
+   },
+   "to": {
+    "m": 6
+   }
+  },
+  "priority": 1,
+  "prep": [
+   "예방접종수첩"
+  ],
+  "where": "위탁의료기관",
+  "url": "https://nip.kdca.go.kr",
+  "src": [
+   "V21"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "2차 후 최소 8주, 1차 후 최소 16주 간격.",
+  "dependsOn": []
+ },
+ {
+  "id": "vac_hib_pcv4",
+  "cat": "HEA",
+  "kind": "vaccine",
+  "title": "Hib·폐렴구균 4차",
+  "ageLabel": "생후 12~15개월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 12
+   },
+   "to": {
+    "m": 15
+   }
+  },
+  "priority": 1,
+  "prep": [
+   "예방접종수첩"
+  ],
+  "where": "위탁의료기관",
+  "url": "https://nip.kdca.go.kr",
+  "src": [
+   "V21"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "",
+  "dependsOn": []
+ },
+ {
+  "id": "vac_mmr1",
+  "cat": "HEA",
+  "kind": "vaccine",
+  "title": "MMR 1차",
+  "ageLabel": "생후 12~15개월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 12
+   },
+   "to": {
+    "m": 15
+   }
+  },
+  "priority": 1,
+  "prep": [
+   "예방접종수첩"
+  ],
+  "where": "위탁의료기관",
+  "url": "https://nip.kdca.go.kr",
+  "src": [
+   "V21"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "2차는 4~6세.",
+  "dependsOn": [
+   "vac_4to6"
+  ]
+ },
+ {
+  "id": "vac_var",
+  "cat": "HEA",
+  "kind": "vaccine",
+  "title": "수두 1차",
+  "ageLabel": "생후 12~15개월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 12
+   },
+   "to": {
+    "m": 15
+   }
+  },
+  "priority": 1,
+  "prep": [
+   "예방접종수첩"
+  ],
+  "where": "위탁의료기관",
+  "url": "https://nip.kdca.go.kr",
+  "src": [
+   "V21"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "",
+  "dependsOn": []
+ },
+ {
+  "id": "vac_hepa1",
+  "cat": "HEA",
+  "kind": "vaccine",
+  "title": "A형간염 1차",
+  "ageLabel": "생후 12~23개월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 12
+   },
+   "to": {
+    "m": 23
+   }
+  },
+  "priority": 1,
+  "prep": [
+   "예방접종수첩"
+  ],
+  "where": "위탁의료기관",
+  "url": "https://nip.kdca.go.kr",
+  "src": [
+   "V21"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "2차는 6~12개월 후.",
+  "dependsOn": [
+   "vac_hepa2"
+  ]
+ },
+ {
+  "id": "vac_jev1",
+  "cat": "HEA",
+  "kind": "vaccine",
+  "title": "일본뇌염 1차(사백신)",
+  "ageLabel": "생후 12~23개월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 12
+   },
+   "to": {
+    "m": 23
+   }
+  },
+  "priority": 1,
+  "prep": [
+   "예방접종수첩"
+  ],
+  "where": "위탁의료기관",
+  "url": "https://nip.kdca.go.kr",
+  "src": [
+   "V21",
+   "V22"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "불활성화 백신 5회(12~23개월 1·2차, 24~35개월 3차, 6세 4차, 12세 5차). 생백신은 2회이며 이모젭은 무료 아님.",
+  "dependsOn": [
+   "vac_jev2"
+  ]
+ },
+ {
+  "id": "vac_jev2",
+  "cat": "HEA",
+  "kind": "vaccine",
+  "title": "일본뇌염 2차(사백신)",
+  "ageLabel": "1차 1개월 후",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 13
+   },
+   "to": {
+    "m": 24
+   }
+  },
+  "priority": 2,
+  "prep": [
+   "예방접종수첩"
+  ],
+  "where": "위탁의료기관",
+  "url": "https://nip.kdca.go.kr",
+  "src": [
+   "V21"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "사백신 1차 후 1개월 간격.",
+  "dependsOn": [
+   "vac_jev3"
+  ]
+ },
+ {
+  "id": "vac_dtap4",
+  "cat": "HEA",
+  "kind": "vaccine",
+  "title": "DTaP 4차",
+  "ageLabel": "생후 15~18개월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 15
+   },
+   "to": {
+    "m": 18
+   }
+  },
+  "priority": 1,
+  "prep": [
+   "예방접종수첩"
+  ],
+  "where": "위탁의료기관",
+  "url": "https://nip.kdca.go.kr",
+  "src": [
+   "V21"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "",
+  "dependsOn": [
+   "vac_4to6"
+  ]
+ },
+ {
+  "id": "vac_flu",
+  "cat": "HEA",
+  "kind": "vaccine",
+  "title": "인플루엔자(독감)",
+  "ageLabel": "생후 6개월부터 매년",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 6
+   },
+   "to": {
+    "m": 84
+   }
+  },
+  "priority": 2,
+  "prep": [
+   "예방접종수첩"
+  ],
+  "where": "위탁의료기관",
+  "url": "https://nip.kdca.go.kr",
+  "src": [
+   "V21"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "6개월~9세 미만 첫 접종은 4주 간격 2회, 이후 매년 1회. 접종 시기는 매년 사업 공고 확인.",
+  "dependsOn": []
+ },
+ {
+  "id": "vac_jev3",
+  "cat": "HEA",
+  "kind": "vaccine",
+  "title": "일본뇌염 3차(사백신)",
+  "ageLabel": "생후 24~35개월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 24
+   },
+   "to": {
+    "m": 35
+   }
+  },
+  "priority": 2,
+  "prep": [
+   "예방접종수첩"
+  ],
+  "where": "위탁의료기관",
+  "url": "https://nip.kdca.go.kr",
+  "src": [
+   "V21"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "",
+  "dependsOn": []
+ },
+ {
+  "id": "vac_4to6",
+  "cat": "HEA",
+  "kind": "vaccine",
+  "title": "DTaP 5차·IPV 4차·MMR 2차",
+  "ageLabel": "4~6세",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 48
+   },
+   "to": {
+    "m": 71
+   }
+  },
+  "priority": 1,
+  "prep": [
+   "예방접종수첩"
+  ],
+  "where": "위탁의료기관",
+  "url": "https://nip.kdca.go.kr",
+  "src": [
+   "V21"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "취학 전 완료 권장. 6세에 일본뇌염 4차도 있다.",
+  "dependsOn": []
+ },
+ {
+  "id": "chk_1",
+  "cat": "HEA",
+  "kind": "checkup",
+  "title": "영유아 건강검진 1차",
+  "ageLabel": "생후 14~35일",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": 14
+   },
+   "to": {
+    "d": 35
+   }
+  },
+  "hardDeadline": {
+   "d": 35
+  },
+  "priority": 0,
+  "prep": [
+   "건강검진표",
+   "문진표",
+   "수첩"
+  ],
+  "where": "영유아 검진기관",
+  "url": "https://www.nhis.or.kr/nhis/healthin/wbhaca04800m01.do",
+  "src": [
+   "V24",
+   "V26"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "기간이 지나면 검진 불가. 문진·진찰·신체계측·건강교육.",
+  "dependsOn": [
+   "chk_2"
+  ]
+ },
+ {
+  "id": "chk_2",
+  "cat": "HEA",
+  "kind": "checkup",
+  "title": "영유아 건강검진 2차",
+  "ageLabel": "생후 4~6개월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 4
+   },
+   "to": {
+    "m": 6
+   }
+  },
+  "hardDeadline": {
+   "m": 6
+  },
+  "priority": 1,
+  "prep": [
+   "건강검진표",
+   "문진표"
+  ],
+  "where": "영유아 검진기관",
+  "url": "https://www.nhis.or.kr/nhis/healthin/wbhaca04800m01.do",
+  "src": [
+   "V24"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "",
+  "dependsOn": [
+   "chk_3"
+  ]
+ },
+ {
+  "id": "chk_3",
+  "cat": "HEA",
+  "kind": "checkup",
+  "title": "영유아 건강검진 3차",
+  "ageLabel": "생후 9~12개월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 9
+   },
+   "to": {
+    "m": 12
+   }
+  },
+  "hardDeadline": {
+   "m": 12
+  },
+  "priority": 1,
+  "prep": [
+   "건강검진표",
+   "문진표",
+   "K-DST"
+  ],
+  "where": "영유아 검진기관",
+  "url": "https://www.nhis.or.kr/nhis/healthin/wbhaca04800m01.do",
+  "src": [
+   "V24",
+   "V26",
+   "V27"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "3차부터 K-DST 발달선별검사 포함. 37주 미만 출생아는 24개월까지 교정연령 검사지.",
+  "dependsOn": [
+   "chk_4"
+  ]
+ },
+ {
+  "id": "chk_4",
+  "cat": "HEA",
+  "kind": "checkup",
+  "title": "영유아 건강검진 4차",
+  "ageLabel": "생후 18~24개월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 18
+   },
+   "to": {
+    "m": 24
+   }
+  },
+  "hardDeadline": {
+   "m": 24
+  },
+  "priority": 1,
+  "prep": [
+   "건강검진표",
+   "문진표",
+   "K-DST"
+  ],
+  "where": "영유아 검진기관",
+  "url": "https://www.nhis.or.kr/nhis/healthin/wbhaca04800m01.do",
+  "src": [
+   "V24"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "",
+  "dependsOn": [
+   "chk_5"
+  ]
+ },
+ {
+  "id": "chk_dental1",
+  "cat": "HEA",
+  "kind": "checkup",
+  "title": "영유아 구강검진 1차",
+  "ageLabel": "생후 18~29개월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 18
+   },
+   "to": {
+    "m": 29
+   }
+  },
+  "hardDeadline": {
+   "m": 29
+  },
+  "priority": 2,
+  "prep": [
+   "구강검진표"
+  ],
+  "where": "구강 검진기관",
+  "url": "https://www.nhis.or.kr/nhis/healthin/wbhaca04800m01.do",
+  "src": [
+   "V25"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "구강검진은 일반검진과 기간이 다르다.",
+  "dependsOn": [
+   "chk_dental2"
+  ]
+ },
+ {
+  "id": "chk_5",
+  "cat": "HEA",
+  "kind": "checkup",
+  "title": "영유아 건강검진 5차",
+  "ageLabel": "생후 30~36개월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 30
+   },
+   "to": {
+    "m": 36
+   }
+  },
+  "hardDeadline": {
+   "m": 36
+  },
+  "priority": 1,
+  "prep": [
+   "건강검진표",
+   "K-DST"
+  ],
+  "where": "영유아 검진기관",
+  "url": "https://www.nhis.or.kr/nhis/healthin/wbhaca04800m01.do",
+  "src": [
+   "V24"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "",
+  "dependsOn": [
+   "chk_6"
+  ]
+ },
+ {
+  "id": "chk_dental2",
+  "cat": "HEA",
+  "kind": "checkup",
+  "title": "영유아 구강검진 2차",
+  "ageLabel": "생후 30~41개월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 30
+   },
+   "to": {
+    "m": 41
+   }
+  },
+  "hardDeadline": {
+   "m": 41
+  },
+  "priority": 2,
+  "prep": [
+   "구강검진표"
+  ],
+  "where": "구강 검진기관",
+  "url": "https://www.nhis.or.kr/nhis/healthin/wbhaca04800m01.do",
+  "src": [
+   "V25"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "",
+  "dependsOn": [
+   "chk_dental3"
+  ]
+ },
+ {
+  "id": "chk_6",
+  "cat": "HEA",
+  "kind": "checkup",
+  "title": "영유아 건강검진 6차",
+  "ageLabel": "생후 42~48개월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 42
+   },
+   "to": {
+    "m": 48
+   }
+  },
+  "hardDeadline": {
+   "m": 48
+  },
+  "priority": 1,
+  "prep": [
+   "건강검진표",
+   "K-DST"
+  ],
+  "where": "영유아 검진기관",
+  "url": "https://www.nhis.or.kr/nhis/healthin/wbhaca04800m01.do",
+  "src": [
+   "V24"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "귓속말검사 포함.",
+  "dependsOn": [
+   "chk_7"
+  ]
+ },
+ {
+  "id": "chk_dental3",
+  "cat": "HEA",
+  "kind": "checkup",
+  "title": "영유아 구강검진 3차",
+  "ageLabel": "생후 42~53개월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 42
+   },
+   "to": {
+    "m": 53
+   }
+  },
+  "hardDeadline": {
+   "m": 53
+  },
+  "priority": 2,
+  "prep": [
+   "구강검진표"
+  ],
+  "where": "구강 검진기관",
+  "url": "https://www.nhis.or.kr/nhis/healthin/wbhaca04800m01.do",
+  "src": [
+   "V25"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "",
+  "dependsOn": [
+   "chk_dental4"
+  ]
+ },
+ {
+  "id": "chk_7",
+  "cat": "HEA",
+  "kind": "checkup",
+  "title": "영유아 건강검진 7차",
+  "ageLabel": "생후 54~60개월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 54
+   },
+   "to": {
+    "m": 60
+   }
+  },
+  "hardDeadline": {
+   "m": 60
+  },
+  "priority": 1,
+  "prep": [
+   "건강검진표",
+   "K-DST"
+  ],
+  "where": "영유아 검진기관",
+  "url": "https://www.nhis.or.kr/nhis/healthin/wbhaca04800m01.do",
+  "src": [
+   "V24"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "",
+  "dependsOn": [
+   "chk_8"
+  ]
+ },
+ {
+  "id": "chk_dental4",
+  "cat": "HEA",
+  "kind": "checkup",
+  "title": "영유아 구강검진 4차",
+  "ageLabel": "생후 54~65개월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 54
+   },
+   "to": {
+    "m": 65
+   }
+  },
+  "hardDeadline": {
+   "m": 65
+  },
+  "priority": 2,
+  "prep": [
+   "구강검진표"
+  ],
+  "where": "구강 검진기관",
+  "url": "https://www.nhis.or.kr/nhis/healthin/wbhaca04800m01.do",
+  "src": [
+   "V25"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "",
+  "dependsOn": []
+ },
+ {
+  "id": "chk_8",
+  "cat": "HEA",
+  "kind": "checkup",
+  "title": "영유아 건강검진 8차",
+  "ageLabel": "생후 66~71개월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 66
+   },
+   "to": {
+    "m": 71
+   }
+  },
+  "hardDeadline": {
+   "m": 71
+  },
+  "priority": 1,
+  "prep": [
+   "건강검진표",
+   "K-DST",
+   "예방접종수첩"
+  ],
+  "where": "영유아 검진기관",
+  "url": "https://www.nhis.or.kr/nhis/healthin/wbhaca04800m01.do",
+  "src": [
+   "V24"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "취학 전 예방접종 확인 포함. 마지막 영유아검진.",
+  "dependsOn": [
+   "admin_school_list"
+  ]
+ },
+ {
+  "id": "care_daycare_start",
+  "cat": "CAR",
+  "kind": "info",
+  "title": "0세반 입소(3월)",
+  "ageLabel": "생후 1~3개월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 1
+   },
+   "to": {
+    "m": 3
+   }
+  },
+  "priority": 2,
+  "prep": [
+   "입소대기 순번",
+   "보육료 자격"
+  ],
+  "where": "어린이집",
+  "url": "https://www.childcare.go.kr",
+  "src": [
+   "V30",
+   "V31"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "보육나이는 1월 1일 기준. 0세반은 정원이 적어 3곳 분산 대기가 현실적.",
+  "dependsOn": [
+   "care_extended"
+  ]
+ },
+ {
+  "id": "care_extended",
+  "cat": "CAR",
+  "kind": "admin",
+  "title": "연장보육 신청",
+  "ageLabel": "입소 후 3월·9월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 2
+   },
+   "to": {
+    "m": 3
+   }
+  },
+  "priority": 3,
+  "prep": [],
+  "where": "어린이집",
+  "url": "https://www.childcare.go.kr",
+  "src": [
+   "V13"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "맞벌이면 연장보육 반 배정이 별도. 원 안내 확인.",
+  "dependsOn": []
+ },
+ {
+  "id": "care_kinder_after",
+  "cat": "CAR",
+  "kind": "admin",
+  "title": "유치원 방과후 과정 신청",
+  "ageLabel": "만 3세 입학 시",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 37
+   },
+   "to": {
+    "m": 38
+   }
+  },
+  "priority": 2,
+  "prep": [
+   "모집요강"
+  ],
+  "where": "유치원",
+  "url": "https://welfare.gonow.kr/services/WLF00000969",
+  "src": [
+   "V15"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "방과후 과정비 국공립 5만·사립 7만 지원. 실제 비용은 원마다 다름.",
+  "dependsOn": []
+ },
+ {
+  "id": "care_elem_care",
+  "cat": "CAR",
+  "kind": "admin",
+  "title": "초등 돌봄교실·온동네 돌봄 확인",
+  "ageLabel": "취학 전해 12월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 82
+   },
+   "to": {
+    "m": 84
+   }
+  },
+  "priority": 2,
+  "prep": [
+   "취학통지서"
+  ],
+  "where": "정부24·학교",
+  "url": "https://www.moe.go.kr",
+  "src": [
+   "V06"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "취학통지서 발급 화면의 '온동네 돌봄' 바로가기에서 돌봄서비스 종류·신청 방법 확인.",
+  "dependsOn": []
+ },
+ {
+  "id": "dev_solid",
+  "cat": "DEV",
+  "kind": "milestone",
+  "title": "이유식 시작 시기",
+  "ageLabel": "생후 4~6개월",
+  "ageBasis": "corrected",
+  "window": {
+   "from": {
+    "m": 4
+   },
+   "to": {
+    "m": 6
+   }
+  },
+  "priority": 1,
+  "prep": [
+   "이유식 도구",
+   "쌀미음"
+  ],
+  "where": "가정",
+  "url": "https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=5470",
+  "src": [
+   "V37",
+   "V38"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "분유아 4~6개월, 모유아 6개월 이후 권장. 목 가누기·도움받아 앉기·음식 관심·체중 2배가 신호. 새 음식은 3~7일 간격 하나씩.",
+  "disclaimer": true,
+  "dependsOn": [
+   "dev_first_dental"
+  ]
+ },
+ {
+  "id": "dev_potty",
+  "cat": "DEV",
+  "kind": "milestone",
+  "title": "배변훈련 시작",
+  "ageLabel": "생후 18~24개월",
+  "ageBasis": "corrected",
+  "window": {
+   "from": {
+    "m": 18
+   },
+   "to": {
+    "m": 24
+   }
+  },
+  "priority": 2,
+  "prep": [
+   "아기 변기",
+   "팬티"
+  ],
+  "where": "가정",
+  "url": "https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=2107",
+  "src": [
+   "V39"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "강요 금지. 24개월 26%, 30개월 85%, 36개월 98%가 낮 동안 가능. 평균 3개월.",
+  "disclaimer": true,
+  "dependsOn": []
+ },
+ {
+  "id": "dev_carseat",
+  "cat": "DEV",
+  "kind": "info",
+  "title": "카시트 뒤보기 유지",
+  "ageLabel": "최소 15개월까지",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": 0
+   },
+   "to": {
+    "m": 15
+   }
+  },
+  "priority": 2,
+  "prep": [],
+  "where": "차량",
+  "url": "https://www.ibabynews.com/contents/guide-car-seat",
+  "src": [
+   "V40",
+   "V41"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "R129: 15개월 미만 뒤보기·옆보기만, 앞보기 76cm 미만 불가. 제품 한도까지 뒤보기 권장. 에어백 앞좌석 금지.",
+  "dependsOn": [
+   "dev_carseat_law"
+  ]
+ },
+ {
+  "id": "dev_carseat_law",
+  "cat": "DEV",
+  "kind": "info",
+  "title": "카시트 법 의무(6세 미만)",
+  "ageLabel": "만 6세 전날까지",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": 0
+   },
+   "to": {
+    "m": 71
+   }
+  },
+  "priority": 3,
+  "prep": [],
+  "where": "차량",
+  "url": "https://www.ibabynews.com/contents/guide-car-seat",
+  "src": [
+   "V40"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "6세 미만은 유아보호용 장구 + 안전띠. 미착용 과태료 6만원(운전자).",
+  "dependsOn": []
+ },
+ {
+  "id": "dev_first_dental",
+  "cat": "DEV",
+  "kind": "milestone",
+  "title": "첫 치과 검진",
+  "ageLabel": "첫 이 난 뒤 6개월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 6
+   },
+   "to": {
+    "m": 12
+   }
+  },
+  "priority": 3,
+  "prep": [
+   "아기 칫솔"
+  ],
+  "where": "소아치과",
+  "url": "https://www.nhis.or.kr/nhis/healthin/wbhaca04800m01.do",
+  "src": [
+   "V25"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "구강검진 1차(18~29개월)와 별개로 첫 이가 나면 치과 상담 권장.",
+  "disclaimer": true,
+  "dependsOn": [
+   "chk_dental1"
+  ]
+ },
+ {
+  "id": "dev_milestone_ref",
+  "cat": "DEV",
+  "kind": "milestone",
+  "title": "대근육·언어 참고 이정표",
+  "ageLabel": "0~24개월",
+  "ageBasis": "corrected",
+  "window": {
+   "from": {
+    "m": 2
+   },
+   "to": {
+    "m": 24
+   }
+  },
+  "priority": 3,
+  "prep": [],
+  "where": "가정",
+  "url": "https://www.pediatrics.or.kr",
+  "src": [
+   "V38"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "뒤집기·앉기·걷기·첫말은 개인차가 크다. 교정연령으로 비교. 진단이 아니며, 하던 기능이 줄면 즉시 상담.",
+  "disclaimer": true,
+  "dependsOn": []
+ },
+ {
+  "id": "admin_parental_leave",
+  "cat": "ADM",
+  "kind": "admin",
+  "title": "배우자 출산휴가·육아휴직 신고",
+  "ageLabel": "출산 전후",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": -50
+   },
+   "to": {
+    "m": 18
+   }
+  },
+  "priority": 2,
+  "prep": [
+   "출생증명서",
+   "주민등록등본",
+   "회사 인사팀 서식"
+  ],
+  "where": "회사 인사팀·고용24",
+  "url": "https://www.moel.go.kr/common/downloadFile.do?bbs_id=12&bbs_seq=19768&file_ext=pdf&file_seq=20260800899",
+  "src": [
+   "V07",
+   "V08"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "배우자 출산휴가는 20일(3회 분할), 출산일 50일 전부터 120일 이내 사용. 육아휴직은 최대 1.5년. 회사 규정과 신청 시점은 인사팀에서 확인."
+ },
+ {
+  "id": "ben_local_check",
+  "cat": "BEN",
+  "kind": "benefit",
+  "title": "우리 지역 추가 지원 확인",
+  "ageLabel": "출생 후 30일 이내",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": 0
+   },
+   "to": {
+    "d": 30
+   }
+  },
+  "priority": 2,
+  "prep": [
+   "신분증",
+   "통장사본"
+  ],
+  "where": "거주지 시청·보건소",
+  "url": "https://www.yugacrew.com/gyeonggi/namyangju/support-money/pregnancy",
+  "src": [
+   "V18"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "지자체마다 출산축하금·산후조리비가 다르다. 이 앱은 남양주시(V18·V19)만 검증된 금액을 표시하며, 다른 지역은 금액을 추정하지 않고 공식 링크만 안내한다."
+ },
+ {
+  "id": "ben_reform_2027",
+  "cat": "BEN",
+  "kind": "info",
+  "title": "2027 제도 개편 확인",
+  "ageLabel": "2027-07-01 이후 출생아",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 0
+   },
+   "to": {
+    "m": 1
+   }
+  },
+  "priority": 3,
+  "prep": [],
+  "where": "보건복지부·복지로",
+  "url": "https://www.korea.kr/news/policyFocusView.do?newsId=148971130&pkgId=49500845",
+  "src": [
+   "V12"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "2027-07-01 이후 출생아부터 아이맞이지원금·아동기본수당이 논의 중이다. 확정 전이므로 금액을 표시하지 않는다.",
+  "tentative": true
+ },
+ {
+  "id": "vac_hepa2",
+  "cat": "HEA",
+  "kind": "vaccine",
+  "title": "A형간염 2차",
+  "ageLabel": "생후 18~35개월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 18
+   },
+   "to": {
+    "m": 35
+   }
+  },
+  "priority": 1,
+  "prep": [
+   "예방접종수첩"
+  ],
+  "where": "위탁의료기관",
+  "url": "https://nip.kdca.go.kr",
+  "src": [
+   "V21"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "1차 접종 후 6~12개월 간격."
+ },
+ {
+  "id": "vac_jev4",
+  "cat": "HEA",
+  "kind": "vaccine",
+  "title": "일본뇌염 4차(사백신)",
+  "ageLabel": "만 6세",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 72
+   },
+   "to": {
+    "m": 72
+   }
+  },
+  "priority": 2,
+  "prep": [
+   "예방접종수첩"
+  ],
+  "where": "위탁의료기관",
+  "url": "https://nip.kdca.go.kr",
+  "src": [
+   "V21"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "사백신 5회 일정 중 4차. 5차는 만 12세."
+ },
+ {
+  "id": "vac_tdap",
+  "cat": "HEA",
+  "kind": "vaccine",
+  "title": "Tdap 6차",
+  "ageLabel": "만 11~12세(참고)",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 132
+   },
+   "to": {
+    "m": 143
+   }
+  },
+  "priority": 3,
+  "prep": [
+   "예방접종수첩"
+  ],
+  "where": "위탁의료기관",
+  "url": "https://nip.kdca.go.kr",
+  "src": [
+   "V21"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "0~7세 타임라인 밖의 참고 일정. 초등 고학년 이후 일정은 학교 안내를 확인."
+ },
+ {
+  "id": "chk_anemia",
+  "cat": "HEA",
+  "kind": "checkup",
+  "title": "철분·빈혈 상담",
+  "ageLabel": "생후 6~12개월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 6
+   },
+   "to": {
+    "m": 12
+   }
+  },
+  "priority": 3,
+  "prep": [
+   "수유·이유식 기록"
+  ],
+  "where": "영유아 검진기관",
+  "url": "https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=5470",
+  "src": [
+   "V37"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "이유식 시작 시 철분 섭취를 확인. 진단·처방은 의료진 판단이다.",
+  "disclaimer": true
+ },
+ {
+  "id": "care_kinder_transition",
+  "cat": "CAR",
+  "kind": "admin",
+  "title": "어린이집→유치원 전환",
+  "ageLabel": "만 3세 2~3월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 36
+   },
+   "to": {
+    "m": 37
+   }
+  },
+  "priority": 2,
+  "prep": [
+   "유치원 등록 결과",
+   "아이행복카드"
+  ],
+  "where": "복지로·주민센터",
+  "url": "https://www.wonju.go.kr/welfare/contents.do?key=2288",
+  "src": [
+   "V13",
+   "V15"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "3월 유치원 입학 시 보육료가 중단되고 유아학비로 바뀐다. 변경 신청은 소급되지 않는다."
+ },
+ {
+  "id": "care_school_ready",
+  "cat": "CAR",
+  "kind": "info",
+  "title": "입학 준비 체크",
+  "ageLabel": "만 6세 6~12월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 78
+   },
+   "to": {
+    "m": 84
+   }
+  },
+  "priority": 2,
+  "prep": [
+   "취학통지서"
+  ],
+  "where": "가정·학교",
+  "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=294&boardSeq=107809&lev=0&m=020402&opType=N&page=1&s=moe&searchType=null&statusYN=W",
+  "src": [
+   "V06"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "분리·화장실·자기 이름 확인 등 참고. 학교별 준비물은 입학 안내로 확인."
+ },
+ {
+  "id": "dev_roll",
+  "cat": "DEV",
+  "kind": "milestone",
+  "title": "뒤집기 참고",
+  "ageLabel": "생후 4~6개월",
+  "ageBasis": "corrected",
+  "window": {
+   "from": {
+    "m": 4
+   },
+   "to": {
+    "m": 6
+   }
+  },
+  "priority": 3,
+  "prep": [],
+  "where": "가정",
+  "url": "https://www.pediatrics.or.kr",
+  "src": [
+   "V38"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "개인차가 크다. 교정연령으로 비교한다. 하던 동작이 줄면 소아청소년과 상담.",
+  "disclaimer": true
+ },
+ {
+  "id": "dev_sit",
+  "cat": "DEV",
+  "kind": "milestone",
+  "title": "혼자 앉기 참고",
+  "ageLabel": "생후 6~9개월",
+  "ageBasis": "corrected",
+  "window": {
+   "from": {
+    "m": 6
+   },
+   "to": {
+    "m": 9
+   }
+  },
+  "priority": 3,
+  "prep": [],
+  "where": "가정",
+  "url": "https://www.pediatrics.or.kr",
+  "src": [
+   "V38"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "개인차가 크다. 교정연령으로 비교한다. 진단이 아니다.",
+  "disclaimer": true
+ },
+ {
+  "id": "dev_crawl",
+  "cat": "DEV",
+  "kind": "milestone",
+  "title": "기기·잡고 서기 참고",
+  "ageLabel": "생후 8~11개월",
+  "ageBasis": "corrected",
+  "window": {
+   "from": {
+    "m": 8
+   },
+   "to": {
+    "m": 11
+   }
+  },
+  "priority": 3,
+  "prep": [],
+  "where": "가정",
+  "url": "https://www.pediatrics.or.kr",
+  "src": [
+   "V38"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "개인차가 크다. 교정연령으로 비교한다. 진단이 아니다.",
+  "disclaimer": true
+ },
+ {
+  "id": "dev_walk",
+  "cat": "DEV",
+  "kind": "milestone",
+  "title": "걷기 참고",
+  "ageLabel": "생후 12~18개월",
+  "ageBasis": "corrected",
+  "window": {
+   "from": {
+    "m": 12
+   },
+   "to": {
+    "m": 18
+   }
+  },
+  "priority": 3,
+  "prep": [],
+  "where": "가정",
+  "url": "https://www.pediatrics.or.kr",
+  "src": [
+   "V38"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "개인차가 크다. 교정연령으로 비교한다. 진단이 아니다.",
+  "disclaimer": true
+ },
+ {
+  "id": "dev_first_word",
+  "cat": "DEV",
+  "kind": "milestone",
+  "title": "첫 단어 참고",
+  "ageLabel": "생후 12~18개월",
+  "ageBasis": "corrected",
+  "window": {
+   "from": {
+    "m": 12
+   },
+   "to": {
+    "m": 18
+   }
+  },
+  "priority": 3,
+  "prep": [],
+  "where": "가정",
+  "url": "https://www.pediatrics.or.kr",
+  "src": [
+   "V38"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "개인차가 크다. 교정연령으로 비교한다. 진단이 아니다.",
+  "disclaimer": true
+ },
+ {
+  "id": "dev_two_words",
+  "cat": "DEV",
+  "kind": "milestone",
+  "title": "두 단어 조합 참고",
+  "ageLabel": "생후 18~24개월",
+  "ageBasis": "corrected",
+  "window": {
+   "from": {
+    "m": 18
+   },
+   "to": {
+    "m": 24
+   }
+  },
+  "priority": 3,
+  "prep": [],
+  "where": "가정",
+  "url": "https://www.pediatrics.or.kr",
+  "src": [
+   "V38"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "개인차가 크다. 교정연령으로 비교한다. 진단이 아니다.",
+  "disclaimer": true
+ },
+ {
+  "id": "dev_pincer",
+  "cat": "DEV",
+  "kind": "milestone",
+  "title": "집게 잡기 참고",
+  "ageLabel": "생후 9~12개월",
+  "ageBasis": "corrected",
+  "window": {
+   "from": {
+    "m": 9
+   },
+   "to": {
+    "m": 12
+   }
+  },
+  "priority": 3,
+  "prep": [],
+  "where": "가정",
+  "url": "https://www.pediatrics.or.kr",
+  "src": [
+   "V38"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "개인차가 크다. 교정연령으로 비교한다.",
+  "disclaimer": true
+ },
+ {
+  "id": "dev_self_feed",
+  "cat": "DEV",
+  "kind": "milestone",
+  "title": "스스로 먹기 참고",
+  "ageLabel": "생후 12~24개월",
+  "ageBasis": "corrected",
+  "window": {
+   "from": {
+    "m": 12
+   },
+   "to": {
+    "m": 24
+   }
+  },
+  "priority": 3,
+  "prep": [
+   "유아 식기",
+   "턱받이"
+  ],
+  "where": "가정",
+  "url": "https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=5470",
+  "src": [
+   "V37"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "숟가락·컵 사용은 개인차가 크다. 사레·알레르기 반응은 의료진과 상담.",
+  "disclaimer": true
+ },
+ {
+  "id": "dev_screen",
+  "cat": "DEV",
+  "kind": "info",
+  "title": "미디어 노출 점검",
+  "ageLabel": "생후 12~36개월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 12
+   },
+   "to": {
+    "m": 36
+   }
+  },
+  "priority": 3,
+  "prep": [],
+  "where": "가정",
+  "url": "https://www.pediatrics.or.kr",
+  "src": [
+   "V38"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "화면 노출 시간, 식사 중 화면, 잠들기 전 화면을 점검한다. 이 앱은 권고 수치를 만들지 않는다."
+ },
+ {
+  "id": "dev_home_safety",
+  "cat": "DEV",
+  "kind": "info",
+  "title": "집 안 안전 점검",
+  "ageLabel": "생후 6~12개월",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "m": 6
+   },
+   "to": {
+    "m": 12
+   }
+  },
+  "priority": 2,
+  "prep": [
+   "콘센트 안전캡",
+   "계단 게이트",
+   "가구 고정"
+  ],
+  "where": "가정",
+  "url": "https://www.pediatrics.or.kr",
+  "src": [
+   "V38"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "기어다니기 시작하면 바닥 위험물부터. 계단·콘센트·욕실·가구 고정을 확인."
+ },
+ {
+  "id": "dev_allergy",
+  "cat": "DEV",
+  "kind": "info",
+  "title": "알레르기 식품 도입",
+  "ageLabel": "생후 4~12개월",
+  "ageBasis": "corrected",
+  "window": {
+   "from": {
+    "m": 4
+   },
+   "to": {
+    "m": 12
+   }
+  },
+  "priority": 2,
+  "prep": [
+   "새 식품 1종",
+   "식사 기록"
+  ],
+  "where": "가정",
+  "url": "https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=5470",
+  "src": [
+   "V37"
+  ],
+  "verifiedAt": "2026-11-29",
+  "note": "알레르기 유발 식품 도입을 늦추지 않는다. 새 음식은 3~7일 간격으로 하나씩. 반응이 있으면 의료진과 상담.",
+  "disclaimer": true
+ }
+]
