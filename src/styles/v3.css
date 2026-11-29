@@ -186,7 +186,9 @@ body {
 }
 
 [data-theme='dark'] .hero-art {
-  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.5));
+  background: transparent;
+  box-shadow: none;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.55));
 }
 
 /* ---------- 3구분 바로가기 ---------- */
