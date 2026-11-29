@@ -56,7 +56,7 @@ function HeroRing({ pct }: { pct: number }) {
         />
       </svg>
       <span className="hero-ring-mark">
-        <BabyFace size={27} tight />
+        <BabyFace size={29} tight />
       </span>
     </div>
   );
