@@ -188,47 +188,24 @@ export default function Timeline() {
           </div>
         )}
 
-        {months.map((m) => {
-          const isPast = m < currentMonth;
-          if (status === 'all' && isPast && !showPast) return null;
-          const list = (groups.get(m) ?? [])
-            .slice()
-            .sort((a, b) =>
-              descending ? b.fromISO.localeCompare(a.fromISO) : a.fromISO.localeCompare(b.fromISO)
-            );
-          const isOpen = open[m] ?? autoOpen;
-          const missedInGroup = list.filter((e) => phaseOf(e) === 'missed').length;
-          const anchor = formatDate(toISO(addMonths(parseDate(child.birthDate), m)));
-          return (
-            <div
-              key={m}
-              className={`month ${m === currentMonth ? 'month-open' : ''}`}
-              ref={status === 'all' && m === currentMonth ? currentRef : undefined}
-            >
-              <button
-                type="button"
-                className="month-head"
-                aria-expanded={isOpen}
-                onClick={() => setOpen((prev) => ({ ...prev, [m]: !isOpen }))}
-              >
-                <span className="flex flex-col items-start">
-                  <span className="age num">
-                    {m}개월{m === currentMonth ? <em className="now-tag">지금</em> : null}
-                  </span>
-                  <span className="when">{anchor}</span>
-                </span>
-                {missedInGroup > 0 && (
-                  <span className="month-miss">놓침 {missedInGroup}</span>
-                )}
-                <span className="count num">{list.length}</span>
-                {isOpen ? (
-                  <ChevronUp size={18} color="var(--text-weak)" />
-                ) : (
-                  <ChevronDown size={18} color="var(--text-weak)" />
-                )}
-              </button>
-              {isOpen && (
-                <div className="month-body">
+        {status !== 'all' && months.length > 0 && (
+          <div className="card flat-months">
+            {months.map((m) => {
+              const list = (groups.get(m) ?? [])
+                .slice()
+                .sort((a, b) =>
+                  descending ? b.fromISO.localeCompare(a.fromISO) : a.fromISO.localeCompare(b.fromISO)
+                );
+              const missedInGroup = list.filter((e) => phaseOf(e) === 'missed').length;
+              const anchor = formatDate(toISO(addMonths(parseDate(child.birthDate), m)));
+              return (
+                <div key={m} className="flat-group">
+                  <div className="flat-head">
+                    <span className="age num">{m}개월</span>
+                    <span className="when num">{anchor}</span>
+                    {missedInGroup > 0 && <span className="month-miss">놓침 {missedInGroup}</span>}
+                    <span className="count num">{list.length}</span>
+                  </div>
                   {list.map((e) => (
                     <EventRow
                       key={e.id}
@@ -238,10 +215,62 @@ export default function Timeline() {
                     />
                   ))}
                 </div>
-              )}
-            </div>
-          );
-        })}
+              );
+            })}
+          </div>
+        )}
+
+        {status === 'all' &&
+          months.map((m) => {
+            const isPast = m < currentMonth;
+            if (isPast && !showPast) return null;
+            const list = (groups.get(m) ?? [])
+              .slice()
+              .sort((a, b) => a.fromISO.localeCompare(b.fromISO));
+            const isOpen = open[m] ?? false;
+            const missedInGroup = list.filter((e) => phaseOf(e) === 'missed').length;
+            const anchor = formatDate(toISO(addMonths(parseDate(child.birthDate), m)));
+            return (
+              <div
+                key={m}
+                className={`month ${m === currentMonth ? 'month-open' : ''}`}
+                ref={m === currentMonth ? currentRef : undefined}
+              >
+                <button
+                  type="button"
+                  className="month-head"
+                  aria-expanded={isOpen}
+                  onClick={() => setOpen((prev) => ({ ...prev, [m]: !isOpen }))}
+                >
+                  <span className="flex flex-col items-start">
+                    <span className="age num">
+                      {m}개월{m === currentMonth ? <em className="now-tag">지금</em> : null}
+                    </span>
+                    <span className="when">{anchor}</span>
+                  </span>
+                  {missedInGroup > 0 && <span className="month-miss">놓침 {missedInGroup}</span>}
+                  <span className="count num">{list.length}</span>
+                  {isOpen ? (
+                    <ChevronUp size={18} color="var(--text-weak)" />
+                  ) : (
+                    <ChevronDown size={18} color="var(--text-weak)" />
+                  )}
+                </button>
+                {isOpen && (
+                  <div className="month-body">
+                    {list.map((e) => (
+                      <EventRow
+                        key={e.id}
+                        event={e}
+                        onClick={() => setSelected(e.id)}
+                        onToggleCheck={() => toggle(e)}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
 
         {months.length > 0 && (
           <p className="tiny mt-4 text-center" style={{ color: 'var(--text-weak)' }}>

@@ -845,3 +845,52 @@ body {
 [data-theme='dark'] .hero-art {
   opacity: 0.92;
 }
+
+/* ---------- 3구분 필터: 월 구분선만 있는 한 장 카드 ---------- */
+.flat-months {
+  padding: 2px 16px 6px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+}
+
+.flat-group + .flat-group .flat-head {
+  border-top: 1px solid var(--line);
+}
+
+.flat-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 14px 0 4px;
+}
+
+.flat-head .age {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.flat-head .when {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-weak);
+}
+
+.flat-head .count {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-sub);
+  background: var(--bg);
+  border-radius: 999px;
+  padding: 3px 8px;
+}
+
+.flat-group .row {
+  padding-left: 12px;
+}
+
+.flat-group .row:first-of-type {
+  padding-top: 8px;
+}
