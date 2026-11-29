@@ -125,7 +125,7 @@ export default function CalendarPage() {
                 <EventRow
                   key={`${e.id}-${kind}`}
                   event={e}
-                  caption={kind === 'single' ? undefined : DAY_KIND_LABEL[kind]}
+                  caption={kind === 'single' || e.done ? undefined : DAY_KIND_LABEL[kind]}
                   onClick={() => setDetail(e.id)}
                   onToggleCheck={() => toggle(e)}
                 />
