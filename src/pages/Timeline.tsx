@@ -41,7 +41,10 @@ export default function Timeline() {
     () => (child ? monthGroups(filtered, child.birthDate) : new Map()),
     [filtered, child]
   );
-  const months = useMemo(() => [...groups.keys()].sort((a, b) => a - b), [groups]);
+  const months = useMemo(
+    () => [...groups.keys()].filter((m) => m <= 90).sort((a, b) => a - b),
+    [groups]
+  );
 
   const [open, setOpen] = useState<Record<number, boolean>>({});
 

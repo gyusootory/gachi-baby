@@ -44,6 +44,7 @@ export function TentativeBadge() {
 
 /** 예정된 일은 '시작까지' 남은 날을 보여준다. D-612 같은 오해를 막는다. */
 export function ddayText(e: ResolvedEvent): string {
+  if (e.done) return '완료';
   if (e.status === 'upcoming') {
     const n = diffDays(todayISO(), e.fromISO);
     if (n <= 0) return '오늘 시작';
