@@ -236,8 +236,8 @@ export default function Settings() {
               {dataOpen && (
                 <div className="set-detail">
                   <p className="tiny">
-                    출처 {Object.keys(FACTS).length}건 · 모든 카드에 기준일과 공식 링크가 있어요. 아이 이름·생년월일·
-                    완료 체크는 이 기기 브라우저에만 저장되고 서버로 보내지 않아요.
+                    출처 {Object.keys(FACTS).length}건 · 모든 카드에 기준일과 공식 링크가 있어요. 아이 이름·생년월일·완료 체크는
+                    이 기기 브라우저에만 저장되고 서버로 보내지 않아요.
                   </p>
                   <Link to="/about" className="btn btn-ghost btn-sm mt-3" style={{ width: '100%' }}>
                     출처·데이터 정보 보기

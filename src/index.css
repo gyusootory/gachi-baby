@@ -383,9 +383,8 @@ textarea {
 }
 
 .btn-ghost {
-  background: var(--card);
+  background: var(--bg);
   color: var(--text-sub);
-  box-shadow: var(--shadow-soft);
 }
 
 .btn-sm {
@@ -463,7 +462,6 @@ textarea {
   box-shadow: var(--shadow-soft);
   transition: transform 0.14s ease;
 }
-
 .tile:active {
   transform: scale(0.965);
 }
