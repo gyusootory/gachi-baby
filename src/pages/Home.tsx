@@ -21,7 +21,14 @@ export default function Home() {
 
   const top = topThree(events);
   const missed = missedDeadlines(events);
-  const next = nextUpcoming(events, today);
+  const withinMonth = nextUpcoming(events, today);
+  const next =
+    withinMonth.length > 0
+      ? withinMonth
+      : events
+          .filter((e) => !e.done && e.status === 'upcoming')
+          .sort((a, b) => a.fromISO.localeCompare(b.fromISO))
+          .slice(0, 4);
   const done = events.filter((e) => e.done).length;
   const total = events.length;
   const closing = events.filter((e) => !e.done && e.status === 'closing').length;
@@ -161,7 +168,7 @@ export default function Home() {
             </Link>
           </div>
           {next.length === 0 ? (
-            <p className="tiny">앞으로 한 달 안에 새로 시작하는 일은 없어요.</p>
+            <p className="tiny">앞으로 다가오는 일정이 없어요.</p>
           ) : (
             <div className="card" style={{ padding: '4px 16px' }}>
               {next.slice(0, 4).map((e) => (

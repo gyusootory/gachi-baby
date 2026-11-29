@@ -474,6 +474,12 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  padding: 0;
+  border: 0;
+}
+
+.top-card .row + .row {
+  border-top: 0;
 }
 
 .dday {
