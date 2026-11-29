@@ -129,7 +129,7 @@ export function EventRow({
       </div>
       <div className="right">
         <StatusBadge event={event} />
-        <span className="tiny num">{ddayText(event)}</span>
+        {!event.done && <span className="tiny num">{ddayText(event)}</span>}
       </div>
     </button>
   );
