@@ -1,9 +1,8 @@
 import { X } from 'lucide-react';
 import type { ResolvedEvent } from '../types';
 import { formatKRW, formatRange } from '../lib/format';
-import { ddayClass, ddayText } from './EventBits';
+import { CAT_COLOR, ddayClass, ddayText } from './EventBits';
 import { useSheetLock } from '../lib/useSheetLock';
-import { CAT_COLOR } from './EventBits';
 
 export type SummaryKind = 'closing' | 'money' | 'missed';
 
@@ -91,16 +90,16 @@ export default function SummarySheet({
                 <div className="row-main">
                   <div className="title">{e.title}</div>
                   <div className="sub">
-                    {kind === 'money' ? '받는 날 ' : ''}
+                    {kind === 'money' ? '기한 ' : '기간 '}
                     {formatRange(e.fromISO, e.toISO)}
                   </div>
-                </div>
-                <div className="right">
                   {kind === 'money' && e.amount?.text ? (
-                    <span className="money num">{e.amount.text}</span>
+                    <div className="money-line num">{e.amount.text}</div>
                   ) : null}
-                  <span className={`tiny num ${ddayClass(e)}`}>{ddayText(e)}</span>
                 </div>
+                <span className={`tiny num ${ddayClass(e)}`} style={{ flex: '0 0 auto' }}>
+                  {ddayText(e)}
+                </span>
               </div>
             ))}
           </div>

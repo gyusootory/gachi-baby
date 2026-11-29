@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Database, RotateCcw, Save, Smartphone } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Database, Palette, RotateCcw, Save, Smartphone } from 'lucide-react';
 import facts from '../../data/facts.json';
 import type { Fact } from '../types';
 import { useApp } from '../lib/store';
@@ -187,11 +187,16 @@ export default function Settings() {
             </button>
 
             <div className="set-block">
-              <div className="set-main">
-                <strong>화면</strong>
-                <span className="tiny">밝기 테마를 고르세요</span>
+              <div className="set-row set-row-head">
+                <span className="set-icon">
+                  <Palette size={18} />
+                </span>
+                <span className="set-main">
+                  <strong>화면</strong>
+                  <span className="tiny">밝기 테마를 고르세요</span>
+                </span>
               </div>
-              <div className="segmented mt-3">
+              <div className="segmented">
                 {(['system', 'light', 'dark'] as const).map((t) => (
                   <button
                     key={t}

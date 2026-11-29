@@ -242,7 +242,7 @@ describe('캘린더 달력', () => {
     expect(dayItems(evs, '2026-11-04')).toHaveLength(0);
   });
 
-  it('카테고리 점은 중복 없이 최대 3개, 완료한 일은 빼고 센다', () => {
+  it('카테고리 점은 중복 없이 최대 3개, 완료한 일도 표시', () => {
     const evs = [
       mk('1', '2026-11-05', '2026-11-05', 'ADM'),
       mk('2', '2026-11-05', '2026-11-05', 'BEN'),
@@ -256,7 +256,7 @@ describe('캘린더 달력', () => {
     expect(new Set(dots).size).toBe(3);
 
     const onlyDone = [mk('7', '2026-11-06', '2026-11-06', 'HEA', true)];
-    expect(dayDots(dayItems(onlyDone, '2026-11-06'))).toHaveLength(0);
+    expect(dayDots(dayItems(onlyDone, '2026-11-06'))).toEqual(['HEA']);
   });
 
   it('이번 달 일정이 있는 날 수를 센다', () => {
@@ -264,7 +264,8 @@ describe('캘린더 달력', () => {
       mk('a', '2026-11-01', '2026-11-03'),
       mk('b', '2026-11-02', '2026-11-02'),
       mk('c', '2026-12-01', '2026-12-01'),
+      mk('d', '2026-11-07', '2026-11-07', 'CAR', true),
     ];
-    expect(busyDays(evs, 2026, 10)).toBe(3);
+    expect(busyDays(evs, 2026, 10)).toBe(4);
   });
 });

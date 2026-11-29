@@ -668,6 +668,15 @@ textarea {
   color: var(--ok);
 }
 
+.money-line {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: 800;
+  color: var(--ok);
+  letter-spacing: -0.01em;
+}
+
 .row.has-check {
   align-items: center;
 }
@@ -1213,6 +1222,12 @@ textarea {
 .set-row-inline {
   border-bottom: 0;
   padding: 15px 0;
+}
+
+.set-row-head {
+  border-bottom: 0;
+  padding: 15px 0 0;
+  cursor: default;
 }
 
 .set-detail {

@@ -61,11 +61,11 @@ export function dayItems(events: ResolvedEvent[], iso: string): DayItem[] {
   });
 }
 
-/** 날짜 칸에 찍을 카테고리 점 — 끝난 일은 빼고, 중복 없이 최대 3개 */
+/** 날짜 칸에 찍을 카테고리 점 — 중복 없이 최대 3개 (끝난 일도 표시) */
 export function dayDots(items: DayItem[]): Cat[] {
   const out: Cat[] = [];
   for (const { event } of items) {
-    if (!event.done && !out.includes(event.cat)) out.push(event.cat);
+    if (!out.includes(event.cat)) out.push(event.cat);
     if (out.length >= 3) break;
   }
   return out;
@@ -76,7 +76,7 @@ export function busyDays(events: ResolvedEvent[], year: number, month0: number):
   const cells = monthGrid(year, month0).filter((c) => c.inMonth);
   let n = 0;
   for (const c of cells) {
-    if (dayItems(events, c.iso).some((i) => !i.event.done)) n += 1;
+    if (dayItems(events, c.iso).length > 0) n += 1;
   }
   return n;
 }

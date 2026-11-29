@@ -28,10 +28,11 @@ export default function MonthGrid({
 }) {
   const cells = useMemo(() => monthGrid(year, month0), [year, month0]);
   const marks = useMemo(() => {
-    const map = new Map<string, Cat[]>();
+    const map = new Map<string, { cats: Cat[]; count: number }>();
     for (const c of cells) {
-      const dots = dayDots(dayItems(events, c.iso));
-      if (dots.length) map.set(c.iso, dots);
+      const items = dayItems(events, c.iso);
+      const cats = dayDots(items);
+      if (items.length) map.set(c.iso, { cats, count: items.length });
     }
     return map;
   }, [cells, events]);
@@ -70,7 +71,8 @@ export default function MonthGrid({
 
       <div className="cal-grid">
         {cells.map((c) => {
-          const dots = marks.get(c.iso) ?? [];
+          const mark = marks.get(c.iso);
+          const dots = mark?.cats ?? [];
           const isToday = c.iso === today;
           const isSelected = c.iso === selected;
           return (
@@ -81,7 +83,7 @@ export default function MonthGrid({
                 isSelected ? 'is-selected' : ''
               }`}
               aria-pressed={isSelected}
-              aria-label={`${Number(c.iso.slice(5, 7))}월 ${c.day}일${dots.length ? `, 일정 ${dots.length}개` : ''}`}
+              aria-label={`${Number(c.iso.slice(5, 7))}월 ${c.day}일${mark ? `, 일정 ${mark.count}개` : ''}`}
               onClick={() => onSelect(c.iso)}
             >
               <span className="cal-day num">{c.day}</span>
