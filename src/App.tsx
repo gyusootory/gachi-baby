@@ -26,7 +26,6 @@ function BottomNav() {
                 <Icon size={21} strokeWidth={isActive ? 2.5 : 2.1} />
               </span>
               <span className="nav-label">{label}</span>
-              <i className={`nav-marker ${isActive ? 'is-on' : ''}`} aria-hidden />
             </>
           )}
         </NavLink>
