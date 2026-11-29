@@ -9,6 +9,15 @@
       content="아이 생년월일 하나만 입력하면 0~7세 지원금·행정·건강·보육 일정을 우리 아이 날짜로 계산해 드려요. 오늘 당장 할 일만 보여주는 무료 육아 타임라인."
     />
     <meta name="theme-color" content="#3182F6" />
+    <script>
+      // 첫 화면이 흰색으로 번쩍이지 않게 — 저장된 테마를 그리기 전에 먼저 적용한다
+      try {
+        var saved = JSON.parse(localStorage.getItem('gachi-baby:v1') || '{}');
+        var theme = (saved && saved.prefs && saved.prefs.theme) || 'system';
+        var isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (isDark) document.documentElement.dataset.theme = 'dark';
+      } catch (e) {}
+    </script>
     <meta property="og:title" content="가치육아 — 우리 아이 날짜로, 잊지 않게" />
     <meta
       property="og:description"
