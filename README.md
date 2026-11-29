@@ -63,6 +63,9 @@ firebase deploy --only hosting:gachi-baby --project gachi-naming
 > 서비스 계정 키를 바꿀 때는 `base64 -w0 새키.json` 결과를 `FIREBASE_SA_B64`에 저장하세요.
 > (GitHub 웹에서 보안상 2단계 인증이 필요할 수 있습니다.)
 
+`.github/workflows/firebase-deploy.yml`은 같은 내용을 **JSON 형식**(YAML 1.2의 부분집합)으로 담고 있습니다.
+GitHub이 그대로 읽어 실행하며, 블록 YAML로 바꾸고 싶다면 웹 편집기에서 자유롭게 바꿔도 됩니다.
+
 ## 데이터 정책
 
 - 금액·기한·접종 월령은 `data/events.json` + `data/facts.json`(FACT_LEDGER)에 있는 값만 사용합니다.
