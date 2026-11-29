@@ -40,23 +40,22 @@ function byteLen(s: string): number {
 }
 
 export function foldLine(line: string): string {
-  if (byteLen(line) <= 75) return line;
-  const out: string[] = [];
-  let chunk: string[] = [];
-  let len = 0;
+  const MAX = 75;
+  if (byteLen(line) <= MAX) return line;
+  let out = '';
+  let current = '';
+  let first = true;
   for (const ch of line) {
-    const b = byteLen(ch);
-    if (len + b > 75) {
-      out.push(chunk.join(''));
-      chunk = [ch];
-      len = b;
+    const limit = first ? MAX : MAX - 1; // 이어지는 줄은 앞의 공백 1바이트 포함
+    if (byteLen(current + ch) > limit) {
+      out += current + '\r\n ';
+      current = ch;
+      first = false;
     } else {
-      chunk.push(ch);
-      len += b;
+      current += ch;
     }
   }
-  if (chunk.length) out.push(chunk.join(''));
-  return out[0] + out.slice(1).map((c) => '\r\n ' + c).join('');
+  return out + current;
 }
 
 function description(e: ResolvedEvent): string {

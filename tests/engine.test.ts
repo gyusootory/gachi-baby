@@ -141,6 +141,8 @@ describe('상태·Top3', () => {
     expect(ics.startsWith('BEGIN:VCALENDAR')).toBe(true);
     expect(ics).toContain('\r\n');
     expect(ics).toContain('DTEND;VALUE=DATE:20270518');
+    const lines = ics.split('\r\n');
+    expect(Math.max(...lines.map((l) => new TextEncoder().encode(l).length))).toBeLessThanOrEqual(75);
   });
 });
 

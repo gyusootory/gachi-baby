@@ -52,7 +52,16 @@ firebase deploy --only hosting:gachi-baby --project gachi-naming
 ```
 
 `main` 브랜치에 푸시하면 `.github/workflows/firebase-deploy.yml`이 테스트·빌드 후 자동 배포합니다.
-필요한 GitHub Secret: `FIREBASE_SERVICE_ACCOUNT` (Firebase 서비스 계정 JSON 전체).
+
+필요한 GitHub Secret은 두 개입니다.
+
+| 이름 | 값 |
+|---|---|
+| `FIREBASE_SA_B64` | Firebase 서비스 계정 JSON을 base64로 인코딩한 한 줄 (`base64 -w0 service-account.json`) — 워크플로가 디코드해 `GOOGLE_APPLICATION_CREDENTIALS`로 씁니다 |
+| (자동) `GITHUB_TOKEN` | GitHub이 제공 |
+
+> 서비스 계정 키를 바꿀 때는 `base64 -w0 새키.json` 결과를 `FIREBASE_SA_B64`에 저장하세요.
+> (GitHub 웹에서 보안상 2단계 인증이 필요할 수 있습니다.)
 
 ## 데이터 정책
 
