@@ -1,4 +1,5 @@
 import type { Child, ResolvedEvent } from '../types';
+import { diffDays } from './date';
 
 export interface WidgetPayload {
   nickname: string;
@@ -18,7 +19,12 @@ export function buildWidgetPayload(
     nickname: child.nickname || '우리 아이',
     ageDays,
     updatedAt: today,
-    top3: top3.map((e) => ({ title: e.title, dday: e.daysLeft, cat: e.cat })),
+    top3: top3.map((e) => ({
+      title: e.title,
+      // 예정된 일은 '시작까지' 남은 날을 쓴다 (홈 카드와 같은 기준)
+      dday: e.status === 'upcoming' ? diffDays(today, e.fromISO) : e.daysLeft,
+      cat: e.cat,
+    })),
   };
 }
 
