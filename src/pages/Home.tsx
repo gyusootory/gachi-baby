@@ -1,10 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   CalendarClock,
   CalendarPlus,
+  Check,
   ChevronDown,
   ChevronRight,
+  Info,
   Settings,
   TriangleAlert,
   Wallet,
@@ -23,6 +25,42 @@ import { calendarTargets, registerCalendar } from '../lib/register';
 
 const PAGE = 5;
 
+/** 히어로 오른쪽 원형 진행률 — 유치한 캐릭터 대신 쓰는 미니멀 표시 */
+const RING_R = 33;
+const RING_C = 2 * Math.PI * RING_R;
+
+function HeroRing({ pct }: { pct: number }) {
+  const clamped = Math.min(100, Math.max(0, pct));
+  const len = (clamped / 100) * RING_C;
+  return (
+    <div className="hero-ring" data-zero={clamped === 0} aria-hidden="true">
+      <svg viewBox="0 0 80 80" width={80} height={80} focusable="false">
+        <defs>
+          <linearGradient id="hero-ring-grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#6aabff" />
+            <stop offset="1" stopColor="#3182f6" />
+          </linearGradient>
+        </defs>
+        <circle className="hero-ring-track" cx="40" cy="40" r={RING_R} fill="none" strokeWidth={7} />
+        <circle
+          cx="40"
+          cy="40"
+          r={RING_R}
+          fill="none"
+          stroke="url(#hero-ring-grad)"
+          strokeWidth={7}
+          strokeLinecap={clamped > 0 ? 'round' : 'butt'}
+          strokeDasharray={`${len} ${RING_C}`}
+          transform="rotate(-90 40 40)"
+        />
+      </svg>
+      <span className="hero-ring-mark">
+        <Check size={16} strokeWidth={3} />
+      </span>
+    </div>
+  );
+}
+
 export default function Home() {
   const { child, today, events } = useTimeline();
   const { prefs, setCheck } = useApp();
@@ -30,6 +68,25 @@ export default function Home() {
   const [selected, setSelected] = useState<string | null>(null);
   const [sheet, setSheet] = useState<SummaryKind | null>(null);
   const [shown, setShown] = useState(PAGE);
+  const [infoOpen, setInfoOpen] = useState(false);
+  const heroRef = useRef<HTMLElement | null>(null);
+
+  // 진행률 설명은 바깥을 누르거나 Esc 로 닫는다
+  useEffect(() => {
+    if (!infoOpen) return;
+    const onDown = (e: PointerEvent) => {
+      if (heroRef.current && !heroRef.current.contains(e.target as Node)) setInfoOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setInfoOpen(false);
+    };
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [infoOpen]);
 
   const top = useMemo(() => rankNow(events), [events]);
   const missed = useMemo(() => missedDeadlines(events), [events]);
@@ -80,7 +137,7 @@ export default function Home() {
       </header>
 
       <main className="page">
-        <section className="hero">
+        <section className="hero" ref={heroRef}>
           <div className="hero-top">
             <div className="hero-main">
               <p className="hero-eyebrow">
@@ -89,18 +146,42 @@ export default function Home() {
               <p className="hero-big num">{age.big}</p>
               <p className="hero-meta">{age.meta}</p>
             </div>
-            <img className="hero-art" src="/illust-sticker.png" alt="" width={92} height={92} />
+            <HeroRing pct={pct} />
           </div>
           <div className="hero-progress">
-            <div className="bar">
+            <div className="hero-progress-head">
+              <p className="hero-progress-label">
+                지금까지 챙긴 일정
+                <button
+                  type="button"
+                  className="info-btn"
+                  aria-label="진행률이 무슨 뜻인지 보기"
+                  aria-expanded={infoOpen}
+                  onClick={() => setInfoOpen((v) => !v)}
+                >
+                  <Info size={12} strokeWidth={2.8} />
+                </button>
+              </p>
+              <p className={`hero-count num${done === 0 ? ' is-zero' : ''}`}>
+                {done} / {total}개
+              </p>
+            </div>
+            <div
+              className="bar"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={total}
+              aria-valuenow={done}
+              aria-valuetext={`${total}개 일정 중 ${done}개 완료`}
+            >
               <i style={{ width: `${pct}%` }} />
             </div>
-            <div className="hero-foot">
-              <span className="num">
-                완료 {done}/{total}
-              </span>
-              <span className="num hero-pct">{pct}%</span>
-            </div>
+            {infoOpen && (
+              <p className="hero-note" id="hero-progress-note" role="note">
+                0~7세 전체 일정({total}개) 중 지금까지 완료로 체크한 비율이에요. 일정을 완료할 때마다
+                올라가요.
+              </p>
+            )}
           </div>
         </section>
 
@@ -184,7 +265,9 @@ export default function Home() {
 
           {top.length === 0 ? (
             <div className="card empty-card">
-              <img src="/illust-sticker.png" alt="" width={84} height={84} className="empty-art" />
+              <span className="empty-mark" aria-hidden="true">
+                <Check size={30} strokeWidth={2.6} />
+              </span>
               <p className="muted" style={{ margin: '4px 0 0' }}>
                 지금 할 일이 없어요. 다음 일정은 타임라인에서 미리 볼 수 있어요.
               </p>

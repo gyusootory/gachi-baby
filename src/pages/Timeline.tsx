@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ChevronDown, ChevronUp, ListChecks } from 'lucide-react';
+import { CalendarDays, ChevronDown, ChevronUp, ListChecks } from 'lucide-react';
 import { useTimeline } from '../lib/useTimeline';
 import { filterByPhase, monthGroups, phaseCounts, phaseOf } from '../lib/engine';
 import { ageInMonths, addMonths, parseDate, toISO } from '../lib/date';
@@ -179,7 +179,9 @@ export default function Timeline() {
 
         {months.length === 0 && (
           <div className="empty-block">
-            <img src="/illust-sticker.png" alt="" width={104} height={104} className="empty-art" />
+            <span className="empty-mark" aria-hidden="true">
+              <CalendarDays size={32} strokeWidth={2.2} />
+            </span>
             <p className="empty-title">{EMPTY_TEXT[status]}</p>
             <p className="tiny">
               {status === 'all' ? '다른 카테고리를 눌러 보세요.' : '위 탭에서 다른 상태를 볼 수 있어요.'}

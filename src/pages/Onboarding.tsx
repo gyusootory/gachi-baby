@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Baby, CalendarDays, ChevronLeft } from 'lucide-react';
+import { ArrowRight, CalendarDays, ChevronLeft } from 'lucide-react';
+import BrandMark from '../components/BrandMark';
 import { useApp } from '../lib/store';
 import { DateSelect } from '../components/DateSelect';
 
@@ -48,7 +49,7 @@ export default function Onboarding() {
       <div className="flex items-center justify-between">
         <div className="brand">
           <span className="logo">
-            <Baby size={19} />
+            <BrandMark size={19} />
           </span>
           가치육아
         </div>

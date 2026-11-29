@@ -1,5 +1,5 @@
 /* =========================================================
-   가치육아 v3 — 토스풍 UI 업그레이드 레이어
+   가치육아 v4 — 토스·핀테크풍 미니멀 UI 레이어
    v2 규칙 위에 덮어쓰는 방식이라, 쓰지 않는 화면도 그대로 살아 있다.
    ========================================================= */
 
@@ -124,6 +124,11 @@ body {
   letter-spacing: -0.045em;
 }
 
+.hero-big.num {
+  /* 큰 제목은 Pretendard 로 (DM Mono 는 굵은 weight 가 없어 합성 굵기가 된다) */
+  font-family: inherit;
+}
+
 .hero-meta {
   margin: 3px 0 0;
   font-size: 12.5px;
@@ -140,10 +145,132 @@ body {
   box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.72), 0 10px 20px rgba(49, 130, 246, 0.16);
 }
 
+/* 원형 진행률 (아이 캐릭터 대신) */
+.hero-ring {
+  position: relative;
+  flex: 0 0 auto;
+  width: 80px;
+  height: 80px;
+  display: grid;
+  place-items: center;
+}
+
+.hero-ring svg {
+  display: block;
+  overflow: visible;
+}
+
+.hero-ring-track {
+  stroke: #dce9fb;
+}
+
+.hero-ring[data-zero='true'] .hero-ring-mark {
+  opacity: 0.45;
+}
+
+.hero-ring-mark {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--card);
+  color: var(--brand);
+  box-shadow: 0 2px 6px rgba(49, 130, 246, 0.18);
+}
+
+.hero-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 9px;
+}
+
+.hero-progress-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-sub);
+  letter-spacing: -0.01em;
+}
+
+.info-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #9db4d2;
+  cursor: pointer;
+}
+
+.info-btn:hover,
+.info-btn:focus-visible {
+  color: var(--brand);
+  background: rgba(49, 130, 246, 0.1);
+}
+
+.info-btn:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 1px;
+}
+
+.hero-count {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+
+.hero-count.is-zero {
+  color: var(--text-weak);
+  font-weight: 700;
+}
+
+.hero-note {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid #dbe9fd;
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: 600;
+  color: var(--text-sub);
+  letter-spacing: -0.01em;
+  animation: note-in 0.18s ease both;
+}
+
+@keyframes note-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-note {
+    animation: none;
+  }
+}
+
 .hero-progress {
   position: relative;
   z-index: 1;
-  margin-top: 16px;
+  margin-top: 14px;
 }
 
 .hero .bar {
@@ -181,14 +308,31 @@ body {
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
 }
 
+[data-theme='dark'] .hero::after {
+  background: radial-gradient(circle at 35% 35%, rgba(76, 154, 255, 0.07), rgba(76, 154, 255, 0) 68%);
+}
+
 [data-theme='dark'] .hero .bar {
   background: #232a36;
 }
 
-[data-theme='dark'] .hero-art {
-  background: transparent;
-  box-shadow: none;
-  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.55));
+[data-theme='dark'] .hero-ring-track {
+  stroke: #26303f;
+}
+
+[data-theme='dark'] .hero-ring-mark {
+  background: #1b1c21;
+  color: #4c9aff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme='dark'] .info-btn {
+  color: #6b7684;
+}
+
+[data-theme='dark'] .hero-note {
+  background: rgba(27, 28, 33, 0.9);
+  border-color: #2b3a52;
 }
 
 /* ---------- 3구분 바로가기 ---------- */
@@ -724,11 +868,15 @@ body {
   text-align: center;
 }
 
-.empty-art {
+.empty-mark {
   width: 104px;
   height: 104px;
-  margin-bottom: 6px;
-  opacity: 0.96;
+  margin-bottom: 8px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--brand-weak);
+  color: var(--brand);
 }
 
 .empty-title {
@@ -750,7 +898,7 @@ body {
   box-shadow: var(--shadow-soft);
 }
 
-.empty-card .empty-art {
+.empty-card .empty-mark {
   width: 84px;
   height: 84px;
 }
@@ -843,9 +991,9 @@ body {
   background: #16233a;
 }
 
-[data-theme='dark'] .empty-art,
-[data-theme='dark'] .hero-art {
-  opacity: 0.92;
+[data-theme='dark'] .empty-mark {
+  background: #16233a;
+  color: #4c9aff;
 }
 
 /* ---------- 3구분 필터: 월 구분선만 있는 한 장 카드 ---------- */
