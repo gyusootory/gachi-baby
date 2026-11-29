@@ -1,42 +1,62 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, Download, Settings, Smartphone, TriangleAlert } from 'lucide-react';
+import { CalendarPlus, ChevronDown, Settings, TriangleAlert } from 'lucide-react';
 import { useTimeline } from '../lib/useTimeline';
-import { missedDeadlines, moneySoon, nextUpcoming, topThree } from '../lib/engine';
+import { closingSoon, missedDeadlines, moneyItems, rankNow } from '../lib/engine';
 import { ageText } from '../lib/ageText';
 import { diffDays } from '../lib/date';
 import { formatKRW, formatDateKo } from '../lib/format';
 import { EventRow, TopCard } from '../components/EventBits';
 import EventDetailModal from '../components/EventDetailModal';
-import WidgetModal from '../components/WidgetModal';
+import SummarySheet, { type SummaryKind } from '../components/SummarySheet';
 import { useToast } from '../lib/toast';
+import { useApp } from '../lib/store';
+import { calendarTargets, registerCalendar } from '../lib/register';
+
+const PAGE = 5;
 
 export default function Home() {
   const { child, today, events } = useTimeline();
+  const { prefs, setCheck } = useApp();
   const toast = useToast();
   const [selected, setSelected] = useState<string | null>(null);
-  const [widgetOpen, setWidgetOpen] = useState(false);
+  const [sheet, setSheet] = useState<SummaryKind | null>(null);
+  const [shown, setShown] = useState(PAGE);
+
+  const top = useMemo(() => rankNow(events), [events]);
+  const missed = useMemo(() => missedDeadlines(events), [events]);
+  const closing = useMemo(() => closingSoon(events), [events]);
+  const moneyList = useMemo(() => moneyItems(events), [events]);
 
   if (!child) return null;
 
-  const top = topThree(events);
-  const missed = missedDeadlines(events);
-  const withinMonth = nextUpcoming(events, today);
-  const next =
-    withinMonth.length > 0
-      ? withinMonth
-      : events
-          .filter((e) => !e.done && e.status === 'upcoming')
-          .sort((a, b) => a.fromISO.localeCompare(b.fromISO))
-          .slice(0, 4);
+  const money = moneyList.reduce((sum, e) => sum + (e.amount?.krw ?? 0), 0);
   const done = events.filter((e) => e.done).length;
   const total = events.length;
-  const closing = events.filter((e) => !e.done && e.status === 'closing').length;
-  const money = moneySoon(events);
   const age = ageText(child, today);
   const stale = events.some((e) => diffDays(e.verifiedAt, today) > 180);
   const pct = total ? Math.round((done / total) * 100) : 0;
   const event = events.find((e) => e.id === selected) ?? null;
+  const visible = top.slice(0, shown);
+  const hasMore = top.length > shown;
+
+  const sheetItems =
+    sheet === 'closing' ? closing : sheet === 'money' ? moneyList : sheet === 'missed' ? missed : [];
+
+  const toggle = (id: string, wasDone: boolean, title: string) => {
+    setCheck(id, !wasDone);
+    toast(wasDone ? '완료를 취소했어요' : `${title} 완료로 표시했어요`);
+  };
+
+  const register = () => {
+    const targets = calendarTargets(events, prefs);
+    const n = registerCalendar(targets, child, prefs.icsMoms ?? ['D-7', 'D-1'], today);
+    toast(
+      n
+        ? `일정 ${n}개를 준비했어요. 열린 화면에서 ‘추가’만 누르면 끝이에요.`
+        : '등록할 일정이 없어요. 설정에서 카테고리를 골라 주세요.'
+    );
+  };
 
   return (
     <>
@@ -45,7 +65,7 @@ export default function Home() {
           <p className="eyebrow">우리 아이 날짜로, 잊지 않게</p>
           <h1>{child.nickname || '우리 아이'}</h1>
         </div>
-        <Link to="/settings" className="icon-btn" aria-label="아이 정보 설정">
+        <Link to="/settings" className="icon-btn" aria-label="설정">
           <Settings size={20} />
         </Link>
       </header>
@@ -66,68 +86,56 @@ export default function Home() {
           </div>
         </section>
 
-        <div className="summary">
-          <div>
-            <div className="label">이번 주 마감</div>
-            <div className="value num">
-              {closing}
+        <div className="summary" role="group" aria-label="요약">
+          <button type="button" className="tile" onClick={() => setSheet('closing')}>
+            <span className="tile-label">이번 주 마감</span>
+            <span className="tile-value num">
+              {closing.length}
               <small>건</small>
-            </div>
-          </div>
-          <div>
-            <div className="label">받을 돈</div>
-            <div className="value num" style={{ color: 'var(--ok)' }}>
+            </span>
+          </button>
+          <button type="button" className="tile" onClick={() => setSheet('money')}>
+            <span className="tile-label">받을 돈</span>
+            <span className={`tile-value num ${money > 0 ? 'ok' : ''}`}>
               {money > 0 ? formatKRW(money) : '—'}
-            </div>
-          </div>
-          <div>
-            <div className="label">놓친 마감</div>
-            <div className="value num" style={{ color: missed.length ? 'var(--danger)' : undefined }}>
+            </span>
+          </button>
+          <button type="button" className="tile" onClick={() => setSheet('missed')}>
+            <span className="tile-label">놓친 마감</span>
+            <span className={`tile-value num ${missed.length ? 'danger' : ''}`}>
               {missed.length}
               <small>건</small>
-            </div>
-          </div>
+            </span>
+          </button>
         </div>
 
         {stale && (
-          <p className="banner banner-neutral mt-4" style={{ marginBottom: 0 }}>
+          <p className="banner banner-neutral mt-3" style={{ marginBottom: 0 }}>
             <TriangleAlert size={16} style={{ flex: '0 0 auto', marginTop: 1 }} />
             <span>이 정보는 오래되었을 수 있어요. 공식 링크를 확인하세요.</span>
           </p>
         )}
 
         {missed.length > 0 && (
-          <section>
-            <div className="section-title">
-              <h2>놓친 마감</h2>
-              <span className="meta num">{missed.length}건</span>
-            </div>
-            <p className="banner banner-warn" style={{ marginBottom: 12 }}>
-              <TriangleAlert size={17} style={{ flex: '0 0 auto', marginTop: 1 }} />
-              <span>
-                기한이 지난 일이 있어요. 되돌릴 수 없는 항목부터 확인해 주세요.
-              </span>
-            </p>
-            <div className="card" style={{ padding: '4px 16px' }}>
-              {missed.slice(0, 3).map((e) => (
-                <EventRow key={e.id} event={e} onClick={() => setSelected(e.id)} />
-              ))}
-            </div>
-            {missed.length > 3 && (
-              <Link to="/timeline" className="btn btn-ghost btn-sm mt-3" style={{ width: '100%' }}>
-                지난 일 모두 보기 <ChevronRight size={15} />
-              </Link>
-            )}
-          </section>
+          <button type="button" className="banner banner-warn banner-btn mt-3" onClick={() => setSheet('missed')}>
+            <TriangleAlert size={17} style={{ flex: '0 0 auto', marginTop: 1 }} />
+            <span>기한이 지난 일이 {missed.length}개 있어요. 되돌릴 수 없는 항목부터 확인해 주세요.</span>
+          </button>
         )}
 
         <section>
           <div className="section-title">
-            <h2>지금 당장 할 일</h2>
-            <span className="meta">Top 3</span>
+            <div>
+              <h2>지금 당장 할 일</h2>
+              <p className="section-sub">위에서부터 하나씩 하면 돼요</p>
+            </div>
+            <Link to="/timeline" className="section-link">
+              전체보기
+            </Link>
           </div>
+
           {top.length === 0 ? (
-            <div className="card">
+            <div className="card empty-card">
               <p className="muted" style={{ margin: 0 }}>
                 지금 할 일이 없어요. 다음 일정은 타임라인에서 미리 볼 수 있어요.
               </p>
@@ -136,50 +144,39 @@ export default function Home() {
               </Link>
             </div>
           ) : (
-            <div className="top3">
-              {top.map((e, i) => (
-                <TopCard key={e.id} event={e} rank={i + 1} onClick={() => setSelected(e.id)} />
-              ))}
-            </div>
+            <>
+              <div className="top3">
+                {visible.map((e, i) => (
+                  <TopCard
+                    key={e.id}
+                    event={e}
+                    rank={i + 1}
+                    onClick={() => setSelected(e.id)}
+                    onToggleCheck={() => toggle(e.id, e.done, e.title)}
+                  />
+                ))}
+              </div>
+              {hasMore && (
+                <button type="button" className="btn btn-more mt-3" onClick={() => setShown((n) => n + PAGE)}>
+                  더보기 <ChevronDown size={16} />
+                </button>
+              )}
+              {!hasMore && top.length > PAGE && (
+                <p className="tiny text-center mt-3">할 일 {top.length}개를 모두 봤어요</p>
+              )}
+            </>
           )}
         </section>
 
-        <div className="mt-5 grid grid-cols-2 gap-2">
-          <Link to="/calendar" className="btn btn-secondary" style={{ minHeight: 60, flexDirection: 'column', gap: 2, fontSize: 14 }}>
-            <Download size={18} />
-            캘린더에 넣기
-          </Link>
-          <button
-            type="button"
-            className="btn btn-ghost"
-            style={{ minHeight: 60, flexDirection: 'column', gap: 2, fontSize: 14 }}
-            onClick={() => setWidgetOpen(true)}
-          >
-            <Smartphone size={18} />
-            위젯으로 보기
+        <section className="cal-cta">
+          <button type="button" className="btn btn-primary" onClick={register}>
+            <CalendarPlus size={18} /> 캘린더에 등록하기
           </button>
-        </div>
-
-        <section>
-          <div className="section-title">
-            <h2>곧 다가와요</h2>
-            <Link to="/timeline" className="meta link" style={{ textDecoration: 'none' }}>
-              전체 보기
-            </Link>
-          </div>
-          {next.length === 0 ? (
-            <p className="tiny">앞으로 다가오는 일정이 없어요.</p>
-          ) : (
-            <div className="card" style={{ padding: '4px 16px' }}>
-              {next.slice(0, 4).map((e) => (
-                <EventRow key={e.id} event={e} onClick={() => setSelected(e.id)} />
-              ))}
-            </div>
-          )}
+          <p className="tiny text-center">버튼을 누르면 기기 캘린더 앱에 일정이 바로 열려요</p>
         </section>
 
         <p className="tiny mt-6 text-center">
-          데이터 기준 2026-11-29 · 이벤트 {total}개 · 모든 카드에 공식 출처가 있어요
+          데이터 기준 2026-11-29 · 일정 {total}개 · 모든 카드에 공식 출처가 있어요
         </p>
         <p className="tiny mt-1 text-center" style={{ color: 'var(--text-weak)' }}>
           {formatDateKo(today)} 기준으로 계산했어요
@@ -187,15 +184,15 @@ export default function Home() {
       </main>
 
       {event && <EventDetailModal event={event} onClose={() => setSelected(null)} onToast={toast} />}
-      {widgetOpen && (
-        <WidgetModal
-          child={child}
-          top3={top}
-          ageDays={age.ageDays}
-          today={today}
-          events={events}
-          onClose={() => setWidgetOpen(false)}
-          onToast={toast}
+      {sheet && (
+        <SummarySheet
+          kind={sheet}
+          items={sheetItems}
+          onClose={() => setSheet(null)}
+          onSelect={(id) => {
+            setSheet(null);
+            setSelected(id);
+          }}
         />
       )}
     </>

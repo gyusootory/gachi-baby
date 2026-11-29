@@ -1,7 +1,20 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import type { Cat, Child, Checks, Prefs } from '../types';
+import { CAT_ORDER } from './format';
 
 const KEY = 'gachi-baby:v1';
+
+/** 예전 5분류(발달)는 보육·발달로 합쳤다. 저장된 값도 함께 옮긴다. */
+const LEGACY_CAT: Record<string, Cat> = { DEV: 'CAR' };
+
+function normalizeCats(list?: string[]): Cat[] {
+  const out: Cat[] = [];
+  for (const raw of list ?? CAT_ORDER) {
+    const cat = LEGACY_CAT[raw] ?? (raw as Cat);
+    if (CAT_ORDER.includes(cat) && !out.includes(cat)) out.push(cat);
+  }
+  return out.length ? out : [...CAT_ORDER];
+}
 
 interface Persisted {
   child: Child | null;
@@ -13,7 +26,7 @@ interface Persisted {
 const DEFAULT: Persisted = {
   child: null,
   checks: {},
-  prefs: { theme: 'system', icsCats: ['ADM', 'BEN', 'HEA', 'CAR', 'DEV'], icsMoms: ['D-7', 'D-1'] },
+  prefs: { theme: 'system', icsCats: [...CAT_ORDER], icsMoms: ['D-7', 'D-1'] },
 };
 
 function load(): Persisted {
@@ -21,10 +34,11 @@ function load(): Persisted {
     const raw = localStorage.getItem(KEY);
     if (!raw) return DEFAULT;
     const parsed = JSON.parse(raw) as Partial<Persisted>;
+    const prefs = { ...DEFAULT.prefs, ...(parsed.prefs ?? {}) };
     return {
       child: parsed.child ?? null,
       checks: parsed.checks ?? {},
-      prefs: { ...DEFAULT.prefs, ...(parsed.prefs ?? {}) },
+      prefs: { ...prefs, icsCats: normalizeCats(prefs.icsCats) },
       onboardedAt: parsed.onboardedAt,
     };
   } catch {

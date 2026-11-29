@@ -1,61 +1,60 @@
-import { useState } from 'react';
-import { Bell, CalendarPlus, Check, Download, Smartphone } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { CalendarPlus } from 'lucide-react';
 import { useTimeline } from '../lib/useTimeline';
 import { useApp } from '../lib/store';
 import { useToast } from '../lib/toast';
-import { buildICS, type Alarm } from '../lib/ics';
-import { copyText, downloadText, icsFilename } from '../lib/download';
-import { CAT_LABEL, formatRange } from '../lib/format';
-import type { Cat } from '../types';
-import { CatChip } from '../components/EventBits';
-import WidgetModal from '../components/WidgetModal';
-import { topThree } from '../lib/engine';
-import { ageText } from '../lib/ageText';
-
-const CATS: Cat[] = ['ADM', 'BEN', 'HEA', 'CAR', 'DEV'];
-const ALARMS: { key: Alarm; label: string }[] = [
-  { key: 'D-7', label: '7일 전' },
-  { key: 'D-1', label: '하루 전' },
-  { key: 'D-0', label: '당일 09:00' },
-];
+import { ALARM_LABEL, CAT_LABEL, CAT_ORDER, formatDateKo, weekdayKo } from '../lib/format';
+import { DAY_KIND_LABEL, dayItems, shiftMonth, todayParts } from '../lib/calendar';
+import type { ResolvedEvent } from '../types';
+import { EventRow } from '../components/EventBits';
+import EventDetailModal from '../components/EventDetailModal';
+import MonthGrid from '../components/MonthGrid';
+import RegisterOptionsSheet from '../components/RegisterOptionsSheet';
+import { calendarTargets, registerCalendar } from '../lib/register';
 
 export default function CalendarPage() {
   const { child, today, events } = useTimeline();
-  const { prefs, setPrefs, toggleIcsCat } = useApp();
+  const { prefs, setCheck } = useApp();
   const toast = useToast();
-  const [widgetOpen, setWidgetOpen] = useState(false);
+  const initial = todayParts(today);
+  const [cursor, setCursor] = useState(initial);
+  const [selected, setSelected] = useState(today);
+  const [detail, setDetail] = useState<string | null>(null);
+  const [optionsOpen, setOptionsOpen] = useState(false);
+
+  const targets = useMemo(() => (child ? calendarTargets(events, prefs) : []), [events, prefs, child]);
+  const alarms = prefs.icsMoms ?? ['D-7', 'D-1'];
+  const items = useMemo(() => dayItems(events, selected), [events, selected]);
 
   if (!child) return null;
 
-  const cats = prefs.icsCats ?? CATS;
-  const alarms = prefs.icsMoms ?? ['D-7', 'D-1'];
-  const chosen = events.filter((e) => cats.includes(e.cat));
-  const top = topThree(events);
-  const age = ageText(child, today);
-
-  const toggleAlarm = (key: Alarm) => {
-    const next = alarms.includes(key) ? alarms.filter((a) => a !== key) : [...alarms, key];
-    setPrefs({ icsMoms: next });
+  const shift = (delta: number) => {
+    const next = shiftMonth(cursor.year, cursor.month0, delta);
+    setCursor(next);
+    const sameMonth = next.year === initial.year && next.month0 === initial.month0;
+    setSelected(sameMonth ? today : `${next.year}-${String(next.month0 + 1).padStart(2, '0')}-01`);
   };
 
-  const download = () => {
-    if (!chosen.length) {
-      toast('내보낼 일정이 없어요. 카테고리를 하나 이상 골라 주세요.');
-      return;
-    }
-    const ics = buildICS(chosen, child, alarms);
-    downloadText(icsFilename(child.nickname, today), ics, 'text/calendar;charset=utf-8');
-    toast(`${chosen.length}개 일정을 캘린더 파일로 내려받았어요`);
+  const goToday = () => {
+    setCursor(initial);
+    setSelected(today);
   };
 
-  const copySummary = async () => {
-    const text = chosen
-      .slice(0, 12)
-      .map((e) => `[${CAT_LABEL[e.cat]}] ${e.title} (${formatRange(e.fromISO, e.toISO)})`)
-      .join('\n');
-    const ok = await copyText(text);
-    toast(ok ? '일정 목록을 복사했어요' : '복사하지 못했어요');
+  const register = () => {
+    const n = registerCalendar(targets, child, alarms, today);
+    toast(
+      n
+        ? `일정 ${n}개를 준비했어요. 열린 화면에서 ‘추가’만 누르면 끝이에요.`
+        : '등록할 일정이 없어요. 아래에서 카테고리를 골라 주세요.'
+    );
   };
+
+  const toggle = (e: ResolvedEvent) => {
+    setCheck(e.id, !e.done);
+    toast(e.done ? '완료를 취소했어요' : `${e.title} 완료로 표시했어요`);
+  };
+
+  const event = events.find((e) => e.id === detail) ?? null;
 
   return (
     <>
@@ -66,143 +65,89 @@ export default function CalendarPage() {
         </div>
       </header>
 
-      <main className="page">
-        <section className="card">
-          <div className="flex items-center gap-2">
-            <CalendarPlus size={20} color="var(--brand)" />
-            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>아이폰·구글 캘린더에 넣기</h2>
-          </div>
-          <p className="tiny mt-2">
-            {child.nickname || '우리 아이'}의 일정 {chosen.length}개를 .ics 파일로 만들어 드려요. 파일을 열고
-            “캘린더에 추가”만 누르면 끝.
-          </p>
-
-          <div className="divider" />
-
-          <p className="tiny" style={{ fontWeight: 700, marginBottom: 6 }}>
-            어떤 일정을 넣을까요?
-          </p>
-          {CATS.map((c) => {
-            const n = events.filter((e) => e.cat === c).length;
-            const on = cats.includes(c);
-            return (
-              <div
-                key={c}
-                className="toggle-row"
-                role="checkbox"
-                aria-checked={on}
-                tabIndex={0}
-                onClick={() => toggleIcsCat(c)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    toggleIcsCat(c);
-                  }
-                }}
-              >
-                <span className="checkbox" aria-hidden>
-                  <Check size={14} />
-                </span>
-                <CatChip cat={c} />
-                <span className="tiny num" style={{ marginLeft: 'auto' }}>
-                  {n}개
-                </span>
-              </div>
-            );
-          })}
-
-          <div className="divider" />
-
-          <p className="tiny flex items-center gap-1" style={{ fontWeight: 700, marginBottom: 6 }}>
-            <Bell size={13} /> 알림 시점
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {ALARMS.map((a) => {
-              const on = alarms.includes(a.key);
-              return (
-                <button
-                  key={a.key}
-                  type="button"
-                  className="filter-chip"
-                  aria-pressed={on}
-                  onClick={() => toggleAlarm(a.key)}
-                >
-                  {a.label}
-                </button>
-              );
-            })}
-          </div>
-          <p className="tiny mt-2" style={{ color: 'var(--text-weak)' }}>
-            알림은 오전 9시(KST)에 울려요. 캘린더 앱 설정에 따라 다를 수 있어요.
-          </p>
-        </section>
-
-        <button type="button" className="btn btn-primary mt-4" onClick={download}>
-          <Download size={18} /> .ics 내려받기 ({chosen.length}개)
-        </button>
-
-        <div className="card-flat mt-3">
-          <p className="tiny" style={{ fontWeight: 700, marginBottom: 6 }}>
-            넣는 방법
-          </p>
-          <ol className="steps-list" style={{ margin: 0 }}>
-            <li>내려받은 .ics 파일을 눌러 “캘린더에 추가”를 선택하세요.</li>
-            <li>구글 캘린더는 PC에서 calendar.google.com → 설정 → 가져오기에서 같은 파일을 올리면 됩니다.</li>
-            <li>일정마다 D-7·D-1 알림이 함께 들어가요. 이미 넣은 일정은 같은 UID라 중복 대신 업데이트돼요.</li>
-          </ol>
-        </div>
-
-        <button type="button" className="btn btn-ghost mt-3" onClick={copySummary}>
-          일정 목록 복사하기
-        </button>
-
-        <section className="card mt-4">
-          <div className="flex items-center gap-2">
-            <Smartphone size={19} color="var(--info)" />
-            <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>홈 화면 위젯</h2>
-          </div>
-          <p className="tiny mt-2">
-            앱을 열지 않아도 오늘 할 일 3개를 볼 수 있어요. 캘린더 위젯이나 Scriptable로 5분 만에 설정해요.
-          </p>
-          <button type="button" className="btn btn-secondary mt-3" onClick={() => setWidgetOpen(true)}>
-            위젯 설정 보기
+      <main className="page" style={{ paddingTop: 4 }}>
+        <section className="cal-cta-card">
+          <button type="button" className="btn btn-primary" onClick={register}>
+            <CalendarPlus size={18} /> 캘린더에 등록하기
           </button>
-        </section>
-
-        <section className="mt-4">
-          <div className="section-title">
-            <h2>내보낼 일정 미리보기</h2>
-            <span className="meta num">{chosen.length}개</span>
-          </div>
-          <div className="card" style={{ padding: '8px 16px' }}>
-            {chosen.slice(0, 5).map((e) => (
-              <div key={e.id} className="kv" style={{ fontSize: 13.5 }}>
-                <span className="k" style={{ flex: '0 0 auto' }}>
-                  {e.fromISO}
-                </span>
-                <span className="v" style={{ flex: 1, textAlign: 'right' }}>
-                  {e.title}
-                </span>
-              </div>
-            ))}
-            {chosen.length > 5 && (
-              <p className="tiny" style={{ padding: '10px 0 2px' }}>
-                외 {chosen.length - 5}개
-              </p>
-            )}
+          <p className="tiny text-center">버튼을 누르면 기기 캘린더 앱에 일정이 바로 열려요</p>
+          <div className="cal-cta-meta">
+            <span className="num">
+              일정 {targets.length}개 · 알림 {alarms.map((a) => ALARM_LABEL[a]).join(' · ')}
+            </span>
+            <button type="button" className="text-btn" onClick={() => setOptionsOpen(true)}>
+              바꾸기
+            </button>
           </div>
         </section>
-      </main>
 
-      {widgetOpen && (
-        <WidgetModal
-          child={child}
-          top3={top}
-          ageDays={age.ageDays}
+        <MonthGrid
+          year={cursor.year}
+          month0={cursor.month0}
+          selected={selected}
           today={today}
           events={events}
-          onClose={() => setWidgetOpen(false)}
-          onToast={toast}
+          onSelect={setSelected}
+          onShift={shift}
+          onToday={goToday}
+        />
+
+        <div className="cal-legend" aria-hidden>
+          {CAT_ORDER.map((c) => (
+            <span key={c}>
+              <i className={`legend-dot cat-${c}`} />
+              {CAT_LABEL[c]}
+            </span>
+          ))}
+        </div>
+
+        <section className="day-panel">
+          <div className="day-head">
+            <div className="flex items-center gap-2">
+              <h2>
+                {formatDateKo(selected)} <span className="day-week">({weekdayKo(selected)})</span>
+              </h2>
+              {selected === today && <span className="badge badge-open">오늘</span>}
+            </div>
+            <span className="meta num">{items.length}개</span>
+          </div>
+
+          {items.length === 0 ? (
+            <div className="card empty-card">
+              <p className="muted" style={{ margin: 0 }}>
+                이 날은 할 일이 없어요.
+              </p>
+              <p className="tiny mt-1">달력에서 다른 날짜를 눌러 보세요.</p>
+            </div>
+          ) : (
+            <div className="card list-card" style={{ padding: '2px 16px' }}>
+              {items.map(({ event: e, kind }) => (
+                <EventRow
+                  key={`${e.id}-${kind}`}
+                  event={e}
+                  caption={kind === 'single' ? undefined : DAY_KIND_LABEL[kind]}
+                  onClick={() => setDetail(e.id)}
+                  onToggleCheck={() => toggle(e)}
+                />
+              ))}
+            </div>
+          )}
+        </section>
+
+        <p className="tiny mt-4 text-center" style={{ color: 'var(--text-weak)' }}>
+          모든 기간은 {child.birthDate} 기준 계산값이에요. 금액·기한은 공식 링크에서 다시 확인하세요.
+        </p>
+      </main>
+
+      {event && <EventDetailModal event={event} onClose={() => setDetail(null)} onToast={toast} />}
+      {optionsOpen && (
+        <RegisterOptionsSheet
+          events={events}
+          onClose={() => setOptionsOpen(false)}
+          onRegister={() => {
+            setOptionsOpen(false);
+            register();
+          }}
         />
       )}
     </>

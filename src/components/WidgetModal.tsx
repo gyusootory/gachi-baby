@@ -1,145 +1,137 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Copy, Download, Smartphone, X } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { CalendarPlus, ChevronDown, Copy, Smartphone, X } from 'lucide-react';
 import type { Child, ResolvedEvent } from '../types';
 import { buildScriptableCode, buildWidgetPayload } from '../lib/scriptable';
-import { copyText, downloadText, icsFilename } from '../lib/download';
-import { buildICS } from '../lib/ics';
+import { copyText } from '../lib/download';
+import { rankNow } from '../lib/engine';
+import { ageText } from '../lib/ageText';
+import { useApp } from '../lib/store';
+import { useSheetLock } from '../lib/useSheetLock';
+import { calendarTargets, registerCalendar } from '../lib/register';
 
 export default function WidgetModal({
   child,
-  top3,
-  ageDays,
-  today,
   events,
+  today,
   onClose,
   onToast,
 }: {
   child: Child;
-  top3: ResolvedEvent[];
-  ageDays: number | null;
-  today: string;
   events: ResolvedEvent[];
+  today: string;
   onClose: () => void;
   onToast: (m: string) => void;
 }) {
-  const [tab, setTab] = useState<'calendar' | 'scriptable'>('calendar');
-  const payload = useMemo(() => buildWidgetPayload(child, top3, ageDays, today), [child, top3, ageDays, today]);
+  const { prefs } = useApp();
+  const [tab, setTab] = useState<'scriptable' | 'calendar'>('scriptable');
+  useSheetLock(onClose);
+
+  const top3 = useMemo(() => rankNow(events).slice(0, 3), [events]);
+  const age = useMemo(() => ageText(child, today), [child, today]);
+  const payload = useMemo(() => buildWidgetPayload(child, top3, age.ageDays, today), [child, top3, age, today]);
   const script = useMemo(() => buildScriptableCode(payload), [payload]);
   const json = useMemo(() => JSON.stringify(payload, null, 2), [payload]);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    document.addEventListener('keydown', onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prev;
-    };
-  }, [onClose]);
 
   const copy = async (text: string, label: string) => {
     const ok = await copyText(text);
     onToast(ok ? `${label} 복사했어요` : '복사하지 못했어요. 길게 눌러 선택해 주세요.');
   };
 
-  const downloadWidgetICS = () => {
-    const ics = buildICS(events, child, ['D-7', 'D-1']);
-    downloadText(icsFilename(child.nickname, today), ics, 'text/calendar;charset=utf-8');
-    onToast('캘린더 파일을 내려받았어요');
+  const register = () => {
+    const n = registerCalendar(calendarTargets(events, prefs), child, prefs.icsMoms ?? ['D-7', 'D-1'], today);
+    onToast(n ? `일정 ${n}개를 준비했어요. 열린 화면에서 ‘추가’만 누르면 끝이에요.` : '등록할 일정이 없어요.');
   };
 
   return (
-    <div className="overlay" onClick={(e) => e.target === e.currentTarget && onClose()} role="dialog" aria-modal="true" aria-label="위젯 안내">
+    <div className="overlay" onClick={(e) => e.target === e.currentTarget && onClose()} role="dialog" aria-modal="true" aria-label="위젯 설정">
       <div className="sheet">
         <div className="sheet-handle" />
         <div className="sheet-head">
           <div>
-            <h2 style={{ marginTop: 2 }}>홈 화면 위젯</h2>
-            <p className="tiny">오늘 할 일 3개를 앱을 열지 않고 보세요.</p>
+            <p className="eyebrow">홈 화면에서 오늘 할 일 3개</p>
+            <h2 style={{ marginTop: 2 }}>위젯 설정</h2>
           </div>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="닫기">
             <X size={20} />
           </button>
         </div>
 
+        <div className="notice">
+          <p className="notice-title">아이폰 위젯 목록에는 아직 안 떠요</p>
+          <p className="tiny">
+            지금은 웹앱이라 아이폰 기본 위젯 목록에 ‘가치육아’가 바로 나오지 않아요. 앱스토어 네이티브 앱으로
+            바뀌면 위젯에서 바로 보여 드릴게요. 그때까지는 무료 앱 Scriptable로 같은 위젯을 오늘 바로 만들 수
+            있어요.
+          </p>
+        </div>
+
         <div className="segmented mt-4">
-          <button type="button" aria-pressed={tab === 'calendar'} onClick={() => setTab('calendar')}>
-            캘린더 위젯
-          </button>
           <button type="button" aria-pressed={tab === 'scriptable'} onClick={() => setTab('scriptable')}>
-            Scriptable
+            Scriptable로 만들기
+          </button>
+          <button type="button" aria-pressed={tab === 'calendar'} onClick={() => setTab('calendar')}>
+            캘린더 앱 위젯
           </button>
         </div>
 
-        {/* 미리보기 */}
-        <div
-          className="mt-4"
-          style={{
-            borderRadius: 20,
-            padding: 16,
-            background: 'var(--card)',
-            border: '1px solid var(--line)',
-            boxShadow: 'var(--shadow)',
-          }}
-        >
+        <div className="widget-preview mt-4">
           <div className="flex items-center justify-between">
-            <span style={{ color: 'var(--brand)', fontSize: 11, fontWeight: 800 }}>가치육아 · {payload.nickname}</span>
+            <span className="preview-brand">가치육아 · {payload.nickname}</span>
             <span className="tiny num">{payload.ageDays === null ? '' : `D+${payload.ageDays}`}</span>
           </div>
           {payload.top3.length === 0 && <p className="tiny mt-2">오늘 할 일이 없어요</p>}
           {payload.top3.map((t, i) => (
             <div key={i} className="mt-2 flex items-center gap-2">
               <span
-                className="num"
-                style={{ fontSize: 12, fontWeight: 800, color: t.dday <= 3 ? 'var(--danger)' : 'var(--text-sub)', width: 44 }}
+                className="num preview-dday"
+                style={{ color: t.dday <= 3 ? 'var(--danger)' : 'var(--text-sub)' }}
               >
                 {t.dday > 0 ? `D-${t.dday}` : t.dday === 0 ? 'D-day' : '지남'}
               </span>
-              <span style={{ fontSize: 13, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {t.title}
-              </span>
+              <span className="preview-title">{t.title}</span>
             </div>
           ))}
         </div>
 
-        {tab === 'calendar' ? (
-          <>
-            <ol className="steps-list mt-4">
-              <li>아래 버튼으로 캘린더 파일(.ics)을 내려받고, 파일을 열어 “캘린더에 추가”를 누르세요.</li>
-              <li>아이폰 홈 화면을 길게 누르고 좌측 상단 + 를 눌러 “캘린더” 위젯을 추가하세요.</li>
-              <li>위젯을 길게 눌러 “위젯 편집”에서 방금 추가한 “가치육아 · {payload.nickname}” 캘린더를 고르세요.</li>
-            </ol>
-            <p className="banner banner-neutral mt-2" style={{ marginBottom: 0 }}>
-              <span>
-                캘린더 위젯은 캘린더 앱에 일정이 들어 있어야 내용이 보여요. 일정은 D-7·D-1 오전 9시에 알림이 울리도록
-                들어갑니다.
-              </span>
-            </p>
-            <button type="button" className="btn btn-primary mt-4" onClick={downloadWidgetICS}>
-              <Download size={18} /> 캘린더 위젯용 .ics 내려받기
-            </button>
-          </>
-        ) : (
+        {tab === 'scriptable' ? (
           <>
             <ol className="steps-list mt-4">
               <li>App Store에서 무료 앱 Scriptable을 설치하세요.</li>
               <li>Scriptable에서 새 스크립트를 만들고 아래 코드를 전체 복사해 붙여넣으세요.</li>
-              <li>홈 화면에 Scriptable 위젯을 추가하고, 위젯 편집에서 방금 만든 스크립트를 고르세요.</li>
+              <li>홈 화면을 길게 누르고 + 를 눌러 Scriptable 위젯을 추가한 뒤, 위젯 편집에서 방금 만든 스크립트를 고르세요.</li>
             </ol>
             <div className="mt-3 flex gap-2">
               <button type="button" className="btn btn-secondary btn-sm" style={{ flex: 1 }} onClick={() => copy(script, 'Scriptable 코드를')}>
                 <Copy size={15} /> 코드 복사
               </button>
-              <button type="button" className="btn btn-ghost btn-sm" style={{ flex: 1 }} onClick={() => copy(json, '위젯 JSON을')}>
-                <Copy size={15} /> JSON 복사
+              <button type="button" className="btn btn-ghost btn-sm" style={{ flex: 1 }} onClick={() => copy(json, '위젯 데이터를')}>
+                <Copy size={15} /> 데이터 복사
               </button>
             </div>
-            <pre className="code mt-3">{script}</pre>
+            <details className="code-details mt-3">
+              <summary>
+                코드 미리 보기 <ChevronDown size={15} />
+              </summary>
+              <pre className="code">{script}</pre>
+            </details>
             <p className="tiny mt-3">
-              이 코드에는 오늘 기준 Top3와 태명만 들어 있어요. 생년월일·준비물·메모는 위젯 데이터에 담기지 않습니다.
-              아이 정보를 바꾸면 코드를 다시 복사해 주세요.
+              코드에는 오늘 기준 할 일 3개와 태명만 들어 있어요. 생년월일·준비물·메모는 담기지 않아요. 아이 정보를
+              바꾸면 코드를 다시 복사해 주세요.
             </p>
+          </>
+        ) : (
+          <>
+            <ol className="steps-list mt-4">
+              <li>아래 버튼으로 일정을 기기 캘린더에 등록하세요.</li>
+              <li>홈 화면을 길게 누르고 + 를 눌러 ‘캘린더’ 위젯을 추가하세요.</li>
+              <li>위젯을 길게 눌러 ‘위젯 편집’에서 가치육아 캘린더를 고르세요.</li>
+            </ol>
+            <p className="banner banner-neutral mt-2" style={{ marginBottom: 0 }}>
+              <span>캘린더 위젯은 기기 캘린더에 일정이 들어 있어야 내용이 보여요. 일정은 7일 전·하루 전에 알림이 울리도록 들어갑니다.</span>
+            </p>
+            <button type="button" className="btn btn-primary mt-4" onClick={register}>
+              <CalendarPlus size={18} /> 캘린더에 등록하기
+            </button>
           </>
         )}
 

@@ -1,4 +1,4 @@
-export type Cat = 'ADM' | 'BEN' | 'HEA' | 'CAR' | 'DEV';
+export type Cat = 'BEN' | 'ADM' | 'HEA' | 'CAR';
 export type AgeBasis = 'chronological' | 'corrected';
 export type Status = 'upcoming' | 'open' | 'closing' | 'overdue' | 'done';
 

@@ -1922,7 +1922,7 @@
  },
  {
   "id": "dev_solid",
-  "cat": "DEV",
+  "cat": "CAR",
   "kind": "milestone",
   "title": "이유식 시작 시기",
   "ageLabel": "생후 4~6개월",
@@ -1955,7 +1955,7 @@
  },
  {
   "id": "dev_potty",
-  "cat": "DEV",
+  "cat": "CAR",
   "kind": "milestone",
   "title": "배변훈련 시작",
   "ageLabel": "생후 18~24개월",
@@ -1985,7 +1985,7 @@
  },
  {
   "id": "dev_carseat",
-  "cat": "DEV",
+  "cat": "CAR",
   "kind": "info",
   "title": "카시트 뒤보기 유지",
   "ageLabel": "최소 15개월까지",
@@ -2014,7 +2014,7 @@
  },
  {
   "id": "dev_carseat_law",
-  "cat": "DEV",
+  "cat": "CAR",
   "kind": "info",
   "title": "카시트 법 의무(6세 미만)",
   "ageLabel": "만 6세 전날까지",
@@ -2040,7 +2040,7 @@
  },
  {
   "id": "dev_first_dental",
-  "cat": "DEV",
+  "cat": "CAR",
   "kind": "milestone",
   "title": "첫 치과 검진",
   "ageLabel": "첫 이 난 뒤 6개월",
@@ -2071,7 +2071,7 @@
  },
  {
   "id": "dev_milestone_ref",
-  "cat": "DEV",
+  "cat": "CAR",
   "kind": "milestone",
   "title": "대근육·언어 참고 이정표",
   "ageLabel": "0~24개월",
@@ -2347,7 +2347,7 @@
  },
  {
   "id": "dev_roll",
-  "cat": "DEV",
+  "cat": "CAR",
   "kind": "milestone",
   "title": "뒤집기 참고",
   "ageLabel": "생후 4~6개월",
@@ -2373,7 +2373,7 @@
  },
  {
   "id": "dev_sit",
-  "cat": "DEV",
+  "cat": "CAR",
   "kind": "milestone",
   "title": "혼자 앉기 참고",
   "ageLabel": "생후 6~9개월",
@@ -2399,7 +2399,7 @@
  },
  {
   "id": "dev_crawl",
-  "cat": "DEV",
+  "cat": "CAR",
   "kind": "milestone",
   "title": "기기·잡고 서기 참고",
   "ageLabel": "생후 8~11개월",
@@ -2425,7 +2425,7 @@
  },
  {
   "id": "dev_walk",
-  "cat": "DEV",
+  "cat": "CAR",
   "kind": "milestone",
   "title": "걷기 참고",
   "ageLabel": "생후 12~18개월",
@@ -2451,7 +2451,7 @@
  },
  {
   "id": "dev_first_word",
-  "cat": "DEV",
+  "cat": "CAR",
   "kind": "milestone",
   "title": "첫 단어 참고",
   "ageLabel": "생후 12~18개월",
@@ -2477,7 +2477,7 @@
  },
  {
   "id": "dev_two_words",
-  "cat": "DEV",
+  "cat": "CAR",
   "kind": "milestone",
   "title": "두 단어 조합 참고",
   "ageLabel": "생후 18~24개월",
@@ -2503,7 +2503,7 @@
  },
  {
   "id": "dev_pincer",
-  "cat": "DEV",
+  "cat": "CAR",
   "kind": "milestone",
   "title": "집게 잡기 참고",
   "ageLabel": "생후 9~12개월",
@@ -2529,7 +2529,7 @@
  },
  {
   "id": "dev_self_feed",
-  "cat": "DEV",
+  "cat": "CAR",
   "kind": "milestone",
   "title": "스스로 먹기 참고",
   "ageLabel": "생후 12~24개월",
@@ -2558,7 +2558,7 @@
  },
  {
   "id": "dev_screen",
-  "cat": "DEV",
+  "cat": "CAR",
   "kind": "info",
   "title": "미디어 노출 점검",
   "ageLabel": "생후 12~36개월",
@@ -2583,7 +2583,7 @@
  },
  {
   "id": "dev_home_safety",
-  "cat": "DEV",
+  "cat": "CAR",
   "kind": "info",
   "title": "집 안 안전 점검",
   "ageLabel": "생후 6~12개월",
@@ -2612,7 +2612,7 @@
  },
  {
   "id": "dev_allergy",
-  "cat": "DEV",
+  "cat": "CAR",
   "kind": "info",
   "title": "알레르기 식품 도입",
   "ageLabel": "생후 4~12개월",

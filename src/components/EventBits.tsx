@@ -1,4 +1,4 @@
-import { ChevronRight } from 'lucide-react';
+import { Check, ChevronRight } from 'lucide-react';
 import facts from '../../data/facts.json';
 import type { Cat, Fact, ResolvedEvent } from '../types';
 import { CAT_LABEL, CAT_SHORT, STATUS_LABEL, ddayLabel, formatRange } from '../lib/format';
@@ -8,11 +8,10 @@ import { diffDays, todayISO } from '../lib/date';
 const FACTS = facts as Record<string, Fact>;
 
 export const CAT_COLOR: Record<Cat, string> = {
-  ADM: '#3182F6',
   BEN: '#12B76A',
+  ADM: '#3182F6',
   HEA: '#F04438',
   CAR: '#7A5AF8',
-  DEV: '#F79009',
 };
 
 export function CatChip({ cat, short = false }: { cat: Cat; short?: boolean }) {
@@ -60,24 +59,62 @@ export function ddayClass(e: ResolvedEvent): string {
   return 'dday';
 }
 
-export function TopCard({
+/** 원탭 완료 버튼 — 행 안의 다른 클릭(상세 열기)과 섞이지 않게 막는다. */
+function CheckButton({
   event,
-  rank,
-  onClick,
+  onToggle,
+  size = 'md',
 }: {
   event: ResolvedEvent;
-  rank: number;
-  onClick: () => void;
+  onToggle: () => void;
+  size?: 'md' | 'sm';
 }) {
   return (
     <button
       type="button"
-      className={`top-card ${event.status === 'overdue' ? 'is-danger' : ''}`}
+      className={`check-btn ${size === 'sm' ? 'check-btn-sm' : ''}`}
+      aria-pressed={event.done}
+      aria-label={event.done ? `${event.title} 완료 취소` : `${event.title} 완료로 표시`}
+      title={event.done ? '완료 취소' : '완료로 표시'}
+      onClick={(e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        onToggle();
+      }}
+      onKeyDown={(e) => e.stopPropagation()}
+    >
+      <Check size={size === 'sm' ? 15 : 16} strokeWidth={3} />
+    </button>
+  );
+}
+
+export function TopCard({
+  event,
+  rank,
+  onClick,
+  onToggleCheck,
+}: {
+  event: ResolvedEvent;
+  rank: number;
+  onClick: () => void;
+  onToggleCheck?: () => void;
+}) {
+  return (
+    <div
+      className={`top-card ${event.status === 'overdue' ? 'is-danger' : ''} ${event.done ? 'is-done' : ''}`}
+      role="button"
+      tabIndex={0}
       onClick={onClick}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onClick();
+        }
+      }}
       aria-label={`${event.title} 자세히 보기`}
     >
       <span className="rank num">{rank}</span>
-      <div className="row">
+      <div className="top-row">
         <span className="flex items-center gap-2">
           <CatChip cat={event.cat} short />
           {event.tentative ? <TentativeBadge /> : null}
@@ -88,41 +125,65 @@ export function TopCard({
       <h3>{event.title}</h3>
       <p className="why">{whyNow(event)}</p>
       {event.amount?.text && (
-        <p className="mt-2 text-[13px] font-bold" style={{ color: 'var(--ok)' }}>
-          {event.amount.text}
-        </p>
+        <p className="top-amount num">{event.amount.text}</p>
       )}
-      <div className="row mt-3 items-center">
+      <div className="top-row foot">
         <span className="tiny">{event.ageLabel ?? formatRange(event.fromISO, event.toISO)}</span>
-        <span className="tiny flex items-center gap-0.5" style={{ color: 'var(--text-sub)' }}>
-          자세히 <ChevronRight size={13} />
-        </span>
+        {onToggleCheck ? (
+          <span className="flex items-center gap-1.5">
+            <span className="tiny" style={{ color: 'var(--text-sub)' }}>
+              {event.done ? '완료됨' : '완료'}
+            </span>
+            <CheckButton event={event} onToggle={onToggleCheck} size="sm" />
+          </span>
+        ) : (
+          <span className="tiny flex items-center gap-0.5" style={{ color: 'var(--text-sub)' }}>
+            자세히 <ChevronRight size={13} />
+          </span>
+        )}
       </div>
-    </button>
+    </div>
   );
 }
 
 export function EventRow({
   event,
   onClick,
+  onToggleCheck,
   showDate = true,
+  caption,
 }: {
   event: ResolvedEvent;
   onClick: () => void;
+  onToggleCheck?: () => void;
   showDate?: boolean;
+  caption?: string;
 }) {
   return (
-    <button type="button" className="row" onClick={onClick} aria-label={`${event.title} 자세히 보기`}>
+    <div
+      className={`row ${event.done ? 'is-done' : ''} ${onToggleCheck ? 'has-check' : ''}`}
+      role="button"
+      tabIndex={0}
+      onClick={onClick}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onClick();
+        }
+      }}
+      aria-label={`${event.title} 자세히 보기`}
+    >
       {event.status === 'overdue' ? (
         <span className="overdue-dot" aria-hidden />
       ) : (
         <span className="catdot" style={{ background: CAT_COLOR[event.cat] }} aria-hidden />
       )}
-      <div style={{ minWidth: 0, flex: 1 }}>
+      <div className="row-main">
         <div className="title" style={event.done ? { color: 'var(--text-weak)' } : undefined}>
           {event.title}
         </div>
         <div className="sub">
+          {caption ? `${caption} · ` : ''}
           {showDate ? formatRange(event.fromISO, event.toISO) : event.ageLabel}
           {event.ageLabel && showDate ? ` · ${event.ageLabel}` : ''}
         </div>
@@ -131,7 +192,8 @@ export function EventRow({
         <StatusBadge event={event} />
         {!event.done && <span className="tiny num">{ddayText(event)}</span>}
       </div>
-    </button>
+      {onToggleCheck && <CheckButton event={event} onToggle={onToggleCheck} />}
+    </div>
   );
 }
 

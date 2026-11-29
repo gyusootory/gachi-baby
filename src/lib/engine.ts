@@ -60,19 +60,35 @@ export function resolveAll(
   return seeds.map((s) => resolveEvent(s, child, today, checks));
 }
 
-/** Top3: 지금 할 수 있는 일(진행 중·마감 임박) 먼저, 모자라면 가까운 예정으로 채운다. 지난 일은 '놓친 마감'에서 따로 보여준다. */
-export function topThree(events: ResolvedEvent[]): ResolvedEvent[] {
+/**
+ * 지금 당장 할 일 후보 전체 순서: 지금 할 수 있는 일(진행 중·마감 임박) 먼저,
+ * 그다음 가까운 예정. 지난 일은 '놓친 마감'에서 따로 보여준다.
+ */
+export function rankNow(events: ResolvedEvent[]): ResolvedEvent[] {
   const active = events.filter((e) => !e.done && (e.status === 'open' || e.status === 'closing'));
   const upcoming = events
     .filter((e) => !e.done && e.status === 'upcoming')
     .sort((a, b) => a.fromISO.localeCompare(b.fromISO));
+  return [...active.sort(compareRank), ...upcoming];
+}
 
-  const ranked = [...active].sort(compareRank);
-  for (const u of upcoming) {
-    if (ranked.length >= 3) break;
-    ranked.push(u);
-  }
-  return ranked.slice(0, 3);
+/** Top3 (위젯 미리보기 등) */
+export function topThree(events: ResolvedEvent[]): ResolvedEvent[] {
+  return rankNow(events).slice(0, 3);
+}
+
+/** 이번 주 마감: 오늘 기준 7일 안에 끝나는, 아직 안 한 일 */
+export function closingSoon(events: ResolvedEvent[]): ResolvedEvent[] {
+  return events
+    .filter((e) => !e.done && e.status === 'closing')
+    .sort((a, b) => a.toISO.localeCompare(b.toISO));
+}
+
+/** 받을 돈: 아직 기한이 지나지 않은, 금액이 확인된 지원금 */
+export function moneyItems(events: ResolvedEvent[]): ResolvedEvent[] {
+  return events
+    .filter((e) => !e.done && e.status !== 'overdue' && (e.amount?.krw ?? 0) > 0)
+    .sort((a, b) => a.toISO.localeCompare(b.toISO));
 }
 
 export function compareRank(a: ResolvedEvent, b: ResolvedEvent): number {
@@ -104,9 +120,7 @@ export function nextUpcoming(events: ResolvedEvent[], today: string): ResolvedEv
 }
 
 export function moneySoon(events: ResolvedEvent[]): number {
-  return events
-    .filter((e) => !e.done && e.status !== 'overdue' && (e.amount?.krw ?? 0) > 0)
-    .reduce((sum, e) => sum + (e.amount?.krw ?? 0), 0);
+  return moneyItems(events).reduce((sum, e) => sum + (e.amount?.krw ?? 0), 0);
 }
 
 /** 카드에 보여줄 한 줄 이유 */

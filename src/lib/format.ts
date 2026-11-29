@@ -1,3 +1,5 @@
+import type { Cat } from '../types';
+
 export function formatKRW(n: number): string {
   if (n >= 100_000_000) return `${(n / 100_000_000).toFixed(1).replace(/\.0$/, '')}억원`;
   if (n >= 10_000) return `${Math.round(n / 10_000).toLocaleString('ko-KR')}만원`;
@@ -20,25 +22,38 @@ export function formatDateKo(iso: string): string {
   return `${m}월 ${d}일`;
 }
 
+const WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
+
+export function weekdayKo(iso: string): string {
+  const [y, m, d] = iso.split('-').map(Number);
+  return WEEKDAY[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+}
+
+/** 2026년 11월 */
+export function formatMonthKo(year: number, month0: number): string {
+  return `${year}년 ${month0 + 1}월`;
+}
+
 export function formatRange(from: string, to: string): string {
   if (from === to) return formatDate(from);
   return `${formatDate(from)} ~ ${formatDate(to)}`;
 }
 
-export const CAT_LABEL: Record<string, string> = {
-  ADM: '행정·신고',
-  BEN: '지원금·혜택',
-  HEA: '건강',
-  CAR: '보육·교육',
-  DEV: '발달·안전',
+export const CAT_ORDER: Cat[] = ['BEN', 'ADM', 'HEA', 'CAR'];
+
+export const CAT_LABEL: Record<Cat, string> = {
+  BEN: '지원금',
+  ADM: '행정',
+  HEA: '건강·접종',
+  CAR: '보육·발달',
 };
 
-export const CAT_SHORT: Record<string, string> = {
+/** 좁은 자리(배지·점)에 쓰는 짧은 이름 */
+export const CAT_SHORT: Record<Cat, string> = {
+  BEN: '지원금',
   ADM: '행정',
-  BEN: '돈',
   HEA: '건강',
-  CAR: '교육',
-  DEV: '발달',
+  CAR: '보육',
 };
 
 export const STATUS_LABEL: Record<string, string> = {
@@ -47,4 +62,11 @@ export const STATUS_LABEL: Record<string, string> = {
   closing: '마감 임박',
   overdue: '지남',
   done: '완료',
+};
+
+/** 캘린더 알림 시점 이름 — 화면에는 이 말만 보여준다. */
+export const ALARM_LABEL: Record<string, string> = {
+  'D-7': '7일 전',
+  'D-1': '하루 전',
+  'D-0': '당일 아침',
 };

@@ -3,23 +3,21 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useTimeline } from '../lib/useTimeline';
 import { monthGroups } from '../lib/engine';
 import { ageInMonths, addMonths, parseDate, toISO } from '../lib/date';
-import { formatDate } from '../lib/format';
+import { CAT_LABEL, CAT_ORDER, formatDate } from '../lib/format';
 import type { Cat, ResolvedEvent } from '../types';
 import { EventRow } from '../components/EventBits';
 import EventDetailModal from '../components/EventDetailModal';
 import { useToast } from '../lib/toast';
+import { useApp } from '../lib/store';
 
 const FILTERS: { key: 'ALL' | Cat; label: string }[] = [
   { key: 'ALL', label: '전체' },
-  { key: 'ADM', label: '행정' },
-  { key: 'BEN', label: '지원금' },
-  { key: 'HEA', label: '건강' },
-  { key: 'CAR', label: '보육' },
-  { key: 'DEV', label: '발달' },
+  ...CAT_ORDER.map((c) => ({ key: c, label: CAT_LABEL[c] })),
 ];
 
 export default function Timeline() {
   const { child, today, events } = useTimeline();
+  const { setCheck } = useApp();
   const toast = useToast();
   const [cat, setCat] = useState<'ALL' | Cat>('ALL');
   const [selected, setSelected] = useState<string | null>(null);
@@ -73,6 +71,11 @@ export default function Timeline() {
   const pastCount = pastMonths.reduce((n, m) => n + (groups.get(m)?.length ?? 0), 0);
   const event = events.find((e) => e.id === selected) ?? null;
 
+  const toggle = (e: ResolvedEvent) => {
+    setCheck(e.id, !e.done);
+    toast(e.done ? '완료를 취소했어요' : `${e.title} 완료로 표시했어요`);
+  };
+
   return (
     <>
       <header className="appbar">
@@ -99,6 +102,8 @@ export default function Timeline() {
             </button>
           ))}
         </div>
+
+        <p className="tiny timeline-hint">오른쪽 동그라미를 누르면 상세 화면 없이 바로 완료돼요</p>
 
         {pastCount > 0 && (
           <button type="button" className="past-toggle" onClick={() => setShowPast((v) => !v)}>
@@ -142,7 +147,12 @@ export default function Timeline() {
               {isOpen && (
                 <div className="month-body">
                   {list.map((e) => (
-                    <EventRow key={e.id} event={e} onClick={() => setSelected(e.id)} />
+                    <EventRow
+                      key={e.id}
+                      event={e}
+                      onClick={() => setSelected(e.id)}
+                      onToggleCheck={() => toggle(e)}
+                    />
                   ))}
                 </div>
               )}

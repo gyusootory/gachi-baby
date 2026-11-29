@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import events from '../data/events.json';
 import facts from '../data/facts.json';
-import type { Child, EventSeed, ResolvedEvent } from '../src/types';
+import type { Cat, Child, EventSeed, ResolvedEvent } from '../src/types';
 import {
   addMonths,
   ageInMonths,
@@ -12,8 +12,10 @@ import {
   resolve,
   toISO,
 } from '../src/lib/date';
-import { resolveEvent, scoreEvent, topThree } from '../src/lib/engine';
+import { resolveEvent, scoreEvent, topThree, rankNow, closingSoon, moneyItems, moneySoon } from '../src/lib/engine';
 import { buildICS, countValarms } from '../src/lib/ics';
+import { busyDays, dayDots, dayItems, monthGrid, shiftMonth, todayParts } from '../src/lib/calendar';
+import { CAT_LABEL, CAT_ORDER } from '../src/lib/format';
 
 const seeds = events as EventSeed[];
 const find = (id: string): EventSeed => {
@@ -161,10 +163,15 @@ describe('데이터 무결성', () => {
     }
   });
 
-  it('5대 카테고리가 모두 10개 이상', () => {
-    for (const cat of ['ADM', 'BEN', 'HEA', 'CAR', 'DEV']) {
-      expect(seeds.filter((s) => s.cat === cat).length, cat).toBeGreaterThanOrEqual(6);
-    }
+  it('카테고리는 지원금·행정·건강·보육 4개로 통일된다', () => {
+    const cats = [...new Set(seeds.map((s) => s.cat))].sort();
+    expect(cats).toEqual(['ADM', 'BEN', 'CAR', 'HEA']);
+    expect(CAT_ORDER).toEqual(['BEN', 'ADM', 'HEA', 'CAR']);
+    expect(CAT_LABEL).toEqual({ BEN: '지원금', ADM: '행정', HEA: '건강·접종', CAR: '보육·발달' });
+    expect(seeds.filter((s) => s.cat === 'BEN')).toHaveLength(12);
+    expect(seeds.filter((s) => s.cat === 'ADM')).toHaveLength(15);
+    expect(seeds.filter((s) => s.cat === 'HEA')).toHaveLength(36);
+    expect(seeds.filter((s) => s.cat === 'CAR')).toHaveLength(23);
   });
 
   it('점수식: 100만원·하드데드라인·D-7 이벤트는 55점', () => {
@@ -173,5 +180,91 @@ describe('데이터 무결성', () => {
 
   it('diffDays 방향', () => {
     expect(diffDays('2027-02-02', '2027-05-17')).toBe(104);
+  });
+});
+
+describe('홈 요약·지금 당장 할 일', () => {
+  it('후보는 완료·놓친 마감을 빼고, 예정은 시작이 빠른 순으로 담는다', () => {
+    const all = seeds.map((s) => resolveEvent(s, TORI, TODAY, {}));
+    const pool = rankNow(all);
+    expect(pool).toHaveLength(all.filter((e) => !e.done && e.status !== 'overdue').length);
+    expect(pool.every((e) => ['open', 'closing', 'upcoming'].includes(e.status))).toBe(true);
+    const upcoming = pool.filter((e) => e.status === 'upcoming');
+    expect(upcoming.map((e) => e.id)).toEqual(
+      [...upcoming].sort((a, b) => a.fromISO.localeCompare(b.fromISO)).map((e) => e.id)
+    );
+  });
+
+  it('완료한 일은 후보에서 빠진다', () => {
+    const checks = { admin_birth_report: Date.now() };
+    const all = seeds.map((s) => resolveEvent(s, TORI, TODAY, checks));
+    expect(rankNow(all).some((e) => e.id === 'admin_birth_report')).toBe(false);
+  });
+
+  it('이번 주 마감은 마감 임박만, 마감이 빠른 순', () => {
+    const may = seeds.map((s) => resolveEvent(s, TORI, '2027-05-15', {}));
+    const list = closingSoon(may);
+    expect(list.length).toBeGreaterThan(0);
+    expect(list.every((e) => e.status === 'closing' && !e.done)).toBe(true);
+    expect(list.map((e) => e.id)).toContain('vac_rota1');
+    const tos = list.map((e) => e.toISO);
+    expect(tos).toEqual([...tos].sort());
+  });
+
+  it('받을 돈 합계는 항목 금액의 합과 같다', () => {
+    const all = seeds.map((s) => resolveEvent(s, TORI, TODAY, {}));
+    const items = moneyItems(all);
+    expect(items.length).toBeGreaterThan(0);
+    expect(items.every((e) => (e.amount?.krw ?? 0) > 0 && !e.done && e.status !== 'overdue')).toBe(true);
+    expect(moneySoon(all)).toBe(items.reduce((sum, e) => sum + (e.amount?.krw ?? 0), 0));
+  });
+});
+
+describe('캘린더 달력', () => {
+  const mk = (id: string, from: string, to: string, cat: Cat = 'HEA', done = false) =>
+    ({ id, fromISO: from, toISO: to, cat, done, priority: 0, status: 'upcoming' }) as unknown as ResolvedEvent;
+
+  it('한 달은 일요일 시작 42칸, 2026년 11월은 30일', () => {
+    const cells = monthGrid(2026, 10);
+    expect(cells).toHaveLength(42);
+    expect(new Date(`${cells[0].iso}T00:00:00Z`).getUTCDay()).toBe(0);
+    expect(cells.filter((c) => c.inMonth)).toHaveLength(30);
+    expect(cells.find((c) => c.iso === '2026-11-01')?.inMonth).toBe(true);
+    expect(shiftMonth(2026, 11, 1)).toEqual({ year: 2027, month0: 0 });
+    expect(todayParts('2026-11-29')).toEqual({ year: 2026, month0: 10 });
+  });
+
+  it('날짜별로 시작·마감·진행 중·하루짜리를 구분한다', () => {
+    const evs = [mk('a', '2026-11-01', '2026-11-03'), mk('b', '2026-11-02', '2026-11-02')];
+    expect(dayItems(evs, '2026-11-01').map((i) => i.kind)).toEqual(['start']);
+    expect(dayItems(evs, '2026-11-02').map((i) => i.kind)).toEqual(['single', 'ongoing']);
+    expect(dayItems(evs, '2026-11-03').map((i) => i.kind)).toEqual(['end']);
+    expect(dayItems(evs, '2026-11-04')).toHaveLength(0);
+  });
+
+  it('카테고리 점은 중복 없이 최대 3개, 완료한 일은 빼고 센다', () => {
+    const evs = [
+      mk('1', '2026-11-05', '2026-11-05', 'ADM'),
+      mk('2', '2026-11-05', '2026-11-05', 'BEN'),
+      mk('3', '2026-11-05', '2026-11-05', 'HEA'),
+      mk('4', '2026-11-05', '2026-11-05', 'CAR'),
+      mk('5', '2026-11-05', '2026-11-05', 'ADM'),
+      mk('6', '2026-11-05', '2026-11-05', 'BEN', true),
+    ];
+    const dots = dayDots(dayItems(evs, '2026-11-05'));
+    expect(dots).toHaveLength(3);
+    expect(new Set(dots).size).toBe(3);
+
+    const onlyDone = [mk('7', '2026-11-06', '2026-11-06', 'HEA', true)];
+    expect(dayDots(dayItems(onlyDone, '2026-11-06'))).toHaveLength(0);
+  });
+
+  it('이번 달 일정이 있는 날 수를 센다', () => {
+    const evs = [
+      mk('a', '2026-11-01', '2026-11-03'),
+      mk('b', '2026-11-02', '2026-11-02'),
+      mk('c', '2026-12-01', '2026-12-01'),
+    ];
+    expect(busyDays(evs, 2026, 10)).toBe(3);
   });
 });
