@@ -140,7 +140,7 @@ body {
   box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.72), 0 10px 20px rgba(49, 130, 246, 0.16);
 }
 
-/* 원형 진행률 (아이 캐릭터 대신) */
+/* 원형 진행률 — 가운데는 우리 아이 아기 캐릭터 아바타 */
 .hero-ring {
   position: relative;
   flex: 0 0 auto;
@@ -159,20 +159,19 @@ body {
   stroke: #dce9fb;
 }
 
-.hero-ring[data-zero='true'] .hero-ring-mark {
-  opacity: 0.45;
-}
-
 .hero-ring-mark {
   position: absolute;
-  width: 34px;
-  height: 34px;
+  width: 42px;
+  height: 42px;
   border-radius: 999px;
   display: grid;
   place-items: center;
   background: var(--card);
-  color: var(--brand);
-  box-shadow: 0 2px 6px rgba(49, 130, 246, 0.18);
+  box-shadow: 0 2px 8px rgba(49, 130, 246, 0.16);
+}
+
+.hero-ring-mark svg {
+  display: block;
 }
 
 .hero-progress-head {

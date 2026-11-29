@@ -17,6 +17,7 @@ import { ageText } from '../lib/ageText';
 import { diffDays } from '../lib/date';
 import { formatKRW, formatDateKo } from '../lib/format';
 import { EventRow, TopCard } from '../components/EventBits';
+import BabyFace from '../components/BabyFace';
 import EventDetailModal from '../components/EventDetailModal';
 import SummarySheet, { type SummaryKind } from '../components/SummarySheet';
 import { useToast } from '../lib/toast';
@@ -25,7 +26,7 @@ import { calendarTargets, registerCalendar } from '../lib/register';
 
 const PAGE = 5;
 
-/** 히어로 오른쪽 원형 진행률 — 유치한 캐릭터 대신 쓰는 미니멀 표시 */
+/** 히어로 오른쪽 원형 진행률 — 가운데는 우리 아이 아바타(미니멀 아기 캐릭터) */
 const RING_R = 33;
 const RING_C = 2 * Math.PI * RING_R;
 
@@ -55,7 +56,7 @@ function HeroRing({ pct }: { pct: number }) {
         />
       </svg>
       <span className="hero-ring-mark">
-        <Check size={16} strokeWidth={3} />
+        <BabyFace size={27} tight />
       </span>
     </div>
   );
