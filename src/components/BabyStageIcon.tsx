@@ -16,8 +16,26 @@ const CLOTH = '#C6DBF6';
 const CLOTH_EDGE = '#93BCEB';
 const WOMB = '#E3EFFD';
 
-/** 출산 전(자궁 속) 아이콘 — 조금 더 크게 그려 작은 아바타에서도 형태가 남는다 */
-const PRENATAL_ICONS = new Set(['seed', 'embryo', 'fetus', 'fetus-big', 'due']);
+/** 시기별 확대 비율 — 주차·개월이 늘수록 그림도 조금씩 커져 '자라는' 느낌을 준다 */
+const SCALE: Record<string, number> = {
+  seed: 1.02,
+  embryo: 1.1,
+  fetus: 1.02,
+  'fetus-big': 1.16,
+  due: 1.2,
+  swaddle: 1.06,
+  lie: 1.08,
+  tummy: 1.08,
+  sit: 1.08,
+  crawl: 1.08,
+  cruise: 1.08,
+  walk: 1.1,
+  toddler: 1.1,
+  talker: 1.1,
+  preschool: 1.1,
+  kid: 1.1,
+  'big-kid': 1.1,
+};
 
 type Eye = 'open' | 'closed';
 type Mouth = 'smile' | 'small' | 'open';
@@ -140,7 +158,7 @@ export default function BabyStageIcon({
       focusable="false"
       data-stage={stage}
     >
-      <g transform={`translate(50 51) scale(${PRENATAL_ICONS.has(stage) ? 1.18 : 1.08}) translate(-50 -51)`}>
+      <g transform={`translate(50 51) scale(${SCALE[stage] ?? 1.08}) translate(-50 -51)`}>
       {stage === 'seed' && (
         <>
           <circle
@@ -238,18 +256,18 @@ export default function BabyStageIcon({
 
       {stage === 'crawl' && (
         <>
-          <Limb d="M42 58 C52 47 68 46 75 55" w={18} />
-          <Limb d="M45 63 q-1 9 -1 16" w={8} />
-          <Limb d="M54 62 q0 9 1 16" w={8} />
-          <Limb d="M68 61 q3 8 3 15" w={8} />
-          <Limb d="M62 60 q-3 8 -4 14" w={8} />
+          <Limb d="M45 62 q-1 9 -1 16" w={8} />
+          <Limb d="M54 61 q0 9 1 16" w={8} />
+          <Limb d="M70 60 q2 8 2 15" w={8} />
+          <Limb d="M63 59 q-2 8 -3 14" w={8} />
+          <Cloth x={42} y={50} width={34} height={19} rx={9.5} />
           <Head cx={31} cy={39} r={13} mouth="open" />
         </>
       )}
 
       {stage === 'cruise' && (
         <>
-          <path d="M62 43 H90" stroke={CLOTH_EDGE} strokeWidth="4" strokeLinecap="round" />
+          <rect x="64" y="44" width="26" height="7" rx="3.5" fill={CLOTH} stroke={CLOTH_EDGE} strokeWidth="1.4" />
           <Limb d="M42 70 q0 9 0 15" w={8.5} />
           <Limb d="M53 70 q0 9 0 15" w={8.5} />
           <Cloth x={36} y={45} width={23} height={27} rx={9} />
@@ -272,63 +290,63 @@ export default function BabyStageIcon({
 
       {stage === 'toddler' && (
         <>
-          <Limb d="M47 60 q-5 10 -6 21" w={8.5} />
-          <Limb d="M53 60 q6 9 9 20" w={8.5} />
+          <Limb d="M47 60 q-6 9 -10 19" w={9} />
+          <Limb d="M53 60 q5 8 12 16" w={9} />
           <Cloth x={41} y={36} width={18} height={25} rx={8} />
-          <Limb d="M43 42 q-6 5 -8 11" w={6.8} />
-          <Limb d="M57 42 q6 4 8 9" w={6.8} />
+          <Limb d="M43 42 q-7 3 -9 9" w={6.8} />
+          <Limb d="M57 42 q7 5 9 10" w={6.8} />
           <Head cx={50} cy={25} r={12} mouth="smile" />
         </>
       )}
 
       {stage === 'talker' && (
         <>
-          <Limb d="M47 57 q-2 11 -3 26" w={8.6} />
-          <Limb d="M53 57 q3 11 4 25" w={8.6} />
-          <Cloth x={41.5} y={33} width={17} height={25} rx={7} />
-          <Limb d="M44 39 q-6 5 -8 11" w={6.5} />
-          <Limb d="M56 39 q6 -4 8 -9" w={6.5} />
-          <circle cx="71" cy="24" r="1.9" fill={INK} opacity="0.5" />
-          <circle cx="76" cy="20" r="1.5" fill={INK} opacity="0.35" />
-          <Head cx={50} cy={23} r={11.5} mouth="open" />
+          <Limb d="M46 60 q-2 12 -3 26" w={9} />
+          <Limb d="M54 60 q3 12 4 26" w={9} />
+          <Cloth x={41} y={35} width={18} height={25} rx={7} />
+          <Limb d="M43 42 q-5 5 -8 10" w={7} />
+          <Limb d="M57 42 q5 4 8 8" w={7} />
+          <Head cx={50} cy={24} r={11} mouth="open" />
         </>
       )}
 
       {stage === 'preschool' && (
         <>
-          <Limb d="M47 54 q-1 14 -1 30" w={8.4} />
-          <Limb d="M53 54 q1 14 1 29" w={8.4} />
-          <Cloth x={42} y={31} width={16.5} height={24} rx={7} />
-          <Limb d="M44 37 q-7 4 -9 10" w={6.4} />
-          <Limb d="M56 37 q7 4 9 10" w={6.4} />
-          <Head cx={50} cy={21} r={11} mouth="smile" />
+          <Limb d="M46.5 59 q-2 16 -3 29" w={8.6} />
+          <Limb d="M53.5 59 q2 16 3 29" w={8.6} />
+          <Cloth x={42} y={33} width={16.5} height={26} rx={7} />
+          <Limb d="M43.5 39 q-5 5 -8 9" w={6.8} />
+          <Limb d="M57 41 q7 -4 13 -9" w={6.8} />
+          <circle cx="71.5" cy="31" r="3" fill={SKIN} />
+          <Head cx={50} cy={23} r={10.5} mouth="smile" />
         </>
       )}
 
       {stage === 'kid' && (
         <>
-          <Limb d="M47 50 q-2 18 -3 36" w={8.2} />
-          <Limb d="M53 50 q3 18 4 35" w={8.2} />
-          <rect x="36" y="30" width="9" height="17" rx="4.5" fill={CLOTH} stroke={CLOTH_EDGE} strokeWidth="1" />
-          <Cloth x={43.5} y={29} width={15} height={23} rx={6.5} />
-          <Limb d="M45 34 q-7 5 -9 12" w={6.2} />
-          <Limb d="M55 34 q7 4 9 10" w={6.2} />
-          <Head cx={50.5} cy={19} r={10.5} mouth="smile" />
+          <Limb d="M46.5 56 q-2 17 -3 33" w={8.4} />
+          <Limb d="M53.5 56 q2 17 3 33" w={8.4} />
+          <rect x="34" y="31" width="9" height="16" rx="4" fill={CLOTH} stroke={CLOTH_EDGE} strokeWidth="1.4" />
+          <Cloth x={43} y={31} width={15} height={25} rx={6.5} />
+          <Limb d="M44 36 q-5 5 -8 10" w={6.6} />
+          <Limb d="M56 36 q5 4 8 8" w={6.6} />
+          <Head cx={50} cy={21} r={10} mouth="smile" />
         </>
       )}
 
       {stage === 'big-kid' && (
         <>
-          <Limb d="M47 47 q-3 20 -4 40" w={8} />
-          <Limb d="M53 47 q4 20 5 39" w={8} />
-          <Cloth x={43.5} y={27} width={14} height={21} rx={6} />
-          <Limb d="M46 31 q-6 6 -8 13" w={6} />
-          <Limb d="M54 33 q5 4 6 8" w={6} />
-          <g transform="rotate(8 68 46)">
-            <rect x="60" y="40" width="17" height="12" rx="2" fill={CLOTH} stroke={CLOTH_EDGE} strokeWidth="1.2" />
-            <path d="M68.5 41 V51" stroke={CLOTH_EDGE} strokeWidth="1.2" />
+          <Limb d="M47 53 q-2 19 -3 35" w={8.2} />
+          <Limb d="M53 53 q2 19 3 35" w={8.2} />
+          <Cloth x={43.5} y={29} width={14} height={24} rx={6} />
+          <Limb d="M45 34 q-5 5 -7 10" w={6.4} />
+          <Limb d="M55 35 q5 5 7 11" w={6.4} />
+          <circle cx="63" cy="48" r="3.1" fill={SKIN} />
+          <g transform="rotate(8 69 54)">
+            <rect x="61" y="49" width="17" height="11" rx="2" fill={CLOTH} stroke={CLOTH_EDGE} strokeWidth="1.4" />
+            <path d="M69.5 50 V59" stroke={CLOTH_EDGE} strokeWidth="1.2" />
           </g>
-          <Head cx={50} cy={18} r={10} mouth="smile" />
+          <Head cx={50} cy={19} r={9.5} mouth="smile" />
         </>
       )}
       </g>
