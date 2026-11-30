@@ -153,8 +153,10 @@ export default function Timeline() {
               type="button"
               className="filter-chip"
               aria-pressed={cat === f.key}
+              data-cat={f.key === 'ALL' ? undefined : f.key}
               onClick={() => setCat(f.key)}
             >
+              {f.key !== 'ALL' && <i className={`filter-dot cat-${f.key}`} aria-hidden />}
               {f.label}
             </button>
           ))}

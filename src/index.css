@@ -26,6 +26,24 @@
   --danger-weak: #fdecea;
   --info: #7a5af8;
   --info-weak: #f0edfe;
+  /* 카테고리 팔레트 — 카드 왼쪽 막대(CAT_COLOR)와 필터 칩이 같은 색을 쓴다.
+     --cat-*-ink: 밝은 틴트 위 글씨 · --cat-*-fill: 선택된 칩의 채움 · --cat-*-on: 채움 위 글씨 */
+  --cat-ben: #00b368;
+  --cat-ben-ink: #00764d;
+  --cat-ben-fill: #00875a;
+  --cat-ben-on: #ffffff;
+  --cat-adm: #3182f6;
+  --cat-adm-ink: #1a63d8;
+  --cat-adm-fill: #1a6feb;
+  --cat-adm-on: #ffffff;
+  --cat-hea: #f04452;
+  --cat-hea-ink: #c92537;
+  --cat-hea-fill: #dc2f40;
+  --cat-hea-on: #ffffff;
+  --cat-car: #7c5cff;
+  --cat-car-ink: #5a3ce0;
+  --cat-car-fill: #6446e8;
+  --cat-car-on: #ffffff;
   --radius: 22px;
   --radius-sm: 14px;
   --shadow: 0 1px 2px rgba(17, 24, 39, 0.04), 0 10px 26px rgba(17, 24, 39, 0.055);
@@ -56,6 +74,23 @@
   --danger-weak: #2b1917;
   --info: #9b83ff;
   --info-weak: #221d33;
+  /* 다크에서는 밝은 카테고리 색을 채움으로 쓰고 그 위 글씨를 어둡게 */
+  --cat-ben: #3ddc97;
+  --cat-ben-ink: #3ddc97;
+  --cat-ben-fill: #3ddc97;
+  --cat-ben-on: #0e1116;
+  --cat-adm: #4c9aff;
+  --cat-adm-ink: #4c9aff;
+  --cat-adm-fill: #4c9aff;
+  --cat-adm-on: #0e1116;
+  --cat-hea: #ff8a80;
+  --cat-hea-ink: #ff8a80;
+  --cat-hea-fill: #ff8a80;
+  --cat-hea-on: #0e1116;
+  --cat-car: #b3a0ff;
+  --cat-car-ink: #b3a0ff;
+  --cat-car-fill: #b3a0ff;
+  --cat-car-on: #0e1116;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 26px rgba(0, 0, 0, 0.32);
   --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.3);
   color-scheme: dark;
@@ -267,38 +302,39 @@ textarea {
   background: currentColor;
 }
 
-.cat-ADM {
-  color: #1a6feb;
-  background: #e8f2ff;
+/* 카테고리 색 이름표 — 배지(.cat-*)와 필터 칩([data-cat])이 같은 값을 받는다 */
+.cat-ADM,
+[data-cat='ADM'] {
+  --cat: var(--cat-adm);
+  --cat-ink: var(--cat-adm-ink);
+  --cat-fill: var(--cat-adm-fill);
 }
-.cat-BEN {
-  color: #00915a;
-  background: #e6f7ef;
+.cat-BEN,
+[data-cat='BEN'] {
+  --cat: var(--cat-ben);
+  --cat-ink: var(--cat-ben-ink);
+  --cat-fill: var(--cat-ben-fill);
 }
-.cat-HEA {
-  color: #e5374a;
-  background: #fdeced;
+.cat-HEA,
+[data-cat='HEA'] {
+  --cat: var(--cat-hea);
+  --cat-ink: var(--cat-hea-ink);
+  --cat-fill: var(--cat-hea-fill);
 }
-.cat-CAR {
-  color: #6446e8;
-  background: #efeafe;
+.cat-CAR,
+[data-cat='CAR'] {
+  --cat: var(--cat-car);
+  --cat-ink: var(--cat-car-ink);
+  --cat-fill: var(--cat-car-fill);
 }
 
-[data-theme='dark'] .cat-ADM {
-  background: #16233a;
-  color: #7cb0ff;
-}
-[data-theme='dark'] .cat-BEN {
-  background: #14291f;
-  color: #3ddc97;
-}
-[data-theme='dark'] .cat-HEA {
-  background: #2b1917;
-  color: #ff8a80;
-}
-[data-theme='dark'] .cat-CAR {
-  background: #221d33;
-  color: #b3a0ff;
+/* 배지는 연한 틴트 + 짙은 글씨 */
+.cat-ADM,
+.cat-BEN,
+.cat-HEA,
+.cat-CAR {
+  color: var(--cat-ink);
+  background: color-mix(in srgb, var(--cat) 13%, var(--card));
 }
 
 .badge {
@@ -1070,17 +1106,12 @@ textarea {
   display: block;
 }
 
-.legend-dot.cat-ADM {
-  background: #3182f6;
-}
-.legend-dot.cat-BEN {
-  background: #00b368;
-}
-.legend-dot.cat-HEA {
-  background: #f04452;
-}
+/* 점은 틴트가 아니라 카드 왼쪽 막대와 같은 원색으로 */
+.legend-dot.cat-ADM,
+.legend-dot.cat-BEN,
+.legend-dot.cat-HEA,
 .legend-dot.cat-CAR {
-  background: #7c5cff;
+  background: var(--cat);
 }
 
 .day-panel {
@@ -1976,7 +2007,7 @@ textarea {
   align-items: center;
   gap: 4px;
   height: 33px;
-  padding: 0 9px;
+  padding: 0 10px;
   font-size: 12.5px;
 }
 
@@ -2022,28 +2053,44 @@ textarea {
   color: var(--bg);
 }
 
-.filter-chip[aria-pressed='true'][data-cat='ADM'] {
-  background: #3182f6;
-  color: #fff;
+/* 카테고리 칩 — 카드 왼쪽 막대와 같은 색을 칩 자체에 입힌다 */
+.filter-chip[data-cat] {
+  --chip: var(--cat, var(--text-sub));
+  --chip-ink: var(--cat-ink, var(--text-sub));
+  --chip-fill: var(--cat-fill, var(--text));
+  --chip-on: #fff;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: color-mix(in srgb, var(--chip) 11%, var(--card));
+  color: var(--chip-ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--chip) 16%, transparent);
 }
 
-.filter-chip[aria-pressed='true'][data-cat='BEN'] {
-  background: #00b368;
-  color: #fff;
+.filter-chip[data-cat] .filter-dot {
+  background: currentColor;
+  opacity: 0.9;
 }
 
-.filter-chip[aria-pressed='true'][data-cat='HEA'] {
-  background: #f04452;
-  color: #fff;
+.filter-chip[data-cat][aria-pressed='true'] {
+  background: var(--chip-fill);
+  color: var(--chip-on);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--chip-fill) 32%, transparent);
 }
 
-.filter-chip[aria-pressed='true'][data-cat='CAR'] {
-  background: #7c5cff;
-  color: #fff;
+.filter-chip[data-cat][aria-pressed='true'] .filter-dot {
+  background: currentColor;
+  opacity: 0.75;
 }
 
-.filter-chip[aria-pressed='true'] .filter-dot {
-  background: #fff;
+/* 다크 모드에서는 밝은 카테고리 색을 채움으로 쓰고 그 위 글씨를 어둡게 */
+[data-theme='dark'] .filter-chip[data-cat] {
+  --chip-on: #0e1116;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--chip) 26%, transparent);
+}
+
+[data-theme='dark'] .filter-chip[data-cat][aria-pressed='true'] {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
 /* 상세 모달 출처 — 중복 버튼 없이 기준 시점 + 링크 텍스트만 */
