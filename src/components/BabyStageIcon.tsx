@@ -8,12 +8,12 @@ import type { StageIcon } from '../data/growthStages';
  * 같은 그림으로도 자라는 느낌이 나게 했다. 색은 앱 팔레트(토스풍) 안에서만 쓴다.
  */
 const SKIN = '#FFE8D5';
-const SKIN_EDGE = '#F7DDC6';
+const SKIN_EDGE = '#EFC9AC';
 const HAIR = '#6C4E38';
 const INK = '#382E27';
 const CHEEK = '#FFA89E';
-const CLOTH = '#CFE0F7';
-const CLOTH_EDGE = '#A9C8EF';
+const CLOTH = '#C6DBF6';
+const CLOTH_EDGE = '#93BCEB';
 const WOMB = '#E3EFFD';
 
 /** 출산 전(자궁 속) 아이콘 — 조금 더 크게 그려 작은 아바타에서도 형태가 남는다 */
@@ -116,7 +116,7 @@ function Limb({ d, w = 8 }: { d: string; w?: number }) {
 
 function Cloth({ x, y, width, height, rx }: { x: number; y: number; width: number; height: number; rx: number }) {
   return (
-    <rect x={x} y={y} width={width} height={height} rx={rx} fill={CLOTH} stroke={CLOTH_EDGE} strokeWidth="1" />
+    <rect x={x} y={y} width={width} height={height} rx={rx} fill={CLOTH} stroke={CLOTH_EDGE} strokeWidth="1.4" />
   );
 }
 
