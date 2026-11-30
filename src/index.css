@@ -2364,3 +2364,9 @@ textarea {
   color: var(--text-weak);
   letter-spacing: -0.01em;
 }
+
+/* 타임라인은 스티키 헤더 안에 전환기를 두므로 좌우 여백을 부모(tl-sticky)에 맡긴다 */
+.kid-switch.is-flush {
+  margin: 0 -4px 6px;
+  padding: 2px 4px 2px;
+}

@@ -304,7 +304,7 @@ describe('v7 · 화면 연결', () => {
   it('홈·타임라인·캘린더 모두 상단 아이 전환기를 둔다', () => {
     for (const src of [homeSrc, timelineSrc, calendarSrc]) {
       expect(src).toContain("import ChildSwitcher from '../components/ChildSwitcher'");
-      expect(src).toContain('<ChildSwitcher />');
+      expect(src).toContain('<ChildSwitcher');
     }
   });
 

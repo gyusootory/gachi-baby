@@ -128,9 +128,9 @@ export default function Timeline() {
       </header>
 
       <main className="page" style={{ paddingTop: 0 }}>
-        <ChildSwitcher />
-
         <div className="tl-sticky">
+          <ChildSwitcher flush />
+
           <div className="seg-status" role="tablist" aria-label="상태 필터">
             {STATUS_TABS.map((t) => (
               <button
