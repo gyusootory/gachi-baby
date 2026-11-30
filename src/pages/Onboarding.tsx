@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, CalendarDays, ChevronLeft } from 'lucide-react';
 import BabyFace from '../components/BabyFace';
+import GenderChips from '../components/GenderChips';
 import { useApp } from '../lib/store';
 import { DateSelect } from '../components/DateSelect';
+import type { Gender } from '../types';
 
 const REGIONS = [
   '남양주시',
@@ -27,6 +29,7 @@ export default function Onboarding() {
   const [gestWeeks, setGestWeeks] = useState('40');
   const [region, setRegion] = useState('남양주시');
   const [birthOrder, setBirthOrder] = useState<1 | 2 | 3>(1);
+  const [gender, setGender] = useState<Gender>('unknown');
 
   const today = new Date().toISOString().slice(0, 10);
 
@@ -40,6 +43,7 @@ export default function Onboarding() {
       gestWeeks: Number(gestWeeks) || 40,
       region,
       birthOrder,
+      gender,
     });
     navigate('/home', { replace: true });
   };
@@ -143,6 +147,12 @@ export default function Onboarding() {
             조금만 더
           </h2>
           <p className="lead">미숙아 교정연령과 지자체 지원금에만 쓰여요. 건너뛰어도 괜찮아요.</p>
+
+          <div className="field">
+            <label>성별</label>
+            <GenderChips value={gender} onChange={setGender} />
+            <p className="tiny mt-2">고른 성별로 시기별 캐릭터가 달라져요. 아직 모르면 그냥 넘어가도 돼요.</p>
+          </div>
 
           <div className="field">
             <label htmlFor="weeks">출생 주수</label>

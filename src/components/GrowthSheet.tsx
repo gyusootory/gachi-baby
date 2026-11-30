@@ -1,18 +1,20 @@
 import { Info, X } from 'lucide-react';
 import type { GrowthSnapshot } from '../data/growthStages';
-import BabyStageIcon from './BabyStageIcon';
 import { useSheetLock } from '../lib/useSheetLock';
 
 /**
  * 시기별 성장 스토리텔링 상세 — 홈 히어로의 아기 아이콘·시기 카드를 누르면 열린다.
- * 평균 크기(키·몸무게) + 이번 시기 이야기 + 핵심 포인트 + 다음 시기 미리보기.
+ * 지금 시기의 3D 클레이 캐릭터 + 평균 크기(키·몸무게) + 이번 시기 이야기 + 핵심 포인트 + 다음 시기 미리보기.
  */
 export default function GrowthSheet({
   snapshot,
+  artSrc,
   nickname,
   onClose,
 }: {
   snapshot: GrowthSnapshot;
+  /** 지금 시기 캐릭터 이미지 경로 (public/characters) */
+  artSrc: string;
   nickname: string;
   onClose: () => void;
 }) {
@@ -41,7 +43,7 @@ export default function GrowthSheet({
 
         <div className="growth-hero">
           <span className="growth-art" aria-hidden="true">
-            <BabyStageIcon stage={snapshot.icon} size={92} />
+            <img src={artSrc} alt="" width={104} height={104} decoding="async" />
           </span>
           <div className="growth-hero-main">
             <p className="growth-tag">{snapshot.tag}</p>

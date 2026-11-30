@@ -1,4 +1,6 @@
 export type Cat = 'BEN' | 'ADM' | 'HEA' | 'CAR';
+/** 아이 성별 — 고르지 않았으면 'unknown'(기존 저장 데이터도 여기로 온다) */
+export type Gender = 'boy' | 'girl' | 'unknown';
 export type AgeBasis = 'chronological' | 'corrected';
 export type Status = 'upcoming' | 'open' | 'closing' | 'overdue' | 'done';
 
@@ -57,6 +59,8 @@ export interface Child {
   gestWeeks?: number | null;
   region?: string;
   birthOrder?: 1 | 2 | 3;
+  /** 시기별 캐릭터를 고르는 값. 없던 예전 데이터는 'unknown'으로 읽는다. */
+  gender?: Gender;
 }
 
 export interface Checks {

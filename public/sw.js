@@ -1,6 +1,7 @@
 // 가치육아 오프라인 캐시 — 네트워크 우선, 실패하면 캐시
-// v8: 시기별 아기 아이콘·성장 스토리텔링 — 캐시 키를 올려 옛 화면을 비운다.
-const CACHE = 'gachi-baby-v8-2026-11-30';
+// v9: 시기별 3D 클레이 캐릭터 83종(public/characters) — 캐시 키를 올려 옛 화면을 비우고,
+//     한 번 본 캐릭터는 오프라인에서도 그대로 보이게 캐시에 담는다.
+const CACHE = 'gachi-baby-v9-2026-12-01';
 const SHELL = [
   '/',
   '/index.html',
@@ -24,7 +25,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      // 지금 쓰는 v8 키만 남기고 이전 버전 캐시는 모두 지운다
+      // 지금 쓰는 v9 키만 남기고 이전 버전 캐시는 모두 지운다
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
@@ -56,7 +57,12 @@ self.addEventListener('fetch', (event) => {
         cached ||
         fetch(req)
           .then((res) => {
-            if (res.ok && (url.pathname.startsWith('/assets/') || url.pathname.endsWith('.png'))) {
+            if (
+              res.ok &&
+              (url.pathname.startsWith('/assets/') ||
+                url.pathname.startsWith('/characters/') ||
+                url.pathname.endsWith('.png'))
+            ) {
               const copy = res.clone();
               caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => undefined);
             }

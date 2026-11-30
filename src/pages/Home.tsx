@@ -18,12 +18,12 @@ import { ageText } from '../lib/ageText';
 import { diffDays } from '../lib/date';
 import { formatKRW, formatDateKo } from '../lib/format';
 import { EventRow, TopCard } from '../components/EventBits';
-import BabyStageIcon from '../components/BabyStageIcon';
+import { characterSrc } from '../lib/characters';
 import ChildSwitcher from '../components/ChildSwitcher';
 import EventDetailModal from '../components/EventDetailModal';
 import GrowthSheet from '../components/GrowthSheet';
 import SummarySheet, { type SummaryKind } from '../components/SummarySheet';
-import { growthSnapshot, type StageIcon } from '../data/growthStages';
+import { growthSnapshot } from '../data/growthStages';
 import { useToast } from '../lib/toast';
 import { useApp } from '../lib/store';
 import { calendarTargets, registerCalendar } from '../lib/register';
@@ -31,18 +31,18 @@ import { shareApp, shareToastMessage } from '../lib/share';
 
 const PAGE = 5;
 
-/** 히어로 오른쪽 원형 진행률 — 가운데는 우리 아이 아바타(시기별 미니멀 아기 캐릭터) */
+/** 히어로 오른쪽 원형 진행률 — 가운데는 우리 아이의 지금 시기 3D 클레이 캐릭터 */
 const RING_R = 33;
 const RING_C = 2 * Math.PI * RING_R;
 
 function HeroRing({
   pct,
-  stage,
+  artSrc,
   onOpen,
   label,
 }: {
   pct: number;
-  stage: StageIcon;
+  artSrc: string;
   onOpen: () => void;
   label: string;
 }) {
@@ -77,7 +77,9 @@ function HeroRing({
         aria-label={label}
         title={label}
       >
-        <BabyStageIcon stage={stage} size={32} />
+        <span className="hero-ring-face" aria-hidden="true">
+          <img src={artSrc} alt="" width={52} height={52} decoding="async" />
+        </span>
         <span className="hero-ring-hint" aria-hidden="true">
           <ChevronRight size={9} strokeWidth={3.4} />
         </span>
@@ -127,6 +129,7 @@ export default function Home() {
   const done = counts.done;
   const total = events.length;
   const age = ageText(child, today);
+  const character = characterSrc(child, today);
   const stale = events.some((e) => diffDays(e.verifiedAt, today) > 180);
   const pct = total ? Math.round((done / total) * 100) : 0;
   const event = events.find((e) => e.id === selected) ?? null;
@@ -195,7 +198,7 @@ export default function Home() {
             {growth && (
               <HeroRing
                 pct={pct}
-                stage={growth.icon}
+                artSrc={character}
                 onOpen={() => setGrowthOpen(true)}
                 label={`${growth.title} 시기 이야기 보기`}
               />
@@ -205,7 +208,7 @@ export default function Home() {
           {growth && (
             <button type="button" className="hero-stage" onClick={() => setGrowthOpen(true)}>
               <span className="hero-stage-art" aria-hidden="true">
-                <BabyStageIcon stage={growth.icon} size={42} />
+                <img src={character} alt="" width={48} height={48} loading="lazy" decoding="async" />
               </span>
               <span className="hero-stage-body">
                 <span className="hero-stage-top">
@@ -388,6 +391,7 @@ export default function Home() {
       {growthOpen && growth && (
         <GrowthSheet
           snapshot={growth}
+          artSrc={character}
           nickname={child.nickname.trim() || '우리 아이'}
           onClose={() => setGrowthOpen(false)}
         />

@@ -305,7 +305,8 @@ describe('화면 연결', () => {
     expect(growthSrc).toContain('아이마다 속도가 달라요');
   });
 
-  it('서비스워커 캐시 키가 v8로 올라갔다', () => {
-    expect(swSrc).toContain("const CACHE = 'gachi-baby-v8-2026-11-30'");
+  it('서비스워커 캐시 키가 v8 이후로 올라가 있다', () => {
+    // v9(시기별 3D 클레이 캐릭터)에서 다시 올렸다.
+    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-v(8|9)-2026-/);
   });
 });

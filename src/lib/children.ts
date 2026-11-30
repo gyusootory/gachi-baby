@@ -1,4 +1,4 @@
-import type { Child, ChildProfile, Checks, Prefs } from '../types';
+import type { Child, ChildProfile, Checks, Gender, Prefs } from '../types';
 
 /**
  * 다자녀(v7) 데이터 규칙 — 화면과 저장소가 같은 함수를 쓴다.
@@ -79,6 +79,14 @@ function normalizeChecks(v: unknown): Checks {
   return out;
 }
 
+/**
+ * 성별 읽기 — boy/girl만 그대로 살리고, 없거나 모르는 값이면 'unknown'.
+ * v9 이전에 저장된 아이는 이 값이 없어 전부 'unknown'으로 조용히 옮겨진다(나머지 정보는 그대로).
+ */
+function normalizeGender(v: unknown): Gender {
+  return v === 'boy' || v === 'girl' ? v : 'unknown';
+}
+
 /** 저장된 아이 한 명을 안전하게 읽는다. 날짜가 없으면 버린다. */
 export function normalizeChild(v: unknown): Child | null {
   if (!v || typeof v !== 'object') return null;
@@ -93,6 +101,7 @@ export function normalizeChild(v: unknown): Child | null {
     gestWeeks: typeof src.gestWeeks === 'number' ? src.gestWeeks : 40,
     region: typeof src.region === 'string' ? src.region : undefined,
     birthOrder: order,
+    gender: normalizeGender(src.gender),
   };
 }
 

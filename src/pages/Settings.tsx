@@ -13,13 +13,15 @@ import {
   X,
 } from 'lucide-react';
 import facts from '../../data/facts.json';
-import type { Child, Fact } from '../types';
+import type { Child, Fact, Gender } from '../types';
 import { useApp } from '../lib/store';
 import { useTimeline } from '../lib/useTimeline';
 import { useToast } from '../lib/toast';
 import { DateSelect } from '../components/DateSelect';
+import GenderChips from '../components/GenderChips';
 import WidgetModal from '../components/WidgetModal';
 import { MAX_CHILDREN, childLabel, defaultBirthOrder, nextOrderLabel } from '../lib/children';
+import { genderOf } from '../lib/characters';
 import { formatDate } from '../lib/format';
 
 const REGIONS = [
@@ -34,7 +36,7 @@ const REGIONS = [
   '그 외 지역',
 ];
 
-const VERSION = '2026.11.30';
+const VERSION = '2026.12.01';
 const FACTS = facts as Record<string, Fact>;
 
 type Form = {
@@ -44,6 +46,7 @@ type Form = {
   gestWeeks: string;
   region: string;
   birthOrder: 1 | 2 | 3;
+  gender: Gender;
 };
 
 type Editing = { mode: 'edit'; id: string } | { mode: 'new' } | null;
@@ -55,6 +58,7 @@ const EMPTY_FORM: Form = {
   gestWeeks: '40',
   region: '남양주시',
   birthOrder: 1,
+  gender: 'unknown',
 };
 
 function formOf(child: Child): Form {
@@ -65,6 +69,7 @@ function formOf(child: Child): Form {
     gestWeeks: String(child.gestWeeks ?? 40),
     region: child.region ?? '남양주시',
     birthOrder: (child.birthOrder as 1 | 2 | 3) ?? 1,
+    gender: genderOf(child),
   };
 }
 
@@ -139,6 +144,7 @@ export default function Settings() {
       gestWeeks: Number(form.gestWeeks) || 40,
       region: form.region,
       birthOrder: form.birthOrder,
+      gender: form.gender,
     };
 
     if (editing?.mode === 'new') {
@@ -308,6 +314,18 @@ export default function Settings() {
                     </button>
                   </div>
                   <p className="tiny mt-2">태어난 뒤에는 실제 생년월일로 바꿔 주세요.</p>
+                </div>
+
+                <div className="field">
+                  <label>성별</label>
+                  <GenderChips
+                    value={form.gender}
+                    onChange={(gender) => setForm({ ...form, gender })}
+                  />
+                  <p className="tiny mt-2">
+                    고른 성별로 시기별 캐릭터가 달라져요. '아직 몰라요'는 아들 그림으로 보여드리고, 나중에
+                    바꿀 수 있어요.
+                  </p>
                 </div>
 
                 <div className="field">
