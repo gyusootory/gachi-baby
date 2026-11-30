@@ -7,7 +7,7 @@
 - 라이브: https://gachi-baby.web.app
 - 스택: React 18 + Vite + TypeScript + Tailwind CSS v4
 - 데이터: 정적 JSON 번들(서버 DB 없음), 기기 localStorage 저장
-- 테스트: Vitest 168개 · 8개 파일 (날짜 엔진·상태·정렬·캘린더 그리드·캘린더 파일·데이터 무결성·다자녀 마이그레이션·캐릭터 매핑·아이 정보 폼·부모의 역할 53단계)
+- 테스트: Vitest 182개 · 9개 파일 (날짜 엔진·상태·정렬·캘린더 그리드·캘린더 파일·데이터 무결성·다자녀 마이그레이션·캐릭터 매핑·아이 정보 폼·부모의 역할 53단계·앱 아이콘/공유 이미지)
 
 ## 핵심 기능
 
@@ -75,6 +75,7 @@ GitHub이 그대로 읽어 실행하며, 블록 YAML로 바꾸고 싶다면 웹 
 
 - `tsconfig.json`에 `noUnusedLocals`·`noUnusedParameters`가 켜져 있어, 쓰지 않는 변수·import는 `npm run build`에서 막힙니다.
 - 시기별 그림은 `public/characters`의 3D 클레이 캐릭터만 씁니다. v8의 코드 드로잉 아이콘(`BabyStageIcon`)은 v9에서 걷어냈습니다.
+- 앱 아이콘(`icon-*-v6.png`·`apple-touch-icon-v6.png`·`favicon-*-v6.png`)과 공유 이미지(`og-image-v7.png`)도 같은 3D 캐릭터(`boy_12m.webp`)를 합성해 만듭니다(v9.4). 온보딩 로고도 `icon-192-v6.png`를 그대로 씁니다. 그림을 바꿀 때는 파일명 버전을 올리고 `index.html`·`manifest.webmanifest`·`public/sw.js`를 함께 고칩니다.
 - 화면에 쓰지 않는 데이터 필드는 두지 않습니다. 시기 카드 문구는 `tag`·`line`·`story`·`points`·`parentRole`에만 있습니다.
 - 완료 체크는 `src/lib/useToggleCheck.ts` 하나를 홈·타임라인·캘린더·상세 시트가 함께 씁니다(문구·저장 규칙이 갈라지지 않게).
 - 날짜 입력은 `DateSelect`(`년·월·일` 세 칸) 하나만 씁니다. 온보딩·설정·아이 정보 시트가 같은 부품을 씁니다.
@@ -99,5 +100,5 @@ src/lib/ics.ts         .ics 생성 (VALARM·폴딩)
 src/lib/store.tsx      localStorage 상태
 src/pages/             온보딩·홈·타임라인·캘린더·설정·정보
 src/components/        카드·상세 모달·위젯 모달·아이 정보 시트
-tests/*.test.ts        168개 테스트 (engine·v6·v6.1·v7·v8·v9·v9.1·v9.2)
+tests/*.test.ts        182개 테스트 (engine·v6·v6.1·v7·v8·v9·v9.1·v9.2·v9.4)
 ```

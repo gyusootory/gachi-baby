@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, CalendarDays, ChevronLeft } from 'lucide-react';
-import BabyFace from '../components/BabyFace';
 import GenderChips from '../components/GenderChips';
 import { useApp } from '../lib/store';
 import { DateSelect } from '../components/DateSelect';
@@ -39,9 +38,7 @@ export default function Onboarding() {
     <div className="onboard">
       <div className="flex items-center justify-between">
         <div className="brand">
-          <span className="logo">
-            <BabyFace size={27} tight />
-          </span>
+          <img className="logo" src="/icon-192-v6.png" alt="" width={34} height={34} />
           가치육아
         </div>
         {step > 0 && (

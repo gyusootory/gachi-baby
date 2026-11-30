@@ -1676,11 +1676,7 @@ textarea {
   width: 34px;
   height: 34px;
   border-radius: 11px;
-  background: linear-gradient(135deg, #1b64da 0%, #3182f6 100%);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  font-size: 17px;
+  display: block;
   box-shadow: 0 6px 14px rgba(49, 130, 246, 0.28);
 }
 
