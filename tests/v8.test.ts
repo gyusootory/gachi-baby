@@ -259,10 +259,11 @@ describe('표시 문구', () => {
 });
 
 describe('화면 연결', () => {
-  it('홈 히어로의 아기 아바타는 누를 수 있는 버튼이고 시기 이야기를 연다', () => {
+  it('홈 히어로의 아기 아바타는 누를 수 있는 버튼이고, 시기 카드가 시기 이야기를 연다', () => {
     expect(homeSrc).toContain('hero-ring-mark');
     expect(homeSrc).toMatch(/<button[^>]*className="hero-ring-mark"/);
-    expect(homeSrc).toContain('시기 이야기 보기');
+    // v9.1부터 동그란 아이콘은 아이 정보 수정 시트를 열고, 시기 이야기는 아래 시기 카드가 맡는다
+    expect(homeSrc).toMatch(/className="hero-stage" onClick=\{\(\) => setGrowthOpen\(true\)\}/);
     expect(homeSrc).toContain('growthSnapshot');
     expect(homeSrc).toContain('<GrowthSheet');
     expect(homeSrc).toContain('hero-stage');
@@ -306,7 +307,7 @@ describe('화면 연결', () => {
   });
 
   it('서비스워커 캐시 키가 v8 이후로 올라가 있다', () => {
-    // v9(시기별 3D 클레이 캐릭터)에서 다시 올렸다.
-    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-v(8|9)-2026-/);
+    // v9(시기별 3D 클레이 캐릭터), v9.1(아기 아이콘 → 아이 정보 수정)에서 다시 올렸다.
+    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-v(8|9|9\.1)-2026-/);
   });
 });

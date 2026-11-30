@@ -3,7 +3,8 @@ import type { GrowthSnapshot } from '../data/growthStages';
 import { useSheetLock } from '../lib/useSheetLock';
 
 /**
- * 시기별 성장 스토리텔링 상세 — 홈 히어로의 아기 아이콘·시기 카드를 누르면 열린다.
+ * 시기별 성장 스토리텔링 상세 — 홈 히어로의 시기 카드(`임신 31주차 / 생후 12개월 …`)를 누르면 열린다.
+ * (동그란 아기 아이콘은 v9.1부터 아이 정보 수정 시트를 연다.)
  * 지금 시기의 3D 클레이 캐릭터 + 평균 크기(키·몸무게) + 이번 시기 이야기 + 핵심 포인트 + 다음 시기 미리보기.
  */
 export default function GrowthSheet({

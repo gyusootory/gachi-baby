@@ -18,6 +18,8 @@ import growthSheetSrc from '../src/components/GrowthSheet.tsx?raw';
 import settingsSrc from '../src/pages/Settings.tsx?raw';
 import onboardingSrc from '../src/pages/Onboarding.tsx?raw';
 import genderChipsSrc from '../src/components/GenderChips.tsx?raw';
+import childFormFieldsSrc from '../src/components/ChildFormFields.tsx?raw';
+import childFormLibSrc from '../src/lib/childForm.ts?raw';
 import swSrc from '../public/sw.js?raw';
 import manifestRaw from '../public/characters/manifest.json?raw';
 
@@ -281,9 +283,11 @@ describe('v9 · 화면 연결', () => {
   });
 
   it('아이 정보 수정 화면에서도 성별을 바꿀 수 있다', () => {
-    expect(settingsSrc).toContain('<GenderChips');
-    expect(settingsSrc).toContain('gender: form.gender');
-    expect(settingsSrc).toContain('genderOf(child)');
+    // v9.1에서 입력 칸을 ChildFormFields로 모아 설정과 홈 수정 시트가 같은 칸을 쓴다
+    expect(childFormFieldsSrc).toContain('<GenderChips');
+    expect(childFormFieldsSrc).toContain('gender');
+    expect(settingsSrc).toContain('ChildFormFields');
+    expect(childFormLibSrc).toContain('genderOf(child)');
   });
 
   it('홈 진행률 링 가운데와 시기 카드가 그 시기 캐릭터 이미지를 그린다', () => {
@@ -292,8 +296,8 @@ describe('v9 · 화면 연결', () => {
     expect(homeSrc).toContain('hero-ring-face');
     expect(homeSrc).toMatch(/<img src=\{artSrc\} alt="" width=\{52\}/);
     expect(homeSrc).toMatch(/<img src=\{character\} alt="" width=\{48\}/);
-    // 그림이 없어도 시기 이야기 버튼은 그대로 눌린다
-    expect(homeSrc).toContain('시기 이야기 보기');
+    // 그림이 없어도 아래 시기 카드는 그대로 시기 이야기를 연다
+    expect(homeSrc).toMatch(/className="hero-stage" onClick=\{\(\) => setGrowthOpen\(true\)\}/);
     expect(homeSrc).toContain('<GrowthSheet');
   });
 
@@ -303,7 +307,7 @@ describe('v9 · 화면 연결', () => {
   });
 
   it('서비스워커가 v9 키로 캐릭터를 캐시한다', () => {
-    expect(swSrc).toContain("const CACHE = 'gachi-baby-v9-2026-12-01'");
+    expect(swSrc).toContain("const CACHE = 'gachi-baby-v9.1-2026-12-01'");
     expect(swSrc).toContain("url.pathname.startsWith('/characters/')");
     expect(swSrc).not.toContain('gachi-baby-v8-2026-11-30');
   });

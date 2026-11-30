@@ -13,65 +13,20 @@ import {
   X,
 } from 'lucide-react';
 import facts from '../../data/facts.json';
-import type { Child, Fact, Gender } from '../types';
+import type { Child, Fact } from '../types';
 import { useApp } from '../lib/store';
 import { useTimeline } from '../lib/useTimeline';
 import { useToast } from '../lib/toast';
-import { DateSelect } from '../components/DateSelect';
-import GenderChips from '../components/GenderChips';
+import ChildFormFields from '../components/ChildFormFields';
 import WidgetModal from '../components/WidgetModal';
 import { MAX_CHILDREN, childLabel, defaultBirthOrder, nextOrderLabel } from '../lib/children';
-import { genderOf } from '../lib/characters';
+import { EMPTY_FORM, formOf, payloadOf, type ChildForm } from '../lib/childForm';
 import { formatDate } from '../lib/format';
-
-const REGIONS = [
-  '남양주시',
-  '서울특별시',
-  '경기도(남양주 외)',
-  '인천광역시',
-  '부산광역시',
-  '대구광역시',
-  '대전광역시',
-  '광주광역시',
-  '그 외 지역',
-];
 
 const VERSION = '2026.12.01';
 const FACTS = facts as Record<string, Fact>;
 
-type Form = {
-  nickname: string;
-  birthDate: string;
-  isDueDate: boolean;
-  gestWeeks: string;
-  region: string;
-  birthOrder: 1 | 2 | 3;
-  gender: Gender;
-};
-
 type Editing = { mode: 'edit'; id: string } | { mode: 'new' } | null;
-
-const EMPTY_FORM: Form = {
-  nickname: '',
-  birthDate: '',
-  isDueDate: true,
-  gestWeeks: '40',
-  region: '남양주시',
-  birthOrder: 1,
-  gender: 'unknown',
-};
-
-function formOf(child: Child): Form {
-  return {
-    nickname: child.nickname ?? '',
-    birthDate: child.birthDate ?? '',
-    isDueDate: Boolean(child.isDueDate),
-    gestWeeks: String(child.gestWeeks ?? 40),
-    region: child.region ?? '남양주시',
-    birthOrder: (child.birthOrder as 1 | 2 | 3) ?? 1,
-    gender: genderOf(child),
-  };
-}
 
 export default function Settings() {
   const {
@@ -95,7 +50,7 @@ export default function Settings() {
   const [dataOpen, setDataOpen] = useState(false);
 
   const [editing, setEditing] = useState<Editing>(null);
-  const [form, setForm] = useState<Form>(() => (activeChild ? formOf(activeChild) : EMPTY_FORM));
+  const [form, setForm] = useState<ChildForm>(() => (activeChild ? formOf(activeChild) : EMPTY_FORM));
   const askedAdd = useRef(false);
 
   // 상단 전환기의 '아이 추가'로 들어오면 바로 등록 화면을 연다
@@ -136,16 +91,7 @@ export default function Settings() {
       toast('생년월일을 입력해 주세요');
       return;
     }
-    const payload: Child = {
-      nickname: form.nickname.trim(),
-      birthDate: form.birthDate,
-      isDueDate: form.isDueDate,
-      dueDate: form.isDueDate ? form.birthDate : null,
-      gestWeeks: Number(form.gestWeeks) || 40,
-      region: form.region,
-      birthOrder: form.birthOrder,
-      gender: form.gender,
-    };
+    const payload: Child = payloadOf(form);
 
     if (editing?.mode === 'new') {
       addChild(payload);
@@ -271,111 +217,11 @@ export default function Settings() {
                   </button>
                 </div>
 
-                <div className="field">
-                  <label htmlFor="s-nickname">태명 또는 이름</label>
-                  <input
-                    id="s-nickname"
-                    className="input"
-                    value={form.nickname}
-                    placeholder={isNew ? `예: ${nextOrderLabel(kids.length)} 태명` : '예: 토리'}
-                    maxLength={12}
-                    onChange={(e) => setForm({ ...form, nickname: e.target.value })}
-                  />
-                </div>
-
-                <div className="field">
-                  <label htmlFor="s-birth">
-                    {form.isDueDate ? '출생예정일(또는 실제 생년월일)' : '생년월일'}
-                  </label>
-                  <DateSelect
-                    value={form.birthDate}
-                    onChange={(v) => setForm({ ...form, birthDate: v })}
-                    minYear={new Date().getFullYear() - 8}
-                    maxYear={new Date().getFullYear() + 3}
-                  />
-                </div>
-
-                <div className="field">
-                  <label>날짜 기준</label>
-                  <div className="segmented">
-                    <button
-                      type="button"
-                      aria-pressed={form.isDueDate}
-                      onClick={() => setForm({ ...form, isDueDate: true })}
-                    >
-                      출생예정일
-                    </button>
-                    <button
-                      type="button"
-                      aria-pressed={!form.isDueDate}
-                      onClick={() => setForm({ ...form, isDueDate: false })}
-                    >
-                      생년월일
-                    </button>
-                  </div>
-                  <p className="tiny mt-2">태어난 뒤에는 실제 생년월일로 바꿔 주세요.</p>
-                </div>
-
-                <div className="field">
-                  <label>성별</label>
-                  <GenderChips
-                    value={form.gender}
-                    onChange={(gender) => setForm({ ...form, gender })}
-                  />
-                  <p className="tiny mt-2">
-                    고른 성별로 시기별 캐릭터가 달라져요. '아직 몰라요'는 아들 그림으로 보여드리고, 나중에
-                    바꿀 수 있어요.
-                  </p>
-                </div>
-
-                <div className="field">
-                  <label htmlFor="s-weeks">출생 주수 (미숙아 교정연령)</label>
-                  <select
-                    id="s-weeks"
-                    className="select"
-                    value={form.gestWeeks}
-                    onChange={(e) => setForm({ ...form, gestWeeks: e.target.value })}
-                  >
-                    {Array.from({ length: 19 }, (_, i) => 24 + i).map((w) => (
-                      <option key={w} value={w}>
-                        {w}주{w === 40 ? ' (만삭)' : w < 37 ? ' (미숙아)' : ''}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="field">
-                  <label htmlFor="s-region">거주 지역</label>
-                  <select
-                    id="s-region"
-                    className="select"
-                    value={form.region}
-                    onChange={(e) => setForm({ ...form, region: e.target.value })}
-                  >
-                    {REGIONS.map((r) => (
-                      <option key={r} value={r}>
-                        {r}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="field">
-                  <label>출생 순위</label>
-                  <div className="segmented">
-                    {[1, 2, 3].map((n) => (
-                      <button
-                        key={n}
-                        type="button"
-                        aria-pressed={form.birthOrder === n}
-                        onClick={() => setForm({ ...form, birthOrder: n as 1 | 2 | 3 })}
-                      >
-                        {n === 1 ? '첫째' : n === 2 ? '둘째' : '셋째 이상'}
-                      </button>
-                    ))}
-                  </div>
-                  <p className="tiny mt-2">첫만남이용권 같은 지원금 금액이 순위로 달라져요.</p>
-                </div>
+                <ChildFormFields
+                  form={form}
+                  setForm={setForm}
+                  nicknamePlaceholder={isNew ? `예: ${nextOrderLabel(kids.length)} 태명` : '예: 토리'}
+                />
 
                 <button type="button" className="btn btn-primary" onClick={save}>
                   <Save size={18} /> {isNew ? '이 아이 등록하기' : '저장'}

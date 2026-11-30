@@ -19,6 +19,7 @@ import { diffDays } from '../lib/date';
 import { formatKRW, formatDateKo } from '../lib/format';
 import { EventRow, TopCard } from '../components/EventBits';
 import { characterSrc } from '../lib/characters';
+import ChildEditSheet from '../components/ChildEditSheet';
 import ChildSwitcher from '../components/ChildSwitcher';
 import EventDetailModal from '../components/EventDetailModal';
 import GrowthSheet from '../components/GrowthSheet';
@@ -49,8 +50,8 @@ function HeroRing({
   const clamped = Math.min(100, Math.max(0, pct));
   const len = (clamped / 100) * RING_C;
   return (
-    <div className="hero-ring" data-zero={clamped === 0} aria-hidden="true">
-      <svg viewBox="0 0 80 80" width={80} height={80} focusable="false">
+    <div className="hero-ring" data-zero={clamped === 0}>
+      <svg viewBox="0 0 80 80" width={80} height={80} focusable="false" aria-hidden="true">
         <defs>
           <linearGradient id="hero-ring-grad" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#6aabff" />
@@ -90,11 +91,12 @@ function HeroRing({
 
 export default function Home() {
   const { child, today, events } = useTimeline();
-  const { prefs, setCheck } = useApp();
+  const { prefs, setCheck, activeChild } = useApp();
   const toast = useToast();
   const [selected, setSelected] = useState<string | null>(null);
   const [sheet, setSheet] = useState<SummaryKind | null>(null);
   const [growthOpen, setGrowthOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
   const [shown, setShown] = useState(PAGE);
   const [infoOpen, setInfoOpen] = useState(false);
   const heroRef = useRef<HTMLElement | null>(null);
@@ -199,8 +201,8 @@ export default function Home() {
               <HeroRing
                 pct={pct}
                 artSrc={character}
-                onOpen={() => setGrowthOpen(true)}
-                label={`${growth.title} 시기 이야기 보기`}
+                onOpen={() => setEditOpen(true)}
+                label="아이 정보 수정"
               />
             )}
           </div>
@@ -388,6 +390,9 @@ export default function Home() {
         </p>
       </main>
 
+      {editOpen && activeChild && (
+        <ChildEditSheet child={activeChild} onClose={() => setEditOpen(false)} />
+      )}
       {growthOpen && growth && (
         <GrowthSheet
           snapshot={growth}

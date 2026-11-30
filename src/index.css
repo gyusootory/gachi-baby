@@ -2370,3 +2370,24 @@ textarea {
   margin: 0 -4px 6px;
   padding: 2px 4px 2px;
 }
+
+/* =========================================================
+   v9.1 — 홈 아기 아이콘 → 아이 정보 수정 시트
+   동그란 아이콘은 아이 정보를 고치는 곳, 주차·월령 특성은 아래 시기 카드가 맡는다.
+   ========================================================= */
+.child-edit-sheet .sheet-head {
+  margin-bottom: 14px;
+}
+
+.child-edit-fields .field:last-of-type {
+  margin-bottom: 18px;
+}
+
+.child-edit-sheet .btn-primary {
+  width: 100%;
+}
+
+.child-edit-more {
+  width: 100%;
+  margin-top: 8px;
+}
