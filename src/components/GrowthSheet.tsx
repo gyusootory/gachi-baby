@@ -1,0 +1,91 @@
+import { Info, X } from 'lucide-react';
+import type { GrowthSnapshot } from '../data/growthStages';
+import BabyStageIcon from './BabyStageIcon';
+import { useSheetLock } from '../lib/useSheetLock';
+
+/**
+ * 시기별 성장 스토리텔링 상세 — 홈 히어로의 아기 아이콘·시기 카드를 누르면 열린다.
+ * 평균 크기(키·몸무게) + 이번 시기 이야기 + 핵심 포인트 + 다음 시기 미리보기.
+ */
+export default function GrowthSheet({
+  snapshot,
+  nickname,
+  onClose,
+}: {
+  snapshot: GrowthSnapshot;
+  nickname: string;
+  onClose: () => void;
+}) {
+  useSheetLock(onClose);
+  const waiting = snapshot.kind === 'prenatal';
+
+  return (
+    <div
+      className="overlay"
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${snapshot.title} 시기 이야기`}
+    >
+      <div className="sheet growth-sheet">
+        <div className="sheet-handle" />
+        <div className="sheet-head">
+          <div>
+            <p className="eyebrow">{waiting ? '출생을 기다리는 중' : `${nickname}의 지금`}</p>
+            <h2>{snapshot.title}</h2>
+          </div>
+          <button type="button" className="icon-btn" onClick={onClose} aria-label="닫기">
+            <X size={20} />
+          </button>
+        </div>
+
+        <div className="growth-hero">
+          <span className="growth-art" aria-hidden="true">
+            <BabyStageIcon stage={snapshot.icon} size={92} />
+          </span>
+          <div className="growth-hero-main">
+            <p className="growth-tag">{snapshot.tag}</p>
+            <p className="growth-metrics num">{snapshot.metrics}</p>
+          </div>
+        </div>
+
+        <dl className="growth-stats">
+          {snapshot.rows.map((r) => (
+            <div className="growth-stat" key={r.k}>
+              <dt>{r.k}</dt>
+              <dd className="num">{r.v}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <section className="growth-story">
+          <h3>이번 시기 이야기</h3>
+          <p>{snapshot.story}</p>
+          <div className="growth-points">
+            {snapshot.points.map((p) => (
+              <span className="growth-point" key={p}>
+                <i aria-hidden="true" />
+                {p}
+              </span>
+            ))}
+          </div>
+        </section>
+
+        {snapshot.next && (
+          <div className="growth-next">
+            <span className="growth-next-label">다음 시기</span>
+            <b>{snapshot.next.label}</b>
+            <p>{snapshot.next.line}</p>
+          </div>
+        )}
+
+        <p className="growth-note">
+          <Info size={13} strokeWidth={2.4} />
+          <span>
+            {snapshot.note} 기준 · {snapshot.source}
+          </span>
+        </p>
+      </div>
+    </div>
+  );
+}

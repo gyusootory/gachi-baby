@@ -1,6 +1,6 @@
 // 가치육아 오프라인 캐시 — 네트워크 우선, 실패하면 캐시
-// v7: 다자녀(첫째·둘째·셋째) 등록·전환 — 캐시 키를 올려 옛 화면을 비운다.
-const CACHE = 'gachi-baby-v7-2026-11-30';
+// v8: 시기별 아기 아이콘·성장 스토리텔링 — 캐시 키를 올려 옛 화면을 비운다.
+const CACHE = 'gachi-baby-v8-2026-11-30';
 const SHELL = [
   '/',
   '/index.html',
@@ -24,7 +24,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      // 지금 쓰는 v7 키만 남기고 이전 버전 캐시는 모두 지운다
+      // 지금 쓰는 v8 키만 남기고 이전 버전 캐시는 모두 지운다
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );

@@ -328,7 +328,8 @@ describe('v7 · 화면 연결', () => {
     expect(aboutSrc).toContain('첫째·둘째·셋째까지 여러 아이 등록');
   });
 
-  it('서비스워커 캐시 키를 v7로 올린다', () => {
-    expect(swSrc).toContain("const CACHE = 'gachi-baby-v7-2026-11-30'");
+  it('서비스워커 캐시 키가 v7 이후 버전으로 올라가 있다', () => {
+    // v7에서 만든 v7 키는 v8(시기별 성장 스토리텔링)에서 다시 올렸다.
+    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-v(7|8)-2026-11-30'/);
   });
 });

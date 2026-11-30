@@ -18,10 +18,12 @@ import { ageText } from '../lib/ageText';
 import { diffDays } from '../lib/date';
 import { formatKRW, formatDateKo } from '../lib/format';
 import { EventRow, TopCard } from '../components/EventBits';
-import BabyFace from '../components/BabyFace';
+import BabyStageIcon from '../components/BabyStageIcon';
 import ChildSwitcher from '../components/ChildSwitcher';
 import EventDetailModal from '../components/EventDetailModal';
+import GrowthSheet from '../components/GrowthSheet';
 import SummarySheet, { type SummaryKind } from '../components/SummarySheet';
+import { growthSnapshot, type StageIcon } from '../data/growthStages';
 import { useToast } from '../lib/toast';
 import { useApp } from '../lib/store';
 import { calendarTargets, registerCalendar } from '../lib/register';
@@ -29,11 +31,21 @@ import { shareApp, shareToastMessage } from '../lib/share';
 
 const PAGE = 5;
 
-/** 히어로 오른쪽 원형 진행률 — 가운데는 우리 아이 아바타(미니멀 아기 캐릭터) */
+/** 히어로 오른쪽 원형 진행률 — 가운데는 우리 아이 아바타(시기별 미니멀 아기 캐릭터) */
 const RING_R = 33;
 const RING_C = 2 * Math.PI * RING_R;
 
-function HeroRing({ pct }: { pct: number }) {
+function HeroRing({
+  pct,
+  stage,
+  onOpen,
+  label,
+}: {
+  pct: number;
+  stage: StageIcon;
+  onOpen: () => void;
+  label: string;
+}) {
   const clamped = Math.min(100, Math.max(0, pct));
   const len = (clamped / 100) * RING_C;
   return (
@@ -58,9 +70,18 @@ function HeroRing({ pct }: { pct: number }) {
           transform="rotate(-90 40 40)"
         />
       </svg>
-      <span className="hero-ring-mark">
-        <BabyFace size={29} tight />
-      </span>
+      <button
+        type="button"
+        className="hero-ring-mark"
+        onClick={onOpen}
+        aria-label={label}
+        title={label}
+      >
+        <BabyStageIcon stage={stage} size={30} />
+        <span className="hero-ring-hint" aria-hidden="true">
+          <ChevronRight size={9} strokeWidth={3.4} />
+        </span>
+      </button>
     </div>
   );
 }
@@ -71,6 +92,7 @@ export default function Home() {
   const toast = useToast();
   const [selected, setSelected] = useState<string | null>(null);
   const [sheet, setSheet] = useState<SummaryKind | null>(null);
+  const [growthOpen, setGrowthOpen] = useState(false);
   const [shown, setShown] = useState(PAGE);
   const [infoOpen, setInfoOpen] = useState(false);
   const heroRef = useRef<HTMLElement | null>(null);
@@ -92,6 +114,7 @@ export default function Home() {
     };
   }, [infoOpen]);
 
+  const growth = useMemo(() => (child ? growthSnapshot(child, today) : null), [child, today]);
   const top = useMemo(() => rankNow(events), [events]);
   const missed = useMemo(() => missedDeadlines(events), [events]);
   const closing = useMemo(() => closingSoon(events), [events]);
@@ -169,8 +192,32 @@ export default function Home() {
               <p className="hero-big num">{age.big}</p>
               <p className="hero-meta">{age.meta}</p>
             </div>
-            <HeroRing pct={pct} />
+            {growth && (
+              <HeroRing
+                pct={pct}
+                stage={growth.icon}
+                onOpen={() => setGrowthOpen(true)}
+                label={`${growth.title} 시기 이야기 보기`}
+              />
+            )}
           </div>
+
+          {growth && (
+            <button type="button" className="hero-stage" onClick={() => setGrowthOpen(true)}>
+              <span className="hero-stage-art" aria-hidden="true">
+                <BabyStageIcon stage={growth.icon} size={40} />
+              </span>
+              <span className="hero-stage-body">
+                <span className="hero-stage-top">
+                  <b>{growth.title}</b>
+                  <span className="hero-stage-tag">{growth.tag}</span>
+                </span>
+                <span className="hero-stage-metrics num">{growth.metrics}</span>
+                <span className="hero-stage-line">{growth.line}</span>
+              </span>
+              <ChevronRight className="hero-stage-arrow" size={16} />
+            </button>
+          )}
           <div className="hero-progress">
             <div className="hero-progress-head">
               <p className="hero-progress-label">
@@ -338,6 +385,13 @@ export default function Home() {
         </p>
       </main>
 
+      {growthOpen && growth && (
+        <GrowthSheet
+          snapshot={growth}
+          nickname={child.nickname.trim() || '우리 아이'}
+          onClose={() => setGrowthOpen(false)}
+        />
+      )}
       {event && <EventDetailModal event={event} onClose={() => setSelected(null)} onToast={toast} />}
       {sheet && (
         <SummarySheet
