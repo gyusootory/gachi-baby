@@ -61,9 +61,11 @@ export default function ChildEditSheet({
           <ChildFormFields form={form} setForm={setForm} />
         </div>
 
-        <button type="button" className="btn btn-primary" onClick={save}>
-          <Save size={18} /> 저장
-        </button>
+        <div className="sticky-actions">
+          <button type="button" className="btn btn-primary" onClick={save}>
+            <Save size={18} /> 저장
+          </button>
+        </div>
 
         <Link to="/settings" className="btn btn-ghost btn-sm child-edit-more">
           <Settings size={15} /> 아이 추가·삭제는 설정에서
