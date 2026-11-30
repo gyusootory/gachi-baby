@@ -1302,6 +1302,96 @@ body {
   color: #9ecbff;
 }
 
+/* 이 시기 부모의 역할 — 아이 이야기와 구분되는 부모용 카드 */
+.growth-role {
+  margin-top: 20px;
+  padding: 14px 15px 15px;
+  border-radius: 18px;
+  background: var(--card);
+  border: 1px solid rgba(49, 130, 246, 0.16);
+  box-shadow: var(--shadow-soft);
+}
+
+.growth-role-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.growth-role-icon {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--coral-weak);
+  color: var(--coral);
+}
+
+.growth-role-head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+
+.growth-role-list {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.growth-role-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  color: var(--text-sub);
+  word-break: keep-all;
+}
+
+.growth-role-list li i {
+  flex: 0 0 auto;
+  width: 15px;
+  height: 15px;
+  margin-top: 3px;
+  border-radius: 999px;
+  background: var(--brand-weak);
+  box-shadow: inset 0 0 0 1px rgba(49, 130, 246, 0.22);
+  position: relative;
+}
+
+.growth-role-list li i::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 6px;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--brand);
+}
+
+[data-theme='dark'] .growth-role {
+  background: #1b2130;
+  border-color: rgba(255, 255, 255, 0.09);
+}
+
+[data-theme='dark'] .growth-role-icon {
+  background: var(--coral-weak);
+  color: var(--coral);
+}
+
+[data-theme='dark'] .growth-role-list li i {
+  box-shadow: inset 0 0 0 1px rgba(97, 167, 255, 0.3);
+}
+
 .growth-next {
   margin-top: 18px;
   padding: 13px 15px;
