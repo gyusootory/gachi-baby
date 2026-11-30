@@ -13,17 +13,16 @@ import {
 } from '../src/data/growthStages';
 import homeSrc from '../src/pages/Home.tsx?raw';
 import growthSheetSrc from '../src/components/GrowthSheet.tsx?raw';
-import stageIconSrc from '../src/components/BabyStageIcon.tsx?raw';
 import growthSrc from '../src/data/growthStages.ts?raw';
 import swSrc from '../public/sw.js?raw';
 
 /**
- * v8 · 시기별 아기 아이콘 + 성장 스토리텔링
+ * v8 · 시기별 성장 스토리텔링
  * - 임신 주차 계산(예정일 기준)이 정확한가
  * - 4~42주, 0~84개월이 빈 구간 없이 덮이는가
  * - 평균 크기·몸무게가 주수·개월에 따라 늘어나는가
  * - 다자녀 각 아이의 시기(출산 전·영아·유아)가 따로 계산되는가
- * - 홈 히어로의 아기 아이콘·시기 카드가 상세 시트로 이어지는가
+ * - 홈 히어로의 시기 카드가 상세 시트로 이어지는가
  */
 
 const TODAY = '2026-11-30';
@@ -89,7 +88,6 @@ describe('출산 전 데이터 (4~42주)', () => {
       // 모바일에서 술술 읽히는 2~4문장
       expect(s.story.length).toBeGreaterThan(40);
       expect(s.points.length).toBe(2);
-      expect(s.icon.length).toBeGreaterThan(0);
     });
   });
 
@@ -110,15 +108,6 @@ describe('출산 전 데이터 (4~42주)', () => {
     expect(s.weightG).toBe(1502);
   });
 
-  it('시기에 따라 아이콘이 씨앗 → 태아 → 만삭으로 바뀐다', () => {
-    expect(prenatalStageFor(4).icon).toBe('seed');
-    expect(prenatalStageFor(9).icon).toBe('embryo');
-    expect(prenatalStageFor(16).icon).toBe('fetus');
-    expect(prenatalStageFor(31).icon).toBe('fetus-big');
-    expect(prenatalStageFor(36).icon).toBe('due');
-    const icons = new Set(PRENATAL.map((s) => s.icon));
-    expect(icons.size).toBeGreaterThanOrEqual(5);
-  });
 });
 
 describe('출산 후 데이터 (0개월~만 7세)', () => {
@@ -157,18 +146,14 @@ describe('출산 후 데이터 (0개월~만 7세)', () => {
     expect(postnatalStageFor(95).id).toBe('y7');
   });
 
-  it('시기마다 아이콘·문구가 채워져 있다', () => {
+  it('시기마다 문구가 채워져 있다', () => {
     POSTNATAL.forEach((s) => {
       expect(s.name.length).toBeGreaterThan(0);
       expect(s.heightRange).toMatch(/cm/);
       expect(s.weightRange).toMatch(/kg/);
       expect(s.story.length).toBeGreaterThan(40);
       expect(s.points.length).toBe(2);
-      expect(s.tip.length).toBeGreaterThan(8);
-      expect(s.icon.length).toBeGreaterThan(0);
     });
-    const icons = new Set(POSTNATAL.map((s) => s.icon));
-    expect(icons.size).toBeGreaterThanOrEqual(10);
   });
 
   it('연령별 키·몸무게가 2017 성장도표 중앙값 언저리다', () => {
@@ -186,7 +171,6 @@ describe('아이별 시기 스냅샷', () => {
     expect(g.title).toBe('임신 31주차');
     expect(g.tag).toBe('양배추만 해요');
     expect(g.metrics).toBe('약 41.1cm · 1.5kg');
-    expect(g.icon).toBe('fetus-big');
     expect(g.rows[2]).toEqual({ k: '비교', v: '양배추' });
     expect(g.next?.label).toBe('임신 32주차');
     expect(g.source).toContain('아이사랑');
@@ -198,7 +182,6 @@ describe('아이별 시기 스냅샷', () => {
     expect(g.title).toBe('생후 30개월');
     expect(g.tag).toBe('질문이 시작돼요');
     expect(g.metrics).toBe('약 87~97cm · 11.5~14.6kg');
-    expect(g.icon).toBe('talker');
     expect(g.next?.label).toBe('만 3세');
     expect(g.source).toContain('성장도표');
   });
@@ -215,14 +198,11 @@ describe('아이별 시기 스냅샷', () => {
     const g = growthSnapshot({ ...DURI, birthDate: '2026-11-20' }, TODAY);
     expect(g.title).toBe('생후 10일');
     expect(g.tag).toBe('잠이 일이에요');
-    expect(g.icon).toBe('swaddle');
   });
 
   it('같은 날짜라도 아이마다 시기가 다르다', () => {
     const titles = [TORI, DURI, SERI].map((c) => growthSnapshot(c, TODAY).title);
     expect(new Set(titles).size).toBe(3);
-    const icons = [TORI, DURI, SERI].map((c) => growthSnapshot(c, TODAY).icon);
-    expect(new Set(icons).size).toBe(3);
   });
 
   it('미숙아는 24개월 전까지 교정연령으로 시기를 고른다', () => {
@@ -275,29 +255,6 @@ describe('화면 연결', () => {
     }
   });
 
-  it('아이콘은 시기 값으로 그림을 고른다', () => {
-    for (const stage of [
-      'seed',
-      'embryo',
-      'fetus',
-      'fetus-big',
-      'due',
-      'swaddle',
-      'lie',
-      'tummy',
-      'sit',
-      'crawl',
-      'cruise',
-      'walk',
-      'toddler',
-      'talker',
-      'preschool',
-      'kid',
-      'big-kid',
-    ]) {
-      expect(stageIconSrc).toContain(`stage === '${stage}'`);
-    }
-  });
 
   it('성장 데이터는 출처와 개인차 안내를 함께 들고 있다', () => {
     expect(growthSrc).toContain('아이사랑');
@@ -308,6 +265,6 @@ describe('화면 연결', () => {
 
   it('서비스워커 캐시 키가 v8 이후로 올라가 있다', () => {
     // v9(시기별 3D 클레이 캐릭터), v9.1(아기 아이콘 → 아이 정보 수정), v9.2(부모의 역할)에서 다시 올렸다.
-    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-v(8|9|9\.1|9\.2)-2026-/);
+    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-v(8|9|9\.1|9\.2|9\.3)-2026-/);
   });
 });

@@ -6,7 +6,6 @@
 :root {
   --coral: #f65c5c;
   --coral-weak: #ffecec;
-  --coral-deep: #d94545;
   --green-weak: #e7f8f0;
   --radius: 24px;
   --radius-lg: 26px;
@@ -19,7 +18,6 @@
 [data-theme='dark'] {
   --coral: #ff7a72;
   --coral-weak: #321b1a;
-  --coral-deep: #ff9d96;
   --green-weak: #14291f;
   --shadow: 0 2px 6px rgba(0, 0, 0, 0.45), 0 16px 32px rgba(0, 0, 0, 0.35);
   --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.35);
@@ -129,15 +127,6 @@ body {
   font-size: 12.5px;
   font-weight: 600;
   color: var(--text-sub);
-}
-
-.hero-art {
-  width: 92px;
-  height: 92px;
-  flex: 0 0 auto;
-  border-radius: 999px;
-  background: var(--card);
-  box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.72), 0 10px 20px rgba(49, 130, 246, 0.16);
 }
 
 /* 원형 진행률 — 가운데는 우리 아이 아기 캐릭터 아바타 */
@@ -282,20 +271,6 @@ body {
   transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.hero-foot {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 9px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--text-sub);
-}
-
-.hero-pct {
-  color: var(--brand);
-  font-weight: 800;
-}
-
 [data-theme='dark'] .hero {
   background: radial-gradient(130% 130% at 100% 0%, #16233a 0%, #14171c 55%, #16181d 100%);
   border-color: #232a36;
@@ -387,10 +362,6 @@ body {
   box-shadow: var(--shadow-soft);
 }
 
-.tile:active {
-  transform: scale(0.965);
-}
-
 .tile-ico {
   width: 32px;
   height: 32px;
@@ -442,10 +413,6 @@ body {
 
 .tile-value.danger {
   color: var(--coral);
-}
-
-.tile-value.ok {
-  color: var(--ok);
 }
 
 .tile-arrow {
@@ -675,9 +642,11 @@ body {
 }
 
 /* ---------- 타임라인 상단 고정 영역 ---------- */
+/* 앱바 높이(여백 14+10 · 부제 17+2 · 제목 31 = 74px)만큼 내려 붙여,
+   스크롤해도 아이 전환기 칩이 앱바 아래로 숨지 않게 한다. */
 .tl-sticky {
   position: sticky;
-  top: calc(54px + env(safe-area-inset-top));
+  top: calc(74px + env(safe-area-inset-top));
   z-index: 14;
   margin: 0 -20px;
   padding: 4px 20px 8px;

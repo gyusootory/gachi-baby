@@ -9,8 +9,7 @@ import type { Cat, Phase, ResolvedEvent } from '../types';
 import { EventRow } from '../components/EventBits';
 import EventDetailModal from '../components/EventDetailModal';
 import ChildSwitcher from '../components/ChildSwitcher';
-import { useToast } from '../lib/toast';
-import { useApp } from '../lib/store';
+import { useToggleCheck } from '../lib/useToggleCheck';
 
 const FILTERS: { key: 'ALL' | Cat; label: string }[] = [
   { key: 'ALL', label: '전체' },
@@ -35,8 +34,7 @@ const EMPTY_TEXT: Record<StatusKey, string> = {
 
 export default function Timeline() {
   const { child, today, events } = useTimeline();
-  const { setCheck } = useApp();
-  const toast = useToast();
+  const toggle = useToggleCheck();
   const [cat, setCat] = useState<'ALL' | Cat>('ALL');
   const [selected, setSelected] = useState<string | null>(null);
   const [showPast, setShowPast] = useState(false);
@@ -109,11 +107,6 @@ export default function Timeline() {
   const pastMonths = months.filter((m) => m < currentMonth);
   const pastCount = pastMonths.reduce((n, m) => n + (groups.get(m)?.length ?? 0), 0);
   const event = events.find((e) => e.id === selected) ?? null;
-
-  const toggle = (e: ResolvedEvent) => {
-    setCheck(e.id, !e.done);
-    toast(e.done ? '완료를 취소했어요' : `${e.title} 완료로 표시했어요`);
-  };
 
   return (
     <>
@@ -286,7 +279,7 @@ export default function Timeline() {
         )}
       </main>
 
-      {event && <EventDetailModal event={event} onClose={() => setSelected(null)} onToast={toast} />}
+      {event && <EventDetailModal event={event} onClose={() => setSelected(null)} />}
     </>
   );
 }

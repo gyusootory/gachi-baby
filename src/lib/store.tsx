@@ -8,7 +8,6 @@ import {
   pickActiveChild,
   removeChildFromList,
   setCheckForActive,
-  toggleCheckForActive,
   updateChildInList,
   upsertActiveChild,
   type SavedState,
@@ -95,7 +94,6 @@ interface Ctx {
   /** 마지막 한 명은 지워지지 않는다 */
   removeChild: (id: string) => void;
   selectChild: (id: string) => void;
-  toggleCheck: (id: string) => void;
   setCheck: (id: string, done: boolean) => void;
   setPrefs: (p: Partial<Prefs>) => void;
   toggleIcsCat: (cat: Cat) => void;
@@ -181,7 +179,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         }),
       selectChild: (id) =>
         setState((s) => (s.children.some((c) => c.id === id) ? { ...s, activeChildId: id } : s)),
-      toggleCheck: (id) => setState((s) => toggleCheckForActive(s, id)),
       setCheck: (id, done) => setState((s) => setCheckForActive(s, id, done)),
       setPrefs: (p) => setState((s) => ({ ...s, prefs: { ...s.prefs, ...p } })),
       toggleIcsCat: (cat) =>

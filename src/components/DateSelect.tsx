@@ -50,7 +50,7 @@ export function DateSelect({
   };
 
   return (
-    <div className="grid grid-cols-3 gap-2">
+    <div className="date-select">
       <select className="select" aria-label="년" value={parts.y} onChange={(e) => update({ y: e.target.value })}>
         <option value="">년</option>
         {years.map((year) => (

@@ -31,11 +31,6 @@ export function addMonths(date: Date, n: number): Date {
   return new Date(Date.UTC(ty, tm, Math.min(day, lastDay)));
 }
 
-/** 표시용 월말. 이벤트 기간 계산에는 쓰지 않는다. */
-export function endOfMonth(date: Date, n = 0): Date {
-  return addDays(addMonths(date, n + 1), -1);
-}
-
 /** 생년월일 + 오프셋. y*12+m 개월 → d일 → plusDays → -minusDays */
 export function resolve(offset: Offset, birthISO: string): string {
   let d = parseDate(birthISO);
@@ -101,8 +96,4 @@ export function correctedAge(child: {
   if (!isPreterm(child)) return null;
   if (ageInMonths(child.birthDate, onISO) >= 24) return null;
   return ageInMonthsDays(correctedBirthDate(child), onISO);
-}
-
-export function daysInMonth(year: number, month0: number): number {
-  return new Date(Date.UTC(year, month0 + 1, 0)).getUTCDate();
 }

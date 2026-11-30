@@ -26,9 +26,6 @@ export function PhaseBadge({ event, label }: { event: ResolvedEvent; label?: str
   );
 }
 
-/** 이전 이름 유지 — 상세 화면 등에서 그대로 쓴다. */
-export const StatusBadge = PhaseBadge;
-
 export function TentativeBadge() {
   return <span className="badge badge-tentative">미확정</span>;
 }

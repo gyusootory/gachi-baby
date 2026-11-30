@@ -2,11 +2,12 @@ import { useMemo, useState } from 'react';
 import { CalendarPlus } from 'lucide-react';
 import { useTimeline } from '../lib/useTimeline';
 import { useApp } from '../lib/store';
+import { useToggleCheck } from '../lib/useToggleCheck';
 import { useToast } from '../lib/toast';
 import { ALARM_LABEL, CAT_LABEL, CAT_ORDER, PHASE_LABEL, formatDateKo, weekdayKo } from '../lib/format';
 import { filterByPhase, phaseCounts } from '../lib/engine';
 import { DAY_KIND_LABEL, dayItems, shiftMonth, todayParts } from '../lib/calendar';
-import type { Cat, Phase, ResolvedEvent } from '../types';
+import type { Cat, Phase } from '../types';
 import { EventRow } from '../components/EventBits';
 import EventDetailModal from '../components/EventDetailModal';
 import MonthGrid from '../components/MonthGrid';
@@ -30,8 +31,9 @@ const CAT_FILTERS: { key: 'ALL' | Cat; label: string }[] = [
 
 export default function CalendarPage() {
   const { child, today, events } = useTimeline();
-  const { prefs, setCheck } = useApp();
+  const { prefs } = useApp();
   const toast = useToast();
+  const toggle = useToggleCheck();
   const initial = todayParts(today);
   const [cursor, setCursor] = useState(initial);
   const [selected, setSelected] = useState(today);
@@ -75,11 +77,6 @@ export default function CalendarPage() {
         ? `일정 ${n}개를 준비했어요. 열린 화면에서 ‘추가’만 누르면 끝이에요.`
         : '등록할 일정이 없어요. 아래에서 카테고리를 골라 주세요.'
     );
-  };
-
-  const toggle = (e: ResolvedEvent) => {
-    setCheck(e.id, !e.done);
-    toast(e.done ? '완료를 취소했어요' : `${e.title} 완료로 표시했어요`);
   };
 
   const event = events.find((e) => e.id === detail) ?? null;
@@ -203,7 +200,7 @@ export default function CalendarPage() {
         </p>
       </main>
 
-      {event && <EventDetailModal event={event} onClose={() => setDetail(null)} onToast={toast} />}
+      {event && <EventDetailModal event={event} onClose={() => setDetail(null)} />}
       {optionsOpen && (
         <RegisterOptionsSheet
           events={events}

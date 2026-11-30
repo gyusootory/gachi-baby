@@ -16,7 +16,6 @@ export interface TimelineData {
   child: Child | null;
   today: string;
   events: ResolvedEvent[];
-  seeds: EventSeed[];
 }
 
 export function useTimeline(): TimelineData {
@@ -27,11 +26,5 @@ export function useTimeline(): TimelineData {
     () => (child ? resolveAll(seeds, child, today, checks) : []),
     [seeds, child, today, checks]
   );
-  return { child, today, events, seeds };
-}
-
-export function useEvent(id?: string | null): ResolvedEvent | null {
-  const { events } = useTimeline();
-  if (!id) return null;
-  return events.find((e) => e.id === id) ?? null;
+  return { child, today, events };
 }

@@ -69,8 +69,6 @@ export function phaseOf(e: ResolvedEvent): Phase {
   return e.status === 'overdue' ? 'missed' : 'planned';
 }
 
-export const PHASE_ORDER: Phase[] = ['planned', 'missed', 'done'];
-
 export function phaseCounts(events: ResolvedEvent[]): Record<Phase, number> {
   const counts: Record<Phase, number> = { planned: 0, missed: 0, done: 0 };
   for (const e of events) counts[phaseOf(e)] += 1;
@@ -132,13 +130,6 @@ export function missedDeadlines(events: ResolvedEvent[]): ResolvedEvent[] {
       if (bh !== ah) return bh - ah;
       return b.toISO.localeCompare(a.toISO);
     });
-}
-
-/** 다음 30일 안에 시작하는 일 */
-export function nextUpcoming(events: ResolvedEvent[], today: string): ResolvedEvent[] {
-  return events
-    .filter((e) => !e.done && e.status === 'upcoming' && diffDays(today, e.fromISO) <= 31)
-    .sort((a, b) => a.fromISO.localeCompare(b.fromISO));
 }
 
 export function moneySoon(events: ResolvedEvent[]): number {

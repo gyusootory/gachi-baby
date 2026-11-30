@@ -7,7 +7,7 @@
 - 라이브: https://gachi-baby.web.app
 - 스택: React 18 + Vite + TypeScript + Tailwind CSS v4
 - 데이터: 정적 JSON 번들(서버 DB 없음), 기기 localStorage 저장
-- 테스트: Vitest 169개 (날짜 엔진·상태·정렬·캘린더 그리드·캘린더 파일·데이터 무결성·다자녀 마이그레이션·캐릭터 매핑·아이 정보 폼·부모의 역할 53단계)
+- 테스트: Vitest 168개 · 8개 파일 (날짜 엔진·상태·정렬·캘린더 그리드·캘린더 파일·데이터 무결성·다자녀 마이그레이션·캐릭터 매핑·아이 정보 폼·부모의 역할 53단계)
 
 ## 핵심 기능
 
@@ -44,7 +44,7 @@
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm test         # Vitest 33개
+npm test         # Vitest 168개
 npm run build    # dist/
 ```
 
@@ -71,6 +71,14 @@ firebase deploy --only hosting:gachi-baby --project gachi-naming
 `.github/workflows/firebase-deploy.yml`은 같은 내용을 **JSON 형식**(YAML 1.2의 부분집합)으로 담고 있습니다.
 GitHub이 그대로 읽어 실행하며, 블록 YAML로 바꾸고 싶다면 웹 편집기에서 자유롭게 바꿔도 됩니다.
 
+## 코드 규칙
+
+- `tsconfig.json`에 `noUnusedLocals`·`noUnusedParameters`가 켜져 있어, 쓰지 않는 변수·import는 `npm run build`에서 막힙니다.
+- 시기별 그림은 `public/characters`의 3D 클레이 캐릭터만 씁니다. v8의 코드 드로잉 아이콘(`BabyStageIcon`)은 v9에서 걷어냈습니다.
+- 화면에 쓰지 않는 데이터 필드는 두지 않습니다. 시기 카드 문구는 `tag`·`line`·`story`·`points`·`parentRole`에만 있습니다.
+- 완료 체크는 `src/lib/useToggleCheck.ts` 하나를 홈·타임라인·캘린더·상세 시트가 함께 씁니다(문구·저장 규칙이 갈라지지 않게).
+- 날짜 입력은 `DateSelect`(`년·월·일` 세 칸) 하나만 씁니다. 온보딩·설정·아이 정보 시트가 같은 부품을 씁니다.
+
 ## 데이터 정책
 
 - 금액·기한·접종 월령은 `data/events.json` + `data/facts.json`(FACT_LEDGER)에 있는 값만 사용합니다.
@@ -91,5 +99,5 @@ src/lib/ics.ts         .ics 생성 (VALARM·폴딩)
 src/lib/store.tsx      localStorage 상태
 src/pages/             온보딩·홈·타임라인·캘린더·설정·정보
 src/components/        카드·상세 모달·위젯 모달·아이 정보 시트
-tests/engine.test.ts   25개 테스트
+tests/*.test.ts        168개 테스트 (engine·v6·v6.1·v7·v8·v9·v9.1·v9.2)
 ```

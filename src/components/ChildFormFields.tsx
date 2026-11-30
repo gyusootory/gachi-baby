@@ -1,7 +1,7 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { DateSelect } from './DateSelect';
 import GenderChips from './GenderChips';
-import { REGIONS, type ChildForm } from '../lib/childForm';
+import { BIRTH_WEEKS, REGIONS, birthWeekLabel, type ChildForm } from '../lib/childForm';
 
 /**
  * 아이 정보 입력 칸 — 설정의 '아이 정보'와 홈 아기 아이콘에서 여는 수정 시트가 함께 쓴다.
@@ -81,9 +81,9 @@ export default function ChildFormFields({
           value={form.gestWeeks}
           onChange={(e) => setForm({ ...form, gestWeeks: e.target.value })}
         >
-          {Array.from({ length: 19 }, (_, i) => 24 + i).map((w) => (
+          {BIRTH_WEEKS.map((w) => (
             <option key={w} value={w}>
-              {w}주{w === 40 ? ' (만삭)' : w < 37 ? ' (미숙아)' : ''}
+              {birthWeekLabel(w)}
             </option>
           ))}
         </select>

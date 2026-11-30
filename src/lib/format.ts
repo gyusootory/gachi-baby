@@ -81,26 +81,11 @@ export const CAT_SHORT: Record<Cat, string> = {
   CAR: '보육',
 };
 
-export const STATUS_LABEL: Record<string, string> = {
-  upcoming: '예정',
-  open: '진행 중',
-  closing: '마감 임박',
-  overdue: '놓침',
-  done: '완료',
-};
-
 /** 타임라인 3구분 이름 — 화면에서는 이 세 단어만 상태로 보여준다. */
 export const PHASE_LABEL: Record<Phase, string> = {
   planned: '예정',
   missed: '놓침',
   done: '완료',
-};
-
-/** 3구분별 톤(색) — 예정=블루, 놓침=코랄, 완료=그린 */
-export const PHASE_TONE: Record<Phase, string> = {
-  planned: 'blue',
-  missed: 'coral',
-  done: 'green',
 };
 
 /** 캘린더 알림 시점 이름 — 화면에는 이 말만 보여준다. */

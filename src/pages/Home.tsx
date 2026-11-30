@@ -17,7 +17,7 @@ import { closingSoon, missedDeadlines, moneyItems, phaseCounts, rankNow } from '
 import { ageText } from '../lib/ageText';
 import { diffDays } from '../lib/date';
 import { formatKRW, formatDateKo } from '../lib/format';
-import { EventRow, TopCard } from '../components/EventBits';
+import { TopCard } from '../components/EventBits';
 import { characterSrc } from '../lib/characters';
 import ChildEditSheet from '../components/ChildEditSheet';
 import ChildSwitcher from '../components/ChildSwitcher';
@@ -26,6 +26,7 @@ import GrowthSheet from '../components/GrowthSheet';
 import SummarySheet, { type SummaryKind } from '../components/SummarySheet';
 import { growthSnapshot } from '../data/growthStages';
 import { useToast } from '../lib/toast';
+import { useToggleCheck } from '../lib/useToggleCheck';
 import { useApp } from '../lib/store';
 import { calendarTargets, registerCalendar } from '../lib/register';
 import { shareApp, shareToastMessage } from '../lib/share';
@@ -91,7 +92,8 @@ function HeroRing({
 
 export default function Home() {
   const { child, today, events } = useTimeline();
-  const { prefs, setCheck, activeChild } = useApp();
+  const { prefs, activeChild } = useApp();
+  const toggleCheck = useToggleCheck();
   const toast = useToast();
   const [selected, setSelected] = useState<string | null>(null);
   const [sheet, setSheet] = useState<SummaryKind | null>(null);
@@ -140,11 +142,6 @@ export default function Home() {
 
   const sheetItems =
     sheet === 'closing' ? closing : sheet === 'money' ? moneyList : sheet === 'missed' ? missed : [];
-
-  const toggle = (id: string, wasDone: boolean, title: string) => {
-    setCheck(id, !wasDone);
-    toast(wasDone ? '완료를 취소했어요' : `${title} 완료로 표시했어요`);
-  };
 
   const register = () => {
     const targets = calendarTargets(events, prefs);
@@ -359,7 +356,7 @@ export default function Home() {
                     event={e}
                     rank={i + 1}
                     onClick={() => setSelected(e.id)}
-                    onToggleCheck={() => toggle(e.id, e.done, e.title)}
+                    onToggleCheck={() => toggleCheck(e)}
                   />
                 ))}
               </div>
@@ -401,7 +398,7 @@ export default function Home() {
           onClose={() => setGrowthOpen(false)}
         />
       )}
-      {event && <EventDetailModal event={event} onClose={() => setSelected(null)} onToast={toast} />}
+      {event && <EventDetailModal event={event} onClose={() => setSelected(null)} />}
       {sheet && (
         <SummarySheet
           kind={sheet}

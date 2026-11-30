@@ -17,6 +17,14 @@ export const REGIONS = [
   '그 외 지역',
 ];
 
+/** 출생 주수 선택 칸 (24~42주) — 온보딩과 아이 정보 입력이 같은 목록을 쓴다 */
+export const BIRTH_WEEKS = Array.from({ length: 19 }, (_, i) => 24 + i);
+
+/** 주수 옆 안내 — 40주는 만삭, 37주 미만은 미숙아 */
+export function birthWeekLabel(week: number): string {
+  return `${week}주${week === 40 ? ' (만삭)' : week < 37 ? ' (미숙아)' : ''}`;
+}
+
 export type ChildForm = {
   nickname: string;
   birthDate: string;

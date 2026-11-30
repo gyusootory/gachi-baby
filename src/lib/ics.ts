@@ -70,11 +70,6 @@ function description(e: ResolvedEvent): string {
   return parts.join('\n');
 }
 
-export interface ICSCopy {
-  nickname: string;
-  birthDate: string;
-}
-
 export function buildICS(
   events: ResolvedEvent[],
   child: Child & { id?: string },

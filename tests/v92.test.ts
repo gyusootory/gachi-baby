@@ -182,7 +182,7 @@ describe('v9.2 · 상세 시트로 흘러가는가', () => {
 
 describe('v9.2 · 서비스워커', () => {
   it('캐시 키를 v9.2로 올려 부모의 역할이 없는 옛 시트가 남지 않게 한다', () => {
-    expect(swSrc).toContain("const CACHE = 'gachi-baby-v9.2-2026-12-01'");
+    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-v9\.(2|3)-2026-12-01'/);
     expect(swSrc).not.toContain("'gachi-baby-v9.1-2026-12-01'");
   });
 });

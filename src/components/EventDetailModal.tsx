@@ -12,23 +12,21 @@ import facts from '../../data/facts.json';
 import type { Fact, ResolvedEvent } from '../types';
 import { formatRange, CAT_LABEL, asOfLabel, timingText } from '../lib/format';
 import { whyNow } from '../lib/engine';
-import { StatusBadge, CatChip, Disclaimer, ddayClass, ddayText } from './EventBits';
+import { PhaseBadge, CatChip, Disclaimer, TentativeBadge, ddayClass, ddayText } from './EventBits';
 import { useTimeline } from '../lib/useTimeline';
-import { useApp } from '../lib/store';
+import { useToggleCheck } from '../lib/useToggleCheck';
 
 const FACTS = facts as Record<string, Fact>;
 
 export default function EventDetailModal({
   event,
   onClose,
-  onToast,
 }: {
   event: ResolvedEvent;
   onClose: () => void;
-  onToast: (msg: string) => void;
 }) {
-  const { setCheck } = useApp();
   const { events } = useTimeline();
+  const toggleCheck = useToggleCheck();
   const prepKey = `gachi-baby:prep:${event.id}`;
   const [prep, setPrep] = useState<Record<string, boolean>>({});
 
@@ -80,8 +78,8 @@ export default function EventDetailModal({
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <CatChip cat={event.cat} />
-              <StatusBadge event={event} />
-              {event.tentative && <span className="badge badge-tentative">미확정</span>}
+              <PhaseBadge event={event} />
+              {event.tentative && <TentativeBadge />}
             </div>
             <h2>{event.title}</h2>
             <p className="tiny" style={{ marginTop: 2 }}>
@@ -206,7 +204,7 @@ export default function EventDetailModal({
                     <div className="sub">{CAT_LABEL[n.cat]} · {formatRange(n.fromISO, n.toISO)}</div>
                   </div>
                   <div className="right">
-                    <StatusBadge event={n} />
+                    <PhaseBadge event={n} />
                   </div>
                 </div>
               ))}
@@ -234,10 +232,7 @@ export default function EventDetailModal({
             <button
               type="button"
               className="btn btn-ghost"
-              onClick={() => {
-                setCheck(event.id, false);
-                onToast('완료를 취소했어요');
-              }}
+              onClick={() => toggleCheck(event)}
             >
               <RotateCcw size={18} /> 완료 취소
             </button>
@@ -246,8 +241,7 @@ export default function EventDetailModal({
               type="button"
               className="btn btn-primary"
               onClick={() => {
-                setCheck(event.id, true);
-                onToast('완료로 표시했어요');
+                toggleCheck(event);
                 onClose();
               }}
             >

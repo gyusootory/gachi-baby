@@ -7,7 +7,6 @@
 
 :root {
   --bg: #f2f4f6;
-  --bg-sub: #f2f4f6;
   --card: #ffffff;
   --text: #191f28;
   --text-sub: #6b7684;
@@ -24,8 +23,6 @@
   --warn-ink: #b45309;
   --danger: #f04438;
   --danger-weak: #fdecea;
-  --info: #7a5af8;
-  --info-weak: #f0edfe;
   /* 카테고리 팔레트 — 카드 왼쪽 막대(CAT_COLOR)와 필터 칩이 같은 색을 쓴다.
      --cat-*-ink: 밝은 틴트 위 글씨 · --cat-*-fill: 선택된 칩의 채움 · --cat-*-on: 채움 위 글씨 */
   --cat-ben: #00b368;
@@ -45,7 +42,6 @@
   --cat-car-fill: #6446e8;
   --cat-car-on: #ffffff;
   --radius: 22px;
-  --radius-sm: 14px;
   --shadow: 0 1px 2px rgba(17, 24, 39, 0.04), 0 10px 26px rgba(17, 24, 39, 0.055);
   --shadow-soft: 0 1px 2px rgba(17, 24, 39, 0.04);
   --font: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
@@ -55,7 +51,6 @@
 
 [data-theme='dark'] {
   --bg: #101114;
-  --bg-sub: #101114;
   --card: #1b1c21;
   --text: #f2f4f6;
   --text-sub: #9aa3ad;
@@ -72,8 +67,6 @@
   --warn-ink: #ffb547;
   --danger: #ff6b60;
   --danger-weak: #2b1917;
-  --info: #9b83ff;
-  --info-weak: #221d33;
   /* 다크에서는 밝은 카테고리 색을 채움으로 쓰고 그 위 글씨를 어둡게 */
   --cat-ben: #3ddc97;
   --cat-ben-ink: #3ddc97;
@@ -227,16 +220,6 @@ textarea {
   box-shadow: var(--shadow-soft);
 }
 
-.card-flat {
-  background: var(--card);
-  border-radius: var(--radius-sm);
-  padding: 14px 16px;
-}
-
-.card-shadow {
-  box-shadow: var(--shadow);
-}
-
 .empty-card {
   padding: 22px 20px;
 }
@@ -308,24 +291,28 @@ textarea {
   --cat: var(--cat-adm);
   --cat-ink: var(--cat-adm-ink);
   --cat-fill: var(--cat-adm-fill);
+  --cat-on: var(--cat-adm-on);
 }
 .cat-BEN,
 [data-cat='BEN'] {
   --cat: var(--cat-ben);
   --cat-ink: var(--cat-ben-ink);
   --cat-fill: var(--cat-ben-fill);
+  --cat-on: var(--cat-ben-on);
 }
 .cat-HEA,
 [data-cat='HEA'] {
   --cat: var(--cat-hea);
   --cat-ink: var(--cat-hea-ink);
   --cat-fill: var(--cat-hea-fill);
+  --cat-on: var(--cat-hea-on);
 }
 .cat-CAR,
 [data-cat='CAR'] {
   --cat: var(--cat-car);
   --cat-ink: var(--cat-car-ink);
   --cat-fill: var(--cat-car-fill);
+  --cat-on: var(--cat-car-on);
 }
 
 /* 배지는 연한 틴트 + 짙은 글씨 */
@@ -349,25 +336,9 @@ textarea {
   letter-spacing: -0.01em;
 }
 
-.badge-upcoming {
-  color: var(--text-sub);
-  background: var(--bg);
-}
 .badge-open {
   color: var(--brand);
   background: var(--brand-weak);
-}
-.badge-closing {
-  color: var(--warn-ink);
-  background: var(--warn-weak);
-}
-.badge-overdue {
-  color: var(--danger);
-  background: var(--danger-weak);
-}
-.badge-done {
-  color: var(--ok);
-  background: var(--ok-weak);
 }
 .badge-tentative {
   color: var(--text-sub);
@@ -756,15 +727,6 @@ textarea {
 .check-btn-sm {
   width: 28px;
   height: 28px;
-}
-
-.overdue-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: var(--danger);
-  flex: 0 0 auto;
-  margin-top: 8px;
 }
 
 /* ---------- timeline ---------- */
@@ -1386,11 +1348,6 @@ textarea {
   color: var(--danger);
 }
 
-.banner-info {
-  background: var(--brand-weak);
-  color: var(--brand);
-}
-
 .banner-neutral {
   background: color-mix(in srgb, var(--text) 5%, transparent);
   color: var(--text-sub);
@@ -1617,6 +1574,32 @@ textarea {
   font-weight: 500;
 }
 
+/* 선택 칸 — 기기마다 다른 기본 화살표 대신 같은 화살표를 그려, 칸 폭을 어디서나 같게 쓴다 */
+.select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 38px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 4.25 6 7.75l3.5-3.5' stroke='%238B95A1' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 12px 12px;
+}
+
+/* 년·월·일 세 칸 — 390px 모바일에서도 '2027년'이 잘리지 않게 년 칸을 넓히고 안쪽 여백을 줄인다 */
+.date-select {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 8px;
+}
+
+.date-select .select {
+  min-width: 0;
+  padding: 0 24px 0 12px;
+  background-position: right 8px center;
+  background-size: 11px 11px;
+  font-variant-numeric: tabular-nums;
+}
+
 .input:focus,
 .select:focus {
   border-color: var(--brand);
@@ -1649,19 +1632,6 @@ textarea {
   background: var(--card);
   color: var(--text);
   box-shadow: var(--shadow-soft);
-}
-
-.toggle-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--line);
-  cursor: pointer;
-}
-
-.toggle-row:last-child {
-  border-bottom: 0;
 }
 
 .checkbox {
@@ -1748,26 +1718,6 @@ textarea {
 
 .onboard .spacer {
   flex: 1;
-}
-
-.suggest {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 10px;
-}
-
-.suggest button {
-  height: 36px;
-  padding: 0 14px;
-  border-radius: 999px;
-  border: 0;
-  background: var(--card);
-  color: var(--text-sub);
-  font-family: inherit;
-  font-weight: 600;
-  font-size: 13px;
-  cursor: pointer;
 }
 
 /* ---------- toast ---------- */
@@ -1918,16 +1868,6 @@ textarea {
   place-items: center;
 }
 
-.source-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin-top: 16px;
-  font-size: 12px;
-  color: var(--text-sub);
-}
-
 .disclaimer {
   margin-top: 12px;
   padding: 12px 14px;
@@ -2058,7 +1998,7 @@ textarea {
   --chip: var(--cat, var(--text-sub));
   --chip-ink: var(--cat-ink, var(--text-sub));
   --chip-fill: var(--cat-fill, var(--text));
-  --chip-on: #fff;
+  --chip-on: var(--cat-on, #fff);
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -2085,7 +2025,6 @@ textarea {
 
 /* 다크 모드에서는 밝은 카테고리 색을 채움으로 쓰고 그 위 글씨를 어둡게 */
 [data-theme='dark'] .filter-chip[data-cat] {
-  --chip-on: #0e1116;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--chip) 26%, transparent);
 }
 

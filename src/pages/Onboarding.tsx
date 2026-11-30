@@ -5,19 +5,8 @@ import BabyFace from '../components/BabyFace';
 import GenderChips from '../components/GenderChips';
 import { useApp } from '../lib/store';
 import { DateSelect } from '../components/DateSelect';
+import { BIRTH_WEEKS, REGIONS, birthWeekLabel } from '../lib/childForm';
 import type { Gender } from '../types';
-
-const REGIONS = [
-  '남양주시',
-  '서울특별시',
-  '경기도(남양주 외)',
-  '인천광역시',
-  '부산광역시',
-  '대구광역시',
-  '대전광역시',
-  '광주광역시',
-  '그 외 지역',
-];
 
 export default function Onboarding() {
   const { setChild } = useApp();
@@ -30,8 +19,6 @@ export default function Onboarding() {
   const [region, setRegion] = useState('남양주시');
   const [birthOrder, setBirthOrder] = useState<1 | 2 | 3>(1);
   const [gender, setGender] = useState<Gender>('unknown');
-
-  const today = new Date().toISOString().slice(0, 10);
 
   const finish = () => {
     if (!date) return;
@@ -157,9 +144,9 @@ export default function Onboarding() {
           <div className="field">
             <label htmlFor="weeks">출생 주수</label>
             <select id="weeks" className="select" value={gestWeeks} onChange={(e) => setGestWeeks(e.target.value)}>
-              {Array.from({ length: 19 }, (_, i) => 24 + i).map((w) => (
+              {BIRTH_WEEKS.map((w) => (
                 <option key={w} value={w}>
-                  {w}주{w === 40 ? ' (만삭)' : w < 37 ? ' (미숙아)' : ''}
+                  {birthWeekLabel(w)}
                 </option>
               ))}
             </select>
