@@ -900,8 +900,13 @@ export function growthSnapshot(child: Child, todayISO: string): GrowthSnapshot {
   const stage = postnatalStageFor(basisMonths);
   const idx = POSTNATAL.indexOf(stage);
   const next = POSTNATAL[idx + 1];
+  // 세 살부터는 부모가 쓰는 '만 나이'로 — 생후 80개월보다 만 6세 8개월이 잘 읽힌다
   const ageLabel =
-    months === 0 ? `생후 ${diffDays(child.birthDate, todayISO)}일` : `생후 ${months}개월`;
+    months === 0
+      ? `생후 ${diffDays(child.birthDate, todayISO)}일`
+      : months >= 36
+        ? `만 ${Math.floor(months / 12)}세${months % 12 ? ` ${months % 12}개월` : ''}`
+        : `생후 ${months}개월`;
   const correctedNote = corrected ? ` · 교정 ${ageInMonths(corrected, todayISO)}개월 기준` : '';
 
   return {

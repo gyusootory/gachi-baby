@@ -12,9 +12,12 @@ const SKIN_EDGE = '#F7DDC6';
 const HAIR = '#6C4E38';
 const INK = '#382E27';
 const CHEEK = '#FFA89E';
-const CLOTH = '#D9E7FB';
-const CLOTH_EDGE = '#BFD8F7';
+const CLOTH = '#CFE0F7';
+const CLOTH_EDGE = '#A9C8EF';
 const WOMB = '#E3EFFD';
+
+/** 출산 전(자궁 속) 아이콘 — 조금 더 크게 그려 작은 아바타에서도 형태가 남는다 */
+const PRENATAL_ICONS = new Set(['seed', 'embryo', 'fetus', 'fetus-big', 'due']);
 
 type Eye = 'open' | 'closed';
 type Mouth = 'smile' | 'small' | 'open';
@@ -94,10 +97,20 @@ function Head({
   );
 }
 
-/** 팔다리 — 피부색 굵은 선 + 둥근 끝 */
+/** 팔다리 — 피부색 굵은 선 + 둥근 끝, 바깥에 옅은 테두리 */
 function Limb({ d, w = 8 }: { d: string; w?: number }) {
   return (
-    <path d={d} stroke={SKIN} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    <g>
+      <path
+        d={d}
+        stroke={SKIN_EDGE}
+        strokeWidth={w + 2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+      />
+      <path d={d} stroke={SKIN} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    </g>
   );
 }
 
@@ -127,6 +140,7 @@ export default function BabyStageIcon({
       focusable="false"
       data-stage={stage}
     >
+      <g transform={`translate(50 51) scale(${PRENATAL_ICONS.has(stage) ? 1.18 : 1.08}) translate(-50 -51)`}>
       {stage === 'seed' && (
         <>
           <circle
@@ -269,9 +283,9 @@ export default function BabyStageIcon({
 
       {stage === 'talker' && (
         <>
-          <Limb d="M47 57 q-2 11 -3 26" w={8} />
-          <Limb d="M53 57 q3 11 4 25" w={8} />
-          <Cloth x={42} y={33} width={16} height={25} rx={7} />
+          <Limb d="M47 57 q-2 11 -3 26" w={8.6} />
+          <Limb d="M53 57 q3 11 4 25" w={8.6} />
+          <Cloth x={41.5} y={33} width={17} height={25} rx={7} />
           <Limb d="M44 39 q-6 5 -8 11" w={6.5} />
           <Limb d="M56 39 q6 -4 8 -9" w={6.5} />
           <circle cx="71" cy="24" r="1.9" fill={INK} opacity="0.5" />
@@ -282,9 +296,9 @@ export default function BabyStageIcon({
 
       {stage === 'preschool' && (
         <>
-          <Limb d="M47 54 q-1 14 -1 30" w={8} />
-          <Limb d="M53 54 q1 14 1 29" w={8} />
-          <Cloth x={43} y={31} width={15} height={24} rx={7} />
+          <Limb d="M47 54 q-1 14 -1 30" w={8.4} />
+          <Limb d="M53 54 q1 14 1 29" w={8.4} />
+          <Cloth x={42} y={31} width={16.5} height={24} rx={7} />
           <Limb d="M44 37 q-7 4 -9 10" w={6.4} />
           <Limb d="M56 37 q7 4 9 10" w={6.4} />
           <Head cx={50} cy={21} r={11} mouth="smile" />
@@ -293,10 +307,10 @@ export default function BabyStageIcon({
 
       {stage === 'kid' && (
         <>
-          <Limb d="M47 50 q-2 18 -3 36" w={7.6} />
-          <Limb d="M53 50 q3 18 4 35" w={7.6} />
+          <Limb d="M47 50 q-2 18 -3 36" w={8.2} />
+          <Limb d="M53 50 q3 18 4 35" w={8.2} />
           <rect x="36" y="30" width="9" height="17" rx="4.5" fill={CLOTH} stroke={CLOTH_EDGE} strokeWidth="1" />
-          <Cloth x={44.5} y={29} width={13} height={23} rx={6.5} />
+          <Cloth x={43.5} y={29} width={15} height={23} rx={6.5} />
           <Limb d="M45 34 q-7 5 -9 12" w={6.2} />
           <Limb d="M55 34 q7 4 9 10" w={6.2} />
           <Head cx={50.5} cy={19} r={10.5} mouth="smile" />
@@ -305,9 +319,9 @@ export default function BabyStageIcon({
 
       {stage === 'big-kid' && (
         <>
-          <Limb d="M47 47 q-3 20 -4 40" w={7.2} />
-          <Limb d="M53 47 q4 20 5 39" w={7.2} />
-          <Cloth x={44.5} y={27} width={12} height={21} rx={6} />
+          <Limb d="M47 47 q-3 20 -4 40" w={8} />
+          <Limb d="M53 47 q4 20 5 39" w={8} />
+          <Cloth x={43.5} y={27} width={14} height={21} rx={6} />
           <Limb d="M46 31 q-6 6 -8 13" w={6} />
           <Limb d="M54 33 q5 4 6 8" w={6} />
           <g transform="rotate(8 68 46)">
@@ -317,6 +331,7 @@ export default function BabyStageIcon({
           <Head cx={50} cy={18} r={10} mouth="smile" />
         </>
       )}
+      </g>
     </svg>
   );
 }

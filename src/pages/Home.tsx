@@ -77,7 +77,7 @@ function HeroRing({
         aria-label={label}
         title={label}
       >
-        <BabyStageIcon stage={stage} size={30} />
+        <BabyStageIcon stage={stage} size={32} />
         <span className="hero-ring-hint" aria-hidden="true">
           <ChevronRight size={9} strokeWidth={3.4} />
         </span>
@@ -205,7 +205,7 @@ export default function Home() {
           {growth && (
             <button type="button" className="hero-stage" onClick={() => setGrowthOpen(true)}>
               <span className="hero-stage-art" aria-hidden="true">
-                <BabyStageIcon stage={growth.icon} size={40} />
+                <BabyStageIcon stage={growth.icon} size={42} />
               </span>
               <span className="hero-stage-body">
                 <span className="hero-stage-top">

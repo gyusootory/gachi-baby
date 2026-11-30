@@ -205,7 +205,7 @@ describe('아이별 시기 스냅샷', () => {
 
   it('세리(만 6세) → 초등학교가 보이는 때', () => {
     const g = growthSnapshot(SERI, TODAY);
-    expect(g.title).toBe('생후 80개월');
+    expect(g.title).toBe('만 6세 8개월');
     expect(g.tag).toBe('초등학교가 보여요');
     expect(g.rows[2]).toEqual({ k: '시기', v: '만 6세' });
     expect(g.next?.label).toBe('만 7세');
