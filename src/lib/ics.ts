@@ -77,7 +77,7 @@ export interface ICSCopy {
 
 export function buildICS(
   events: ResolvedEvent[],
-  child: Child,
+  child: Child & { id?: string },
   alarms: Alarm[] = ['D-7', 'D-1']
 ): string {
   const stamp = icsUTCStamp(new Date());
@@ -92,7 +92,8 @@ export function buildICS(
     'X-WR-CALDESC:우리 아이 날짜로 계산한 0~7세 육아 일정 (gachi-baby.web.app)',
   ];
 
-  const childKey = `${child.birthDate.replace(/-/g, '')}`;
+  // 아이마다 다른 UID — 같은 생일(쌍둥이)이어도 일정이 겹치지 않는다
+  const childKey = `${child.birthDate.replace(/-/g, '')}${child.id ? `-${child.id}` : ''}`;
 
   for (const e of events) {
     lines.push(

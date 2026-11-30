@@ -19,6 +19,7 @@ import { diffDays } from '../lib/date';
 import { formatKRW, formatDateKo } from '../lib/format';
 import { EventRow, TopCard } from '../components/EventBits';
 import BabyFace from '../components/BabyFace';
+import ChildSwitcher from '../components/ChildSwitcher';
 import EventDetailModal from '../components/EventDetailModal';
 import SummarySheet, { type SummaryKind } from '../components/SummarySheet';
 import { useToast } from '../lib/toast';
@@ -157,6 +158,8 @@ export default function Home() {
       </header>
 
       <main className="page">
+        <ChildSwitcher />
+
         <section className="hero" ref={heroRef}>
           <div className="hero-top">
             <div className="hero-main">

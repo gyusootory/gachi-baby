@@ -31,7 +31,8 @@ export async function copyText(text: string): Promise<boolean> {
   }
 }
 
+/** 캘린더 파일 이름 — 아이마다 따로: 가치육아_토리_육아일정_20261130.ics */
 export function icsFilename(nickname: string, today: string): string {
-  const safe = (nickname || '우리 아이').replace(/[\\/:*?"<>|]/g, '');
-  return `가치육아_${safe}_${today.replace(/-/g, '')}.ics`;
+  const safe = (nickname || '우리 아이').trim().replace(/[\\/:*?"<>|]/g, '');
+  return `가치육아_${safe}_육아일정_${today.replace(/-/g, '')}.ics`;
 }

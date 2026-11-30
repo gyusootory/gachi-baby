@@ -8,6 +8,7 @@ import { CAT_LABEL, CAT_ORDER, PHASE_LABEL, formatDate } from '../lib/format';
 import type { Cat, Phase, ResolvedEvent } from '../types';
 import { EventRow } from '../components/EventBits';
 import EventDetailModal from '../components/EventDetailModal';
+import ChildSwitcher from '../components/ChildSwitcher';
 import { useToast } from '../lib/toast';
 import { useApp } from '../lib/store';
 
@@ -127,6 +128,8 @@ export default function Timeline() {
       </header>
 
       <main className="page" style={{ paddingTop: 0 }}>
+        <ChildSwitcher />
+
         <div className="tl-sticky">
           <div className="seg-status" role="tablist" aria-label="상태 필터">
             {STATUS_TABS.map((t) => (

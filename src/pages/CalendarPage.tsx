@@ -10,6 +10,7 @@ import type { Cat, Phase, ResolvedEvent } from '../types';
 import { EventRow } from '../components/EventBits';
 import EventDetailModal from '../components/EventDetailModal';
 import MonthGrid from '../components/MonthGrid';
+import ChildSwitcher from '../components/ChildSwitcher';
 import RegisterOptionsSheet from '../components/RegisterOptionsSheet';
 import { calendarTargets, registerCalendar } from '../lib/register';
 
@@ -93,6 +94,8 @@ export default function CalendarPage() {
       </header>
 
       <main className="page" style={{ paddingTop: 4 }}>
+        <ChildSwitcher />
+
         <section className="cal-cta-card">
           <button type="button" className="btn btn-primary" onClick={register}>
             <CalendarPlus size={18} /> 캘린더에 등록하기

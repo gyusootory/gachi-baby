@@ -63,6 +63,16 @@ export interface Checks {
   [eventId: string]: number; // 완료 시각(ms)
 }
 
+/**
+ * 등록한 아이 한 명 (v7 다자녀).
+ * 아이마다 completedIds를 따로 가져서 첫째·둘째의 완료 체크가 섞이지 않는다.
+ */
+export interface ChildProfile extends Child {
+  /** 기기 안에서만 쓰는 구분자 */
+  id: string;
+  completedIds: Checks;
+}
+
 export interface Prefs {
   theme?: 'light' | 'dark' | 'system';
   icsCats?: Cat[];

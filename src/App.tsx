@@ -64,7 +64,7 @@ function Root() {
 
 function Layout() {
   const location = useLocation();
-  const { child } = useApp();
+  const { child, activeChildId } = useApp();
   const hideNav = location.pathname === '/';
   return (
     <div className="shell">
@@ -74,7 +74,7 @@ function Layout() {
           path="/home"
           element={
             <RequireChild>
-              <Home />
+              <Home key={activeChildId ?? 'none'} />
             </RequireChild>
           }
         />
@@ -82,7 +82,7 @@ function Layout() {
           path="/timeline"
           element={
             <RequireChild>
-              <Timeline />
+              <Timeline key={activeChildId ?? 'none'} />
             </RequireChild>
           }
         />
@@ -90,7 +90,7 @@ function Layout() {
           path="/calendar"
           element={
             <RequireChild>
-              <CalendarPage />
+              <CalendarPage key={activeChildId ?? 'none'} />
             </RequireChild>
           }
         />

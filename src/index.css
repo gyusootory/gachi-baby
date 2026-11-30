@@ -2142,3 +2142,225 @@ textarea {
   letter-spacing: -0.01em;
   color: var(--text-sub);
 }
+
+/* ---------- v7: 다자녀 — 아이 전환 칩 · 아이 목록 ---------- */
+.kid-switch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 -20px 12px;
+  padding: 2px 20px 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.kid-switch::-webkit-scrollbar {
+  display: none;
+}
+
+.kid-chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text-sub);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  box-shadow: var(--shadow-soft);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
+}
+
+.kid-chip:active {
+  transform: scale(0.97);
+}
+
+.kid-chip .kid-order {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-weak);
+  letter-spacing: -0.01em;
+}
+
+.kid-chip .kid-name {
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kid-chip.is-on {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.kid-chip.is-on .kid-order {
+  color: var(--bg);
+  opacity: 0.62;
+}
+
+.kid-chip.kid-add {
+  background: transparent;
+  color: var(--text-sub);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.kid-chip.kid-add .kid-name {
+  font-weight: 700;
+}
+
+/* 설정 · 아이 정보 — 등록한 아이 목록 */
+.kid-summary-line {
+  margin: 0 0 10px 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-sub);
+  letter-spacing: -0.01em;
+}
+
+.kid-summary-line b {
+  color: var(--text);
+  font-weight: 800;
+}
+
+.kid-list-card {
+  padding: 4px 16px;
+}
+
+.kid-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  text-align: left;
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.kid-list-card .kid-item:last-child {
+  border-bottom: 0;
+}
+
+.kid-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  background: var(--brand-weak);
+  color: var(--brand);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.kid-item.is-active .kid-badge {
+  background: var(--brand);
+  color: #fff;
+}
+
+.kid-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.kid-item-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.kid-item-top strong {
+  font-size: 15.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kid-order-tag {
+  flex: 0 0 auto;
+  padding: 1px 7px 2px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  color: var(--text-sub);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.kid-item-main .tiny {
+  color: var(--text-sub);
+}
+
+.kid-item.is-editing {
+  background: color-mix(in srgb, var(--brand) 7%, transparent);
+  border-radius: 14px;
+  border-bottom-color: transparent;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+.kid-add-btn {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.kid-editor {
+  margin-top: 14px;
+}
+
+.kid-editor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.kid-editor-head h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.kid-editor-head .icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+}
+
+.kid-editor .btn-danger {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.kid-hint {
+  margin: 10px 2px 0;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--text-weak);
+  letter-spacing: -0.01em;
+}
