@@ -213,10 +213,10 @@ export default function BabyStageIcon({
 
       {stage === 'swaddle' && (
         <>
-          <Head cx={37} cy={45} r={12.5} eyes="closed" mouth="small" />
-          <Cloth x={27} y={53} width={47} height={30} rx={15} />
-          <path d="M32 60 L58 80" stroke={CLOTH_EDGE} strokeWidth="1.8" strokeLinecap="round" />
-          <path d="M64 58 L42 80" stroke={CLOTH_EDGE} strokeWidth="1.8" strokeLinecap="round" />
+          <Head cx={37} cy={42} r={12.5} eyes="closed" mouth="small" />
+          <Cloth x={27} y={52} width={47} height={31} rx={15.5} />
+          <path d="M33 61 Q50 69 68 61" stroke={CLOTH_EDGE} strokeWidth="1.8" strokeLinecap="round" fill="none" />
+          <path d="M33 71 Q50 79 68 71" stroke={CLOTH_EDGE} strokeWidth="1.8" strokeLinecap="round" fill="none" />
         </>
       )}
 
