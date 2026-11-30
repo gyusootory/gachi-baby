@@ -4,7 +4,9 @@ import facts from '../../data/facts.json';
 import type { Fact } from '../types';
 
 const FACTS = facts as Record<string, Fact>;
-const VERSION = '2026.11.29';
+const VERSION = '2026.11.30';
+const INTRO =
+  '임신부터 7세까지 아기의 개월수나 연령에 따라 필수로 진행해야 하는 지원금 신청, 건강/접종 등 다양한 정보를 꼼꼼하게 챙겨 잊지 않게 안내해드려요';
 
 export default function About() {
   const [openId, setOpenId] = useState<string | null>(null);
@@ -21,7 +23,12 @@ export default function About() {
       </header>
 
       <main className="page">
-        <section className="card">
+        <section className="card about-intro">
+          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800, letterSpacing: '-0.02em' }}>가치육아</h2>
+          <p className="about-lead">{INTRO}</p>
+        </section>
+
+        <section className="card mt-4">
           <div className="flex items-center gap-2">
             <Database size={18} color="var(--brand)" />
             <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>데이터</h2>
@@ -34,6 +41,8 @@ export default function About() {
             최근 변경
           </p>
           <ul className="tiny" style={{ paddingLeft: 18, margin: 0 }}>
+            <li>2026.11.30 — 앱 공유하기 버튼, 카드 시기 라벨(신청 기한·접종 시기), 카테고리 색 막대</li>
+            <li>2026.11.30 — 캘린더 상태·카테고리 2중 필터, 상세 출처 영역 간소화</li>
             <li>2026.11.29 — 화면 개편: 홈 요약 상세, 월간 달력, 한 번에 완료, 설정 2탭</li>
             <li>2026.11.29 — 카테고리를 지원금·행정·건강·보육 4개로 정리</li>
             <li>2026.11.29 — 데이터 v1.0 공개: 0~7세 이벤트 86개, 계산 엔진, 캘린더 등록</li>

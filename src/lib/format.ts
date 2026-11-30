@@ -39,7 +39,32 @@ export function formatRange(from: string, to: string): string {
   return `${formatDate(from)} ~ ${formatDate(to)}`;
 }
 
+/**
+ * 카드 아래 작은 글씨 — '신청 기한 · 출생 후 1개월 이내'.
+ * 라벨 없이 '출산 전후'만 떠 있으면 언제까지 해야 하는지 알 수 없어서
+ * 항목 성격(신청 기한·접종 시기 등)을 앞에 붙인다.
+ */
+export function timingText(e: { timingLabel?: string; ageLabel?: string }): string {
+  if (!e.ageLabel) return '';
+  return e.timingLabel ? `${e.timingLabel} · ${e.ageLabel}` : e.ageLabel;
+}
+
+/** 2026-11-29 → '2026년 11월 기준' */
+export function asOfLabel(iso: string): string {
+  const [y, m] = iso.split('-').map(Number);
+  if (!y || !m) return iso;
+  return `${y}년 ${m}월 기준`;
+}
+
 export const CAT_ORDER: Cat[] = ['BEN', 'ADM', 'HEA', 'CAR'];
+
+/** 4개 카테고리 색 — 카드 왼쪽 세로 막대·배지·달력 점이 모두 이 색을 쓴다 */
+export const CAT_COLOR: Record<Cat, string> = {
+  BEN: '#00B368',
+  ADM: '#3182F6',
+  HEA: '#F04452',
+  CAR: '#7C5CFF',
+};
 
 export const CAT_LABEL: Record<Cat, string> = {
   BEN: '지원금',

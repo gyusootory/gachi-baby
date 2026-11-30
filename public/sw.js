@@ -1,6 +1,6 @@
 // 가치육아 오프라인 캐시 — 네트워크 우선, 실패하면 캐시
-// v5: 아기 캐릭터 아이콘으로 모두 바뀌었으므로 캐시 키를 올린다.
-const CACHE = 'gachi-baby-v5-2026-11-30';
+// v6: 앱 공유·카테고리 색·캘린더 필터 개편 — 캐시 키를 올려 옛 화면을 비운다.
+const CACHE = 'gachi-baby-v6-2026-11-30';
 const SHELL = [
   '/',
   '/index.html',
@@ -24,7 +24,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      // 지금 쓰는 v5 키만 남기고 이전 버전 캐시는 모두 지운다
+      // 지금 쓰는 v6 키만 남기고 이전 버전 캐시는 모두 지운다
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );

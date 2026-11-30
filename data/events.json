@@ -5,6 +5,7 @@
   "kind": "deadline",
   "title": "출생신고",
   "ageLabel": "출생 후 1개월 이내",
+  "timingLabel": "신청 기한",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -43,6 +44,7 @@
   "kind": "admin",
   "title": "행복출산 원스톱 신청",
   "ageLabel": "출생신고와 동시",
+  "timingLabel": "대상 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -79,6 +81,7 @@
   "kind": "admin",
   "title": "아기 건강보험 피부양자 확인",
   "ageLabel": "출생신고 후 1주 내",
+  "timingLabel": "처리 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -108,6 +111,7 @@
   "kind": "admin",
   "title": "국민행복카드 발급",
   "ageLabel": "출생 후 1개월",
+  "timingLabel": "처리 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -140,6 +144,7 @@
   "kind": "admin",
   "title": "아기 여권 만들기",
   "ageLabel": "생후 1~6개월(여행 계획 시)",
+  "timingLabel": "권장 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -171,6 +176,7 @@
   "kind": "admin",
   "title": "어린이집 입소대기 신청",
   "ageLabel": "출생신고 직후",
+  "timingLabel": "처리 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -204,6 +210,7 @@
   "kind": "admin",
   "title": "유치원 모집요강 확인",
   "ageLabel": "만 3세 전해 10월",
+  "timingLabel": "처리 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -239,6 +246,7 @@
   "kind": "deadline",
   "title": "유치원 우선모집 접수",
   "ageLabel": "만 3세 전해 11월 초",
+  "timingLabel": "신청 기한",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -271,6 +279,7 @@
   "kind": "deadline",
   "title": "유치원 일반모집 접수",
   "ageLabel": "만 3세 전해 11월 중순",
+  "timingLabel": "신청 기한",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -304,6 +313,7 @@
   "kind": "deadline",
   "title": "유치원 등록",
   "ageLabel": "선발 발표 후",
+  "timingLabel": "신청 기한",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -336,6 +346,7 @@
   "kind": "admin",
   "title": "취학아동명부 열람",
   "ageLabel": "취학 전해 10월",
+  "timingLabel": "처리 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -366,6 +377,7 @@
   "kind": "deadline",
   "title": "취학통지서 발급",
   "ageLabel": "취학 전해 12월",
+  "timingLabel": "처리 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -402,6 +414,7 @@
   "kind": "admin",
   "title": "초등 예비소집",
   "ageLabel": "취학 전해 12월~당해 1월",
+  "timingLabel": "처리 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -434,6 +447,7 @@
   "kind": "info",
   "title": "초등학교 입학",
   "ageLabel": "만 6세 다음 해 3월",
+  "timingLabel": "참고 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -465,6 +479,7 @@
   "kind": "benefit",
   "title": "첫만남이용권",
   "ageLabel": "출생 후 신청 · 2년 내 사용",
+  "timingLabel": "신청·사용 기한",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -504,6 +519,7 @@
   "kind": "benefit",
   "title": "부모급여 신청",
   "ageLabel": "출생 후 60일 이내(소급)",
+  "timingLabel": "신청 기한",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -540,6 +556,7 @@
   "kind": "benefit",
   "title": "아동수당 신청",
   "ageLabel": "출생 후 60일 이내(소급)",
+  "timingLabel": "신청 기한",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -573,6 +590,7 @@
   "kind": "benefit",
   "title": "남양주시 출산축하금",
   "ageLabel": "출생 후 30일 이내",
+  "timingLabel": "신청 기한",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -608,6 +626,7 @@
   "kind": "benefit",
   "title": "남양주시 산후조리비",
   "ageLabel": "출생 후 12개월 이내",
+  "timingLabel": "신청 기한",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -640,6 +659,7 @@
   "kind": "benefit",
   "title": "출산가구 전기요금 경감",
   "ageLabel": "출생 후 3년",
+  "timingLabel": "신청 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -672,6 +692,7 @@
   "kind": "info",
   "title": "도시가스 감면은 출산가구 대상이 아님",
   "ageLabel": "확인용",
+  "timingLabel": "참고 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -698,6 +719,7 @@
   "kind": "benefit",
   "title": "보육료 자격 신청(어린이집)",
   "ageLabel": "입소 결정 후",
+  "timingLabel": "신청 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -733,6 +755,7 @@
   "kind": "benefit",
   "title": "가정양육수당 전환",
   "ageLabel": "24개월",
+  "timingLabel": "신청 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -766,6 +789,7 @@
   "kind": "benefit",
   "title": "3세 누리과정 시작",
   "ageLabel": "만 3세 3월",
+  "timingLabel": "신청 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -801,6 +825,7 @@
   "kind": "vaccine",
   "title": "B형간염 1차",
   "ageLabel": "출생 시",
+  "timingLabel": "접종 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -833,6 +858,7 @@
   "kind": "vaccine",
   "title": "결핵(BCG)",
   "ageLabel": "생후 4주 이내",
+  "timingLabel": "접종 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -865,6 +891,7 @@
   "kind": "vaccine",
   "title": "B형간염 2차",
   "ageLabel": "생후 1개월",
+  "timingLabel": "접종 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -895,6 +922,7 @@
   "kind": "vaccine",
   "title": "DTaP·IPV·Hib·폐렴구균 1차",
   "ageLabel": "생후 2개월",
+  "timingLabel": "접종 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -927,6 +955,7 @@
   "kind": "vaccine",
   "title": "로타바이러스 1차",
   "ageLabel": "생후 2개월",
+  "timingLabel": "접종 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -960,6 +989,7 @@
   "kind": "vaccine",
   "title": "DTaP·IPV·Hib·폐렴구균 2차",
   "ageLabel": "생후 4개월",
+  "timingLabel": "접종 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -990,6 +1020,7 @@
   "kind": "vaccine",
   "title": "로타바이러스 2차",
   "ageLabel": "생후 4개월",
+  "timingLabel": "접종 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -1023,6 +1054,7 @@
   "kind": "vaccine",
   "title": "DTaP·IPV·Hib·폐렴구균 3차",
   "ageLabel": "생후 6개월",
+  "timingLabel": "접종 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -1053,6 +1085,7 @@
   "kind": "vaccine",
   "title": "로타바이러스 3차(5가만)",
   "ageLabel": "생후 6개월",
+  "timingLabel": "접종 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -1084,6 +1117,7 @@
   "kind": "vaccine",
   "title": "B형간염 3차",
   "ageLabel": "생후 6개월",
+  "timingLabel": "접종 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -1112,6 +1146,7 @@
   "kind": "vaccine",
   "title": "Hib·폐렴구균 4차",
   "ageLabel": "생후 12~15개월",
+  "timingLabel": "접종 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -1140,6 +1175,7 @@
   "kind": "vaccine",
   "title": "MMR 1차",
   "ageLabel": "생후 12~15개월",
+  "timingLabel": "접종 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -1170,6 +1206,7 @@
   "kind": "vaccine",
   "title": "수두 1차",
   "ageLabel": "생후 12~15개월",
+  "timingLabel": "접종 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -1198,6 +1235,7 @@
   "kind": "vaccine",
   "title": "A형간염 1차",
   "ageLabel": "생후 12~23개월",
+  "timingLabel": "접종 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -1228,6 +1266,7 @@
   "kind": "vaccine",
   "title": "일본뇌염 1차(사백신)",
   "ageLabel": "생후 12~23개월",
+  "timingLabel": "접종 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -1259,6 +1298,7 @@
   "kind": "vaccine",
   "title": "일본뇌염 2차(사백신)",
   "ageLabel": "1차 1개월 후",
+  "timingLabel": "접종 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -1289,6 +1329,7 @@
   "kind": "vaccine",
   "title": "DTaP 4차",
   "ageLabel": "생후 15~18개월",
+  "timingLabel": "접종 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -1319,6 +1360,7 @@
   "kind": "vaccine",
   "title": "인플루엔자(독감)",
   "ageLabel": "생후 6개월부터 매년",
+  "timingLabel": "접종 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -1347,6 +1389,7 @@
   "kind": "vaccine",
   "title": "일본뇌염 3차(사백신)",
   "ageLabel": "생후 24~35개월",
+  "timingLabel": "접종 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -1375,6 +1418,7 @@
   "kind": "vaccine",
   "title": "DTaP 5차·IPV 4차·MMR 2차",
   "ageLabel": "4~6세",
+  "timingLabel": "접종 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -1403,6 +1447,7 @@
   "kind": "checkup",
   "title": "영유아 건강검진 1차",
   "ageLabel": "생후 14~35일",
+  "timingLabel": "검진 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -1439,6 +1484,7 @@
   "kind": "checkup",
   "title": "영유아 건강검진 2차",
   "ageLabel": "생후 4~6개월",
+  "timingLabel": "검진 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -1473,6 +1519,7 @@
   "kind": "checkup",
   "title": "영유아 건강검진 3차",
   "ageLabel": "생후 9~12개월",
+  "timingLabel": "검진 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -1510,6 +1557,7 @@
   "kind": "checkup",
   "title": "영유아 건강검진 4차",
   "ageLabel": "생후 18~24개월",
+  "timingLabel": "검진 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -1545,6 +1593,7 @@
   "kind": "checkup",
   "title": "영유아 구강검진 1차",
   "ageLabel": "생후 18~29개월",
+  "timingLabel": "검진 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -1578,6 +1627,7 @@
   "kind": "checkup",
   "title": "영유아 건강검진 5차",
   "ageLabel": "생후 30~36개월",
+  "timingLabel": "검진 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -1612,6 +1662,7 @@
   "kind": "checkup",
   "title": "영유아 구강검진 2차",
   "ageLabel": "생후 30~41개월",
+  "timingLabel": "검진 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -1645,6 +1696,7 @@
   "kind": "checkup",
   "title": "영유아 건강검진 6차",
   "ageLabel": "생후 42~48개월",
+  "timingLabel": "검진 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -1679,6 +1731,7 @@
   "kind": "checkup",
   "title": "영유아 구강검진 3차",
   "ageLabel": "생후 42~53개월",
+  "timingLabel": "검진 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -1712,6 +1765,7 @@
   "kind": "checkup",
   "title": "영유아 건강검진 7차",
   "ageLabel": "생후 54~60개월",
+  "timingLabel": "검진 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -1746,6 +1800,7 @@
   "kind": "checkup",
   "title": "영유아 구강검진 4차",
   "ageLabel": "생후 54~65개월",
+  "timingLabel": "검진 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -1777,6 +1832,7 @@
   "kind": "checkup",
   "title": "영유아 건강검진 8차",
   "ageLabel": "생후 66~71개월",
+  "timingLabel": "검진 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -1812,6 +1868,7 @@
   "kind": "info",
   "title": "0세반 입소(3월)",
   "ageLabel": "생후 1~3개월",
+  "timingLabel": "이용 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -1844,6 +1901,7 @@
   "kind": "admin",
   "title": "연장보육 신청",
   "ageLabel": "입소 후 3월·9월",
+  "timingLabel": "신청 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -1870,6 +1928,7 @@
   "kind": "admin",
   "title": "유치원 방과후 과정 신청",
   "ageLabel": "만 3세 입학 시",
+  "timingLabel": "이용 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -1898,6 +1957,7 @@
   "kind": "admin",
   "title": "초등 돌봄교실·온동네 돌봄 확인",
   "ageLabel": "취학 전해 12월",
+  "timingLabel": "신청 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -1926,6 +1986,7 @@
   "kind": "milestone",
   "title": "이유식 시작 시기",
   "ageLabel": "생후 4~6개월",
+  "timingLabel": "발달 시기",
   "ageBasis": "corrected",
   "window": {
    "from": {
@@ -1959,6 +2020,7 @@
   "kind": "milestone",
   "title": "배변훈련 시작",
   "ageLabel": "생후 18~24개월",
+  "timingLabel": "발달 시기",
   "ageBasis": "corrected",
   "window": {
    "from": {
@@ -1989,6 +2051,7 @@
   "kind": "info",
   "title": "카시트 뒤보기 유지",
   "ageLabel": "최소 15개월까지",
+  "timingLabel": "권장 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -2018,6 +2081,7 @@
   "kind": "info",
   "title": "카시트 법 의무(6세 미만)",
   "ageLabel": "만 6세 전날까지",
+  "timingLabel": "대상 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -2044,6 +2108,7 @@
   "kind": "milestone",
   "title": "첫 치과 검진",
   "ageLabel": "첫 이 난 뒤 6개월",
+  "timingLabel": "발달 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -2075,6 +2140,7 @@
   "kind": "milestone",
   "title": "대근육·언어 참고 이정표",
   "ageLabel": "0~24개월",
+  "timingLabel": "발달 시기",
   "ageBasis": "corrected",
   "window": {
    "from": {
@@ -2102,6 +2168,7 @@
   "kind": "admin",
   "title": "배우자 출산휴가·육아휴직 신고",
   "ageLabel": "출산 전후",
+  "timingLabel": "권장 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -2132,6 +2199,7 @@
   "kind": "benefit",
   "title": "우리 지역 추가 지원 확인",
   "ageLabel": "출생 후 30일 이내",
+  "timingLabel": "신청 기한",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -2160,6 +2228,7 @@
   "kind": "info",
   "title": "2027 제도 개편 확인",
   "ageLabel": "2027-07-01 이후 출생아",
+  "timingLabel": "대상 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -2186,6 +2255,7 @@
   "kind": "vaccine",
   "title": "A형간염 2차",
   "ageLabel": "생후 18~35개월",
+  "timingLabel": "접종 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -2213,6 +2283,7 @@
   "kind": "vaccine",
   "title": "일본뇌염 4차(사백신)",
   "ageLabel": "만 6세",
+  "timingLabel": "접종 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -2240,6 +2311,7 @@
   "kind": "vaccine",
   "title": "Tdap 6차",
   "ageLabel": "만 11~12세(참고)",
+  "timingLabel": "접종 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -2267,6 +2339,7 @@
   "kind": "checkup",
   "title": "철분·빈혈 상담",
   "ageLabel": "생후 6~12개월",
+  "timingLabel": "검진 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -2295,6 +2368,7 @@
   "kind": "admin",
   "title": "어린이집→유치원 전환",
   "ageLabel": "만 3세 2~3월",
+  "timingLabel": "처리 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -2324,6 +2398,7 @@
   "kind": "info",
   "title": "입학 준비 체크",
   "ageLabel": "만 6세 6~12월",
+  "timingLabel": "참고 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -2351,6 +2426,7 @@
   "kind": "milestone",
   "title": "뒤집기 참고",
   "ageLabel": "생후 4~6개월",
+  "timingLabel": "발달 시기",
   "ageBasis": "corrected",
   "window": {
    "from": {
@@ -2377,6 +2453,7 @@
   "kind": "milestone",
   "title": "혼자 앉기 참고",
   "ageLabel": "생후 6~9개월",
+  "timingLabel": "발달 시기",
   "ageBasis": "corrected",
   "window": {
    "from": {
@@ -2403,6 +2480,7 @@
   "kind": "milestone",
   "title": "기기·잡고 서기 참고",
   "ageLabel": "생후 8~11개월",
+  "timingLabel": "발달 시기",
   "ageBasis": "corrected",
   "window": {
    "from": {
@@ -2429,6 +2507,7 @@
   "kind": "milestone",
   "title": "걷기 참고",
   "ageLabel": "생후 12~18개월",
+  "timingLabel": "발달 시기",
   "ageBasis": "corrected",
   "window": {
    "from": {
@@ -2455,6 +2534,7 @@
   "kind": "milestone",
   "title": "첫 단어 참고",
   "ageLabel": "생후 12~18개월",
+  "timingLabel": "발달 시기",
   "ageBasis": "corrected",
   "window": {
    "from": {
@@ -2481,6 +2561,7 @@
   "kind": "milestone",
   "title": "두 단어 조합 참고",
   "ageLabel": "생후 18~24개월",
+  "timingLabel": "발달 시기",
   "ageBasis": "corrected",
   "window": {
    "from": {
@@ -2507,6 +2588,7 @@
   "kind": "milestone",
   "title": "집게 잡기 참고",
   "ageLabel": "생후 9~12개월",
+  "timingLabel": "발달 시기",
   "ageBasis": "corrected",
   "window": {
    "from": {
@@ -2533,6 +2615,7 @@
   "kind": "milestone",
   "title": "스스로 먹기 참고",
   "ageLabel": "생후 12~24개월",
+  "timingLabel": "발달 시기",
   "ageBasis": "corrected",
   "window": {
    "from": {
@@ -2562,6 +2645,7 @@
   "kind": "info",
   "title": "미디어 노출 점검",
   "ageLabel": "생후 12~36개월",
+  "timingLabel": "참고 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -2587,6 +2671,7 @@
   "kind": "info",
   "title": "집 안 안전 점검",
   "ageLabel": "생후 6~12개월",
+  "timingLabel": "참고 시기",
   "ageBasis": "chronological",
   "window": {
    "from": {
@@ -2616,6 +2701,7 @@
   "kind": "info",
   "title": "알레르기 식품 도입",
   "ageLabel": "생후 4~12개월",
+  "timingLabel": "참고 시기",
   "ageBasis": "corrected",
   "window": {
    "from": {

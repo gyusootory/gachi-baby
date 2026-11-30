@@ -558,16 +558,8 @@ body {
   bottom: 14px;
   width: var(--rail);
   border-radius: 0 999px 999px 0;
+  /* 색은 카테고리별로 이벤트 카드에서 지정한다 (v6) */
   background: var(--brand);
-}
-
-.top-card[data-phase='missed'] .top-rail {
-  background: var(--coral);
-}
-
-.top-card[data-phase='done'] .top-rail {
-  background: var(--ok);
-  opacity: 0.55;
 }
 
 .top-card .rank {
@@ -635,16 +627,8 @@ body {
   bottom: 15px;
   width: 3px;
   border-radius: 999px;
+  /* 색은 카테고리별로 행에서 지정한다 (v6) */
   background: var(--brand);
-}
-
-.row[data-phase='missed'] .row-rail {
-  background: var(--coral);
-}
-
-.row[data-phase='done'] .row-rail {
-  background: var(--ok);
-  opacity: 0.45;
 }
 
 .row .title {
@@ -675,10 +659,6 @@ body {
 .row-cat {
   font-weight: 700;
   color: var(--text-sub);
-}
-
-.row[data-phase='missed'] .row-cat {
-  color: var(--coral);
 }
 
 .row .right {

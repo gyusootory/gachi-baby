@@ -10,9 +10,9 @@ import {
 } from 'lucide-react';
 import facts from '../../data/facts.json';
 import type { Fact, ResolvedEvent } from '../types';
-import { formatRange, CAT_LABEL } from '../lib/format';
+import { formatRange, CAT_LABEL, asOfLabel, timingText } from '../lib/format';
 import { whyNow } from '../lib/engine';
-import { StatusBadge, CatChip, Disclaimer, SourceFooter, ddayClass, ddayText } from './EventBits';
+import { StatusBadge, CatChip, Disclaimer, ddayClass, ddayText } from './EventBits';
 import { useTimeline } from '../lib/useTimeline';
 import { useApp } from '../lib/store';
 
@@ -85,7 +85,7 @@ export default function EventDetailModal({
             </div>
             <h2>{event.title}</h2>
             <p className="tiny" style={{ marginTop: 2 }}>
-              {event.ageLabel}
+              {timingText(event)}
             </p>
           </div>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="닫기">
@@ -214,21 +214,17 @@ export default function EventDetailModal({
           </>
         )}
 
-        <div className="mt-5">
-          <div className="tiny" style={{ marginBottom: 6, fontWeight: 700 }}>
-            출처
-          </div>
-          {factsList.map((f) => (
-            <div key={f.id} className="kv" style={{ fontSize: 13 }}>
-              <span className="k" style={{ flex: 1 }}>
+        <div className="mt-5 source-block">
+          <div className="tiny source-title">출처</div>
+          <p className="source-basis num">{asOfLabel(event.verifiedAt)}</p>
+          <div className="source-links">
+            {factsList.map((f) => (
+              <a key={f.id} className="source-link" href={f.url} target="_blank" rel="noreferrer">
                 {f.title}
-              </span>
-              <a className="v link" href={f.url} target="_blank" rel="noreferrer" style={{ fontSize: 12 }}>
-                {f.id}
+                <ExternalLink size={11} strokeWidth={2.4} />
               </a>
-            </div>
-          ))}
-          <SourceFooter event={event} />
+            ))}
+          </div>
         </div>
 
         {event.disclaimer && <Disclaimer />}

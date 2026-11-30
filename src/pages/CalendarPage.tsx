@@ -3,14 +3,29 @@ import { CalendarPlus } from 'lucide-react';
 import { useTimeline } from '../lib/useTimeline';
 import { useApp } from '../lib/store';
 import { useToast } from '../lib/toast';
-import { ALARM_LABEL, CAT_LABEL, CAT_ORDER, formatDateKo, weekdayKo } from '../lib/format';
+import { ALARM_LABEL, CAT_LABEL, CAT_ORDER, PHASE_LABEL, formatDateKo, weekdayKo } from '../lib/format';
+import { filterByPhase, phaseCounts } from '../lib/engine';
 import { DAY_KIND_LABEL, dayItems, shiftMonth, todayParts } from '../lib/calendar';
-import type { ResolvedEvent } from '../types';
+import type { Cat, Phase, ResolvedEvent } from '../types';
 import { EventRow } from '../components/EventBits';
 import EventDetailModal from '../components/EventDetailModal';
 import MonthGrid from '../components/MonthGrid';
 import RegisterOptionsSheet from '../components/RegisterOptionsSheet';
 import { calendarTargets, registerCalendar } from '../lib/register';
+
+type StatusKey = 'all' | Phase;
+
+const STATUS_FILTERS: { key: StatusKey; label: string }[] = [
+  { key: 'all', label: '전체' },
+  { key: 'planned', label: PHASE_LABEL.planned },
+  { key: 'missed', label: PHASE_LABEL.missed },
+  { key: 'done', label: PHASE_LABEL.done },
+];
+
+const CAT_FILTERS: { key: 'ALL' | Cat; label: string }[] = [
+  { key: 'ALL', label: '전체' },
+  ...CAT_ORDER.map((c) => ({ key: c, label: CAT_LABEL[c] })),
+];
 
 export default function CalendarPage() {
   const { child, today, events } = useTimeline();
@@ -21,10 +36,22 @@ export default function CalendarPage() {
   const [selected, setSelected] = useState(today);
   const [detail, setDetail] = useState<string | null>(null);
   const [optionsOpen, setOptionsOpen] = useState(false);
+  const [status, setStatus] = useState<StatusKey>('all');
+  const [cat, setCat] = useState<'ALL' | Cat>('ALL');
 
   const targets = useMemo(() => (child ? calendarTargets(events, prefs) : []), [events, prefs, child]);
   const alarms = prefs.icsMoms ?? ['D-7', 'D-1'];
-  const items = useMemo(() => dayItems(events, selected), [events, selected]);
+  const counts = useMemo(() => phaseCounts(events), [events]);
+
+  /** 상태·카테고리 두 필터를 함께 적용한 일정 — 달력 점과 날짜별 목록에 같이 쓴다 */
+  const filtered = useMemo(() => {
+    const inCat = cat === 'ALL' ? events : events.filter((e) => e.cat === cat);
+    return filterByPhase(inCat, status);
+  }, [events, cat, status]);
+
+  const items = useMemo(() => dayItems(filtered, selected), [filtered, selected]);
+
+  const statusCount = (key: StatusKey) => (key === 'all' ? events.length : counts[key]);
 
   if (!child) return null;
 
@@ -81,12 +108,46 @@ export default function CalendarPage() {
           </div>
         </section>
 
+        <div className="cal-filters">
+          <div className="filters" role="tablist" aria-label="상태 필터">
+            {STATUS_FILTERS.map((f) => (
+              <button
+                key={f.key}
+                type="button"
+                role="tab"
+                aria-selected={status === f.key}
+                className="filter-chip"
+                data-key={f.key}
+                onClick={() => setStatus(f.key)}
+              >
+                {f.label}
+                <span className="chip-count num">{statusCount(f.key)}</span>
+              </button>
+            ))}
+          </div>
+          <div className="filters" role="tablist" aria-label="카테고리 필터">
+            {CAT_FILTERS.map((f) => (
+              <button
+                key={f.key}
+                type="button"
+                className="filter-chip"
+                aria-pressed={cat === f.key}
+                data-cat={f.key === 'ALL' ? undefined : f.key}
+                onClick={() => setCat(f.key)}
+              >
+                {f.key !== 'ALL' && <i className={`filter-dot cat-${f.key}`} aria-hidden />}
+                {f.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
         <MonthGrid
           year={cursor.year}
           month0={cursor.month0}
           selected={selected}
           today={today}
-          events={events}
+          events={filtered}
           onSelect={setSelected}
           onShift={shift}
           onToday={goToday}
@@ -115,7 +176,7 @@ export default function CalendarPage() {
           {items.length === 0 ? (
             <div className="card empty-card">
               <p className="muted" style={{ margin: 0 }}>
-                이 날은 할 일이 없어요.
+                이 날은 {status === 'all' && cat === 'ALL' ? '할 일이 없어요.' : '선택한 조건에 맞는 일정이 없어요.'}
               </p>
               <p className="tiny mt-1">달력에서 다른 날짜를 눌러 보세요.</p>
             </div>

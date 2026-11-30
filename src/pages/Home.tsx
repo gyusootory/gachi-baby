@@ -8,6 +8,7 @@ import {
   ChevronRight,
   Info,
   Settings,
+  SquareArrowUp,
   TriangleAlert,
   Wallet,
 } from 'lucide-react';
@@ -23,6 +24,7 @@ import SummarySheet, { type SummaryKind } from '../components/SummarySheet';
 import { useToast } from '../lib/toast';
 import { useApp } from '../lib/store';
 import { calendarTargets, registerCalendar } from '../lib/register';
+import { shareApp, shareToastMessage } from '../lib/share';
 
 const PAGE = 5;
 
@@ -125,6 +127,12 @@ export default function Home() {
     );
   };
 
+  const share = async () => {
+    const result = await shareApp();
+    const msg = shareToastMessage(result);
+    if (msg) toast(msg);
+  };
+
   return (
     <>
       <header className="appbar">
@@ -132,9 +140,20 @@ export default function Home() {
           <p className="eyebrow">우리 아이 날짜로, 잊지 않게</p>
           <h1>{child.nickname || '우리 아이'}</h1>
         </div>
-        <Link to="/settings" className="icon-btn" aria-label="설정">
-          <Settings size={20} />
-        </Link>
+        <div className="appbar-actions">
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label="앱 공유하기"
+            title="앱 공유하기"
+            onClick={share}
+          >
+            <SquareArrowUp size={19} strokeWidth={2.2} />
+          </button>
+          <Link to="/settings" className="icon-btn" aria-label="설정">
+            <Settings size={20} />
+          </Link>
+        </div>
       </header>
 
       <main className="page">

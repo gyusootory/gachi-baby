@@ -268,19 +268,19 @@ textarea {
 }
 
 .cat-ADM {
-  color: #1f6feb;
+  color: #1a6feb;
   background: #e8f2ff;
 }
 .cat-BEN {
-  color: #0c8f5a;
+  color: #00915a;
   background: #e6f7ef;
 }
 .cat-HEA {
-  color: #e5484d;
-  background: #fdecec;
+  color: #e5374a;
+  background: #fdeced;
 }
 .cat-CAR {
-  color: #6f4bd8;
+  color: #6446e8;
   background: #efeafe;
 }
 
@@ -1074,13 +1074,13 @@ textarea {
   background: #3182f6;
 }
 .legend-dot.cat-BEN {
-  background: #12b76a;
+  background: #00b368;
 }
 .legend-dot.cat-HEA {
-  background: #f04438;
+  background: #f04452;
 }
 .legend-dot.cat-CAR {
-  background: #7a5af8;
+  background: #7c5cff;
 }
 
 .day-panel {
@@ -1932,3 +1932,165 @@ textarea {
 }
 
 /* 히어로 스타일은 가치육아 v4 레이어(src/styles/v3.css)에서 정의한다 */
+
+/* ---------- v6: 앱 공유 · 카테고리 색 막대 · 캘린더 필터 · 출처 간소화 ---------- */
+.appbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+/* 카드 왼쪽 세로 막대는 카테고리 색을 그대로 쓴다(상태는 배지·글씨로 구분) */
+.top-card[data-phase='done'] .top-rail,
+.row[data-phase='done'] .row-rail {
+  opacity: 0.45;
+}
+
+.top-card .tiny.when {
+  color: var(--text-sub);
+  font-weight: 600;
+}
+
+/* 캘린더 2중 필터 — 상태 · 카테고리 */
+.cal-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 2px 0 12px;
+}
+
+.cal-filters .filters {
+  position: static;
+  z-index: auto;
+  margin: 0;
+  padding: 2px 0 4px;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.cal-filters .filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 33px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.chip-count {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-weak);
+  letter-spacing: -0.01em;
+}
+
+.filter-chip[aria-pressed='true'] .chip-count,
+.filter-chip[aria-selected='true'] .chip-count {
+  color: inherit;
+  opacity: 0.75;
+}
+
+.filter-chip .filter-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  display: block;
+  background: currentColor;
+}
+
+.filter-chip[aria-selected='true'][data-key='planned'] {
+  background: var(--brand);
+  color: #fff;
+}
+
+/* 상태 칩은 골랐을 때만 색을 준다 */
+.filter-chip[aria-selected='true'][data-key='missed'] {
+  background: var(--coral);
+  color: #fff;
+}
+
+.filter-chip[aria-selected='true'][data-key='done'] {
+  background: var(--ok);
+  color: #fff;
+}
+
+.filter-chip[aria-selected='true'][data-key='all'] {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.filter-chip[aria-pressed='true'][data-cat='ADM'] {
+  background: #3182f6;
+  color: #fff;
+}
+
+.filter-chip[aria-pressed='true'][data-cat='BEN'] {
+  background: #00b368;
+  color: #fff;
+}
+
+.filter-chip[aria-pressed='true'][data-cat='HEA'] {
+  background: #f04452;
+  color: #fff;
+}
+
+.filter-chip[aria-pressed='true'][data-cat='CAR'] {
+  background: #7c5cff;
+  color: #fff;
+}
+
+.filter-chip[aria-pressed='true'] .filter-dot {
+  background: #fff;
+}
+
+/* 상세 모달 출처 — 중복 버튼 없이 기준 시점 + 링크 텍스트만 */
+.source-block {
+  padding-top: 4px;
+}
+
+.source-title {
+  font-weight: 700;
+  color: var(--text-sub);
+  margin-bottom: 6px;
+}
+
+.source-basis {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--text-sub);
+}
+
+.source-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.source-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12.5px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--text-sub);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--text-sub) 35%, transparent);
+  text-underline-offset: 3px;
+}
+
+.source-link:active {
+  color: var(--brand);
+}
+
+.about-intro .about-lead {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 21px;
+  letter-spacing: -0.01em;
+  color: var(--text-sub);
+}

@@ -1,18 +1,10 @@
 import { Check, ChevronRight } from 'lucide-react';
-import facts from '../../data/facts.json';
-import type { Cat, Fact, Phase, ResolvedEvent } from '../types';
-import { CAT_LABEL, CAT_SHORT, PHASE_LABEL, ddayLabel, formatRange } from '../lib/format';
+import type { Cat, Phase, ResolvedEvent } from '../types';
+import { CAT_COLOR, CAT_LABEL, CAT_SHORT, PHASE_LABEL, ddayLabel, formatRange, timingText } from '../lib/format';
 import { phaseOf, whyNow } from '../lib/engine';
 import { diffDays, todayISO } from '../lib/date';
 
-const FACTS = facts as Record<string, Fact>;
-
-export const CAT_COLOR: Record<Cat, string> = {
-  BEN: '#12B76A',
-  ADM: '#3182F6',
-  HEA: '#F04438',
-  CAR: '#7A5AF8',
-};
+export { CAT_COLOR };
 
 export function CatChip({ cat, short = false }: { cat: Cat; short?: boolean }) {
   return (
@@ -117,11 +109,12 @@ export function TopCard({
       }}
       aria-label={`${event.title} 자세히 보기`}
     >
-      <span className="top-rail" aria-hidden />
+      <span className="top-rail" aria-hidden style={{ background: CAT_COLOR[event.cat] }} />
       <span className="rank num">{rank}</span>
       <div className="top-row">
         <span className="flex items-center gap-2">
           <CatChip cat={event.cat} short />
+          {phase !== 'planned' && <PhaseBadge event={event} />}
           {event.tentative ? <TentativeBadge /> : null}
         </span>
         <span className={`dday-chip ${ddayClass(event)} num`}>{ddayText(event)}</span>
@@ -130,7 +123,7 @@ export function TopCard({
       <p className="why">{whyNow(event)}</p>
       {event.amount?.text && <p className="top-amount num">{event.amount.text}</p>}
       <div className="top-row foot">
-        <span className="tiny">{event.ageLabel ?? formatRange(event.fromISO, event.toISO)}</span>
+        <span className="tiny when">{timingText(event) || formatRange(event.fromISO, event.toISO)}</span>
         {onToggleCheck ? (
           <span className="check-wrap">
             <span className="tiny check-label">{event.done ? '완료됨' : '완료'}</span>
@@ -150,13 +143,14 @@ export function EventRow({
   event,
   onClick,
   onToggleCheck,
-  showDate = true,
+  showTiming = true,
   caption,
 }: {
   event: ResolvedEvent;
   onClick: () => void;
   onToggleCheck?: () => void;
-  showDate?: boolean;
+  /** 기간 대신 '언제 해야 하는지' 라벨(신청 기한 · …)을 보여준다 */
+  showTiming?: boolean;
   caption?: string;
 }) {
   const phase = phaseOf(event);
@@ -175,16 +169,20 @@ export function EventRow({
       }}
       aria-label={`${event.title} 자세히 보기`}
     >
-      <span className="row-rail" aria-hidden />
+      <span className="row-rail" aria-hidden style={{ background: CAT_COLOR[event.cat] }} />
       <div className="row-main">
         <div className="title">{event.title}</div>
         <div className="sub">
           {caption ? `${caption} · ` : ''}
-          <span className="row-cat">{CAT_SHORT[event.cat]}</span>
+          <span className="row-cat" style={{ color: CAT_COLOR[event.cat] }}>
+            {CAT_SHORT[event.cat]}
+          </span>
           <span className="sub-sep" aria-hidden>
             ·
           </span>
-          {showDate ? formatRange(event.fromISO, event.toISO) : event.ageLabel}
+          {showTiming
+            ? timingText(event) || formatRange(event.fromISO, event.toISO)
+            : formatRange(event.fromISO, event.toISO)}
         </div>
       </div>
       <div className="right">
@@ -192,24 +190,6 @@ export function EventRow({
         {!event.done && <span className={`dday-mini ${ddayClass(event)} num`}>{ddayText(event)}</span>}
       </div>
       {onToggleCheck && <CheckButton event={event} onToggle={onToggleCheck} />}
-    </div>
-  );
-}
-
-export function SourceFooter({ event }: { event: ResolvedEvent }) {
-  const names = event.src
-    .map((id) => FACTS[id]?.title)
-    .filter(Boolean)
-    .slice(0, 2)
-    .join(' · ');
-  return (
-    <div className="source-footer">
-      <span>기준 {event.verifiedAt}</span>
-      <span aria-hidden>·</span>
-      <span>{names}</span>
-      <a className="link" href={event.url} target="_blank" rel="noreferrer">
-        출처 보기
-      </a>
     </div>
   );
 }

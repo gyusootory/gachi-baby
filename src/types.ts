@@ -23,6 +23,8 @@ export interface EventSeed {
   title: string;
   short?: string;
   ageLabel?: string;
+  /** 카드 아래 작은 글씨의 앞머리 — '신청 기한', '접종 시기'처럼 언제 해야 하는지 성격을 알려준다. */
+  timingLabel?: string;
   ageBasis: AgeBasis;
   window: { from: Offset; to: Offset };
   hardDeadline?: Offset;
