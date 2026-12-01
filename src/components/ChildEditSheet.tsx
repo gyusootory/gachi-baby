@@ -5,6 +5,7 @@ import type { ChildProfile } from '../types';
 import { formOf, payloadOf } from '../lib/childForm';
 import { useApp } from '../lib/store';
 import { useSheetLock } from '../lib/useSheetLock';
+import { useTrackOpen } from '../lib/useTrackOpen';
 import { useToast } from '../lib/toast';
 import ChildFormFields from './ChildFormFields';
 
@@ -24,6 +25,7 @@ export default function ChildEditSheet({
   const toast = useToast();
   const [form, setForm] = useState(() => formOf(child));
   useSheetLock(onClose);
+  useTrackOpen('child_edit_open');
 
   const name = form.nickname.trim() || '우리 아이';
 

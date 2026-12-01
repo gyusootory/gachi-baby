@@ -7,6 +7,7 @@ import { rankNow } from '../lib/engine';
 import { ageText } from '../lib/ageText';
 import { useApp } from '../lib/store';
 import { useSheetLock } from '../lib/useSheetLock';
+import { useTrackOpen } from '../lib/useTrackOpen';
 import { calendarTargets, registerCalendar } from '../lib/register';
 
 export default function WidgetModal({
@@ -25,6 +26,7 @@ export default function WidgetModal({
   const { prefs } = useApp();
   const [tab, setTab] = useState<'scriptable' | 'calendar'>('scriptable');
   useSheetLock(onClose);
+  useTrackOpen('widget_open');
 
   const top3 = useMemo(() => rankNow(events).slice(0, 3), [events]);
   const age = useMemo(() => ageText(child, today), [child, today]);

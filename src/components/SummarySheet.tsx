@@ -3,6 +3,7 @@ import type { ResolvedEvent } from '../types';
 import { formatKRW, formatRange } from '../lib/format';
 import { CAT_COLOR, ddayClass, ddayText } from './EventBits';
 import { useSheetLock } from '../lib/useSheetLock';
+import { useTrackOpen } from '../lib/useTrackOpen';
 
 export type SummaryKind = 'closing' | 'money' | 'missed';
 
@@ -36,6 +37,7 @@ export default function SummarySheet({
   onSelect: (id: string) => void;
 }) {
   useSheetLock(onClose);
+  useTrackOpen('summary_open', { kind });
   const total = items.reduce((sum, e) => sum + (e.amount?.krw ?? 0), 0);
 
   return (

@@ -6,6 +6,7 @@ import { useApp } from '../lib/store';
 import { DateSelect } from '../components/DateSelect';
 import { BIRTH_WEEKS, REGIONS, birthWeekLabel } from '../lib/childForm';
 import type { Gender } from '../types';
+import { track } from '../lib/analytics';
 
 export default function Onboarding() {
   const { setChild } = useApp();
@@ -31,6 +32,8 @@ export default function Onboarding() {
       birthOrder,
       gender,
     });
+    // 임신 중/출생 후 구분만 보낸다 (날짜·이름은 보내지 않음)
+    track('onboard_done', { stage: mode === 'due' ? 'prenatal' : 'born' });
     navigate('/home', { replace: true });
   };
 

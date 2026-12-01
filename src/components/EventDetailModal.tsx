@@ -15,6 +15,7 @@ import { whyNow } from '../lib/engine';
 import { PhaseBadge, CatChip, Disclaimer, TentativeBadge, ddayClass, ddayText } from './EventBits';
 import { useTimeline } from '../lib/useTimeline';
 import { useToggleCheck } from '../lib/useToggleCheck';
+import { useTrackOpen } from '../lib/useTrackOpen';
 
 const FACTS = facts as Record<string, Fact>;
 
@@ -27,6 +28,7 @@ export default function EventDetailModal({
 }) {
   const { events } = useTimeline();
   const toggleCheck = useToggleCheck();
+  useTrackOpen('event_open', { id: event.id });
   const prepKey = `gachi-baby:prep:${event.id}`;
   const [prep, setPrep] = useState<Record<string, boolean>>({});
 

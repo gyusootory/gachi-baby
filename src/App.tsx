@@ -1,7 +1,9 @@
+import { useEffect } from 'react';
 import { BrowserRouter, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { CalendarDays, House, Info, ListChecks } from 'lucide-react';
 import { AppProvider, useApp } from './lib/store';
 import { ToastProvider } from './lib/toast';
+import { PAGE_LABEL, track } from './lib/analytics';
 import Onboarding from './pages/Onboarding';
 import Home from './pages/Home';
 import Timeline from './pages/Timeline';
@@ -66,6 +68,10 @@ function Layout() {
   const location = useLocation();
   const { child, activeChildId } = useApp();
   const hideNav = location.pathname === '/';
+  // 화면별 이용 통계 — 알려진 화면 주소만 기록한다
+  useEffect(() => {
+    if (PAGE_LABEL[location.pathname]) track('page', { page: location.pathname });
+  }, [location.pathname]);
   return (
     <div className="shell">
       <Routes>

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>가치육아 관리자</title>
+    <link rel="icon" href="/favicon-32-v6.png" type="image/png" sizes="32x32" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <div class="brand">
+          <img class="logo" src="/icon-192-v6.png" width="44" height="44" alt="" />
+          <div>
+            <h1>가치육아 관리자</h1>
+            <p>방문자 · 기능 사용 · 유입 경로 통계 · 모든 시각은 한국 시간 · 개인정보는 모으지 않아요</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <a href="/home" class="btn ghost">앱으로 가기</a>
+          <button class="btn ghost" type="button" id="logout" hidden>로그아웃</button>
+        </div>
+      </header>
+
+      <!-- 설정 전 안내 -->
+      <section class="card narrow" id="vSetup" hidden>
+        <h2>통계 저장소 연결이 필요해요</h2>
+        <p class="sub">처음 한 번만 아래 순서대로 설정하면 방문 통계가 쌓이기 시작해요.</p>
+        <ol class="steps">
+          <li>가치작명소에서 쓰는 <b>Supabase</b> 프로젝트에 로그인합니다.</li>
+          <li>왼쪽 <b>SQL Editor</b>에 저장소의 <code>supabase/baby_events.sql</code> 내용을 붙여넣고, 맨 아래 이메일을 관리자 이메일로 바꾼 뒤 <b>Run</b>.</li>
+          <li>가치작명소 관리자와 <b>같은 이메일·비밀번호</b>로 아래에서 로그인합니다.</li>
+        </ol>
+        <div class="row">
+          <button class="btn" type="button" id="toLogin">설정했어요 · 로그인하기</button>
+          <button class="btn ghost" type="button" id="demoBtn">예시 데이터로 화면 미리보기</button>
+        </div>
+      </section>
+
+      <!-- 로그인 -->
+      <form class="card narrow" id="vLogin" hidden novalidate>
+        <h2>관리자 로그인</h2>
+        <p class="sub">가치작명소 관리자와 같은 계정으로 로그인하세요.</p>
+        <div class="field"><label for="email">이메일</label><input type="email" id="email" autocomplete="username" required /></div>
+        <div class="field"><label for="pw">비밀번호</label><input type="password" id="pw" autocomplete="current-password" required /></div>
+        <p class="err" id="loginErr" hidden></p>
+        <button class="btn" type="submit" id="loginBtn">로그인</button>
+        <div class="row">
+          <button class="linkbtn" type="button" id="setupBtn">처음이라면: 통계 저장소 설정 방법</button>
+          <button class="linkbtn" type="button" id="demoBtn2">로그인 없이 예시 데이터로 미리보기</button>
+        </div>
+      </form>
+
+      <!-- 대시보드 -->
+      <main id="vDash" hidden>
+        <div class="filters">
+          <div class="seg" role="group" aria-label="기간" id="rangeSeg">
+            <button type="button" data-days="1">오늘</button>
+            <button type="button" data-days="7" aria-pressed="true">7일</button>
+            <button type="button" data-days="30">30일</button>
+            <button type="button" data-days="90">90일</button>
+            <button type="button" data-days="custom">직접 선택</button>
+          </div>
+          <div class="range" id="customRange" hidden>
+            <input type="date" id="from" aria-label="시작일" />
+            <span>~</span>
+            <input type="date" id="to" aria-label="종료일" />
+            <button class="btn small" type="button" id="apply">적용</button>
+          </div>
+          <button class="btn ghost" type="button" id="reload">새로고침</button>
+          <button class="btn ghost" type="button" id="csv">CSV 내려받기</button>
+          <span class="demo-badge" id="demoBadge" hidden>예시 데이터</span>
+          <span class="updated" id="updated"></span>
+        </div>
+        <p class="period" id="period"></p>
+        <p class="err" id="dashErr" hidden></p>
+
+        <div class="kpis" id="kpis"></div>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2 id="trendTitle">방문 추이</h2>
+              <p class="sub" id="trendSub"></p>
+            </div>
+            <div class="head-controls">
+              <div class="seg" role="group" aria-label="지표" id="metricSeg">
+                <button type="button" data-metric="visitors" aria-pressed="true">순 방문자</button>
+                <button type="button" data-metric="visits">방문 수</button>
+                <button type="button" data-metric="newVisitors">신규</button>
+              </div>
+              <div class="seg" role="group" aria-label="묶음" id="unitSeg">
+                <button type="button" data-unit="day" aria-pressed="true">일별</button>
+                <button type="button" data-unit="week">주별</button>
+                <button type="button" data-unit="month">월별</button>
+              </div>
+            </div>
+          </div>
+          <div class="chart" id="trendChart"></div>
+          <details class="tbl">
+            <summary>표로 보기</summary>
+            <div class="tw" id="trendTable"></div>
+          </details>
+        </section>
+
+        <div class="grid2">
+          <section class="card">
+            <h2>주 사용 기능</h2>
+            <p class="sub">기능을 써 본 사람 수가 많은 순 · 오른쪽 숫자는 <b>사용자 수 / 누른 횟수</b></p>
+            <ul class="hbars" id="features"></ul>
+          </section>
+          <section class="card">
+            <h2>유입 경로</h2>
+            <p class="sub">방문 기준 · 줄을 누르면 검색어·글 주소를 볼 수 있어요</p>
+            <div class="refs" id="refs"></div>
+          </section>
+          <section class="card">
+            <h2>화면별 이용</h2>
+            <p class="sub">들어가 본 사람 수 / 화면 이동 횟수</p>
+            <ul class="hbars" id="pages"></ul>
+          </section>
+          <section class="card">
+            <h2>이용 흐름</h2>
+            <p class="sub">방문(세션) 중 다음 단계까지 이어진 비율</p>
+            <ul class="hbars" id="funnel"></ul>
+          </section>
+          <section class="card">
+            <h2>시간대별 방문</h2>
+            <p class="sub" id="hourNote">한국 시간 기준</p>
+            <div class="chart" id="hourChart"></div>
+          </section>
+          <section class="card">
+            <h2>요일별 방문</h2>
+            <p class="sub" id="weekNote">월~일</p>
+            <div class="chart" id="weekChart"></div>
+          </section>
+          <section class="card">
+            <h2>많이 완료한 일정 Top 10</h2>
+            <p class="sub">‘완료’ 체크 횟수 (취소한 만큼 뺌)</p>
+            <ul class="hbars" id="topChecked"></ul>
+          </section>
+          <section class="card">
+            <h2>기기 · 실행 방식 · 사용자 단계</h2>
+            <p class="sub">기기·실행 방식은 방문 기준 · 단계는 첫 등록할 때 고른 값</p>
+            <ul class="hbars" id="devices"></ul>
+            <h3>첫 등록 단계</h3>
+            <ul class="hbars" id="stages"></ul>
+          </section>
+        </div>
+
+        <footer class="foot">
+          <p>아이 이름·생년월일·지역 같은 개인정보는 수집하지 않아요. 무작위 방문자 ID로 ‘서로 다른 사람 수’만 셉니다.</p>
+          <button type="button" class="linkbtn" id="optOut"></button>
+        </footer>
+      </main>
+    </div>
+    <script type="module" src="/src/admin/main.ts"></script>
+  </body>
+</html>

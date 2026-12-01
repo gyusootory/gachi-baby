@@ -29,6 +29,7 @@ import { useToast } from '../lib/toast';
 import { useToggleCheck } from '../lib/useToggleCheck';
 import { useApp } from '../lib/store';
 import { calendarTargets, registerCalendar } from '../lib/register';
+import { track } from '../lib/analytics';
 import { shareApp, shareToastMessage } from '../lib/share';
 
 const PAGE = 5;
@@ -155,6 +156,7 @@ export default function Home() {
 
   const share = async () => {
     const result = await shareApp();
+    track('share_app', { result });
     const msg = shareToastMessage(result);
     if (msg) toast(msg);
   };

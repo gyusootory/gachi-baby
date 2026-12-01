@@ -1,6 +1,7 @@
 import { Heart, Info, X } from 'lucide-react';
 import type { GrowthSnapshot } from '../data/growthStages';
 import { useSheetLock } from '../lib/useSheetLock';
+import { useTrackOpen } from '../lib/useTrackOpen';
 
 /**
  * 시기별 성장 스토리텔링 상세 — 홈 히어로의 시기 카드(`임신 31주차 / 생후 12개월 …`)를 누르면 열린다.
@@ -21,6 +22,7 @@ export default function GrowthSheet({
   onClose: () => void;
 }) {
   useSheetLock(onClose);
+  useTrackOpen('growth_open');
   const waiting = snapshot.kind === 'prenatal';
 
   return (

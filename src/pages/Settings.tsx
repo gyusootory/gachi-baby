@@ -22,6 +22,7 @@ import WidgetModal from '../components/WidgetModal';
 import { MAX_CHILDREN, childLabel, defaultBirthOrder, nextOrderLabel } from '../lib/children';
 import { EMPTY_FORM, formOf, payloadOf, type ChildForm } from '../lib/childForm';
 import { formatDate } from '../lib/format';
+import { track } from '../lib/analytics';
 
 const VERSION = '2026.12.01';
 const FACTS = facts as Record<string, Fact>;
@@ -95,6 +96,7 @@ export default function Settings() {
 
     if (editing?.mode === 'new') {
       addChild(payload);
+      track('child_add');
       toast('아이를 등록했어요. 이 아이 일정으로 바꿨어요.');
       setEditing(null);
       setForm({ ...form, nickname: payload.nickname });
@@ -311,7 +313,8 @@ export default function Settings() {
                 <div className="set-detail">
                   <p className="tiny">
                     출처 {Object.keys(FACTS).length}건 · 모든 카드에 기준일과 공식 링크가 있어요. 아이 이름·생년월일·완료
-                    체크는 아이별로 나누어 이 기기 브라우저에만 저장되고 서버로 보내지 않아요.
+                    체크는 아이별로 나누어 이 기기 브라우저에만 저장되고 서버로 보내지 않아요. 익명 이용 통계(방문·기능 사용
+                    횟수)만 모아요.
                   </p>
                   <Link to="/about" className="btn btn-ghost btn-sm mt-3" style={{ width: '100%' }}>
                     출처·데이터 정보 보기
