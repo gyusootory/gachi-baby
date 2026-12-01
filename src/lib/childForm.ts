@@ -5,17 +5,21 @@ import { genderOf } from './characters';
  * 아이 정보 입력 폼 — 설정의 '아이 정보'와 홈 아기 아이콘에서 여는 수정 시트가
  * 같은 값·같은 규칙을 쓰도록 한 곳에 모았다.
  */
+/** 거주 지역 — 가나다순, '그 외 지역'만 맨 끝 */
 export const REGIONS = [
-  '남양주시',
-  '서울특별시',
   '경기도(남양주 외)',
-  '인천광역시',
-  '부산광역시',
+  '광주광역시',
+  '남양주시',
   '대구광역시',
   '대전광역시',
-  '광주광역시',
+  '부산광역시',
+  '서울특별시',
+  '인천광역시',
   '그 외 지역',
 ];
+
+/** 새 아이를 등록할 때 처음 골라져 있는 지역 */
+export const DEFAULT_REGION = '서울특별시';
 
 /** 출생 주수 선택 칸 (24~42주) — 온보딩과 아이 정보 입력이 같은 목록을 쓴다 */
 export const BIRTH_WEEKS = Array.from({ length: 19 }, (_, i) => 24 + i);
@@ -40,7 +44,7 @@ export const EMPTY_FORM: ChildForm = {
   birthDate: '',
   isDueDate: true,
   gestWeeks: '40',
-  region: '남양주시',
+  region: DEFAULT_REGION,
   birthOrder: 1,
   gender: 'unknown',
 };

@@ -4,7 +4,7 @@ import { ArrowRight, CalendarDays, ChevronLeft } from 'lucide-react';
 import GenderChips from '../components/GenderChips';
 import { useApp } from '../lib/store';
 import { DateSelect } from '../components/DateSelect';
-import { BIRTH_WEEKS, REGIONS, birthWeekLabel } from '../lib/childForm';
+import { BIRTH_WEEKS, DEFAULT_REGION, REGIONS, birthWeekLabel } from '../lib/childForm';
 import type { Gender } from '../types';
 import { track } from '../lib/analytics';
 
@@ -16,7 +16,7 @@ export default function Onboarding() {
   const [mode, setMode] = useState<'birth' | 'due'>('due');
   const [date, setDate] = useState('');
   const [gestWeeks, setGestWeeks] = useState('40');
-  const [region, setRegion] = useState('남양주시');
+  const [region, setRegion] = useState(DEFAULT_REGION);
   const [birthOrder, setBirthOrder] = useState<1 | 2 | 3>(1);
   const [gender, setGender] = useState<Gender>('unknown');
 

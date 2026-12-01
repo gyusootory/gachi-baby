@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Child } from '../src/types';
-import { EMPTY_FORM, REGIONS, formOf, payloadOf } from '../src/lib/childForm';
+import { DEFAULT_REGION, EMPTY_FORM, REGIONS, formOf, payloadOf } from '../src/lib/childForm';
 import homeSrc from '../src/pages/Home.tsx?raw';
 import settingsSrc from '../src/pages/Settings.tsx?raw';
 import editSheetSrc from '../src/components/ChildEditSheet.tsx?raw';
@@ -82,9 +82,15 @@ describe('v9.1 · 아이 정보 폼 값', () => {
     expect(formOf(rest as Child).gender).toBe('unknown');
   });
 
-  it('지역 목록에는 남양주시가 첫 값으로 있다 — 남양주 지원금 일정이 걸려 있다', () => {
-    expect(REGIONS[0]).toBe('남양주시');
-    expect(REGIONS).toContain('서울특별시');
+  it('지역 목록은 가나다순이고 그 외 지역만 맨 끝, 새 아이 기본값은 서울특별시 (v9.6)', () => {
+    const named = REGIONS.slice(0, -1);
+    expect(named).toEqual([...named].sort((a, b) => a.localeCompare(b, 'ko')));
+    expect(REGIONS.at(-1)).toBe('그 외 지역');
+    // 남양주 지원금 일정이 걸려 있어 목록에는 그대로 있다
+    expect(REGIONS).toContain('남양주시');
+    expect(DEFAULT_REGION).toBe('서울특별시');
+    expect(REGIONS).toContain(DEFAULT_REGION);
+    expect(EMPTY_FORM.region).toBe('서울특별시');
   });
 });
 
