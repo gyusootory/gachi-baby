@@ -308,7 +308,7 @@ describe('v9 · 화면 연결', () => {
 
   it('서비스워커가 v9 키로 캐릭터를 캐시한다', () => {
     // v9.1·v9.2에서 캐시 키를 올렸다 — v9 키가 그대로면 옛 캐릭터 목록이 남는다
-    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-v9\.(1|2|3|4|5)-2026-12-01'/);
+    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-v9\.(1|2|3|4|5|6)-2026-12-01'/);
     expect(swSrc).toContain("url.pathname.startsWith('/characters/')");
     expect(swSrc).not.toContain('gachi-baby-v8-2026-11-30');
   });

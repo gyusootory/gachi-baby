@@ -30,6 +30,7 @@ import registerSrc from '../src/lib/register.ts?raw';
 import onboardingSrc from '../src/pages/Onboarding.tsx?raw';
 import aboutSrc from '../src/pages/About.tsx?raw';
 import adminHtml from '../admin.html?raw';
+import indexHtml from '../index.html?raw';
 import viteSrc from '../vite.config.ts?raw';
 import firebaseSrc from '../firebase.json?raw';
 import sqlSrc from '../supabase/baby_events.sql?raw';
@@ -247,13 +248,19 @@ describe('v9.5 · 관리자 화면 배포 설정', () => {
     expect(adminHtml).toContain('/src/admin/main.ts');
     expect(mainSrc).not.toContain('admin');
   });
+  it('관리자 화면 아이콘은 실서비스와 같은 세트다', () => {
+    for (const icon of ['/favicon-32-v6.png', '/favicon-64-v6.png', '/icon-192-v6.png', '/apple-touch-icon-v6.png']) {
+      expect(adminHtml).toContain(`href="${icon}"`);
+      expect(indexHtml).toContain(`href="${icon}"`);
+    }
+  });
   it('/admin 주소가 관리자 화면으로 이어진다', () => {
     const fb = JSON.parse(firebaseSrc) as { hosting: { rewrites: { source: string; destination: string }[] } };
     expect(fb.hosting.rewrites[0]).toEqual({ source: '/admin', destination: '/admin.html' });
     expect(fb.hosting.rewrites.at(-1)?.source).toBe('**');
   });
   it('서비스워커는 관리자 화면을 캐시하지 않고 캐시 키를 v9.5로 올렸다', () => {
-    expect(swSrc).toContain("const CACHE = 'gachi-baby-v9.5-2026-12-01'");
+    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-v9\.(5|6)-2026-12-01'/);
     expect(swSrc).toContain("url.pathname.startsWith('/admin')");
   });
   it('저장소 표는 기록만 누구나, 조회는 관리자만', () => {
