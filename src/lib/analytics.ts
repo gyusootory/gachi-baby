@@ -6,12 +6,12 @@
  * - 보내지 않는 것: 아이 이름·태명, 생년월일·예정일, 성별, 지역, 출생 순위 등 아이·가족을 알 수 있는 정보
  * - 실제 서비스 주소(https)에서만 보낸다. 내 컴퓨터·미리보기 주소·자동화 브라우저·관리자 제외 기기에서는 보내지 않는다.
  *
- * 저장소는 가치작명소와 같은 Supabase 프로젝트의 `baby_events` 표 (supabase/baby_events.sql).
+ * 저장소는 가치택일과 같은 Supabase 프로젝트(gachi-taekil)의 `baby_events` 표 (supabase/baby_events.sql).
  * 공개 키(publishable)는 브라우저에 노출돼도 되는 키이고, 표는 '기록만 가능 · 조회는 관리자만'으로 잠겨 있다.
  */
 
-export const SUPABASE_URL = 'https://xwlmclwozhhyoomhmwza.supabase.co';
-export const SUPABASE_KEY = 'sb_publishable_sdFWAH6n0I2AGjQ_gVsYyA_k2Sz5oPI';
+export const SUPABASE_URL = 'https://hpwcvfscxeuupkhgzxke.supabase.co';
+export const SUPABASE_KEY = 'sb_publishable_3BJBqMrDaKsKU5GTT2cVBw_tYfezSkb';
 export const EVENTS_TABLE = 'baby_events';
 
 /** 이 기기를 통계에서 뺄 때 쓰는 표시 (관리자 화면의 '이 기기 제외' 버튼) */

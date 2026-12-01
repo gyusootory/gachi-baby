@@ -29,7 +29,7 @@ import {
 
 /**
  * 가치육아 관리자 화면 (/admin)
- * 가치작명소 관리자와 같은 구조: Supabase 로그인 → baby_events 조회 → 브라우저에서 계산해 그린다.
+ * 가치작명소·가치택일 관리자와 같은 구조: Supabase 로그인 → baby_events 조회 → 브라우저에서 계산해 그린다.
  */
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;

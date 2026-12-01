@@ -111,12 +111,12 @@ tests/*.test.ts        214개 테스트 (engine·v6·v6.1·v7·v8·v9·v9.1·v9.
 
 ## 관리자 통계 (v9.5)
 
-가치작명소 관리자와 같은 구조입니다. 앱이 Supabase `baby_events` 표에 익명 기록을 한 줄씩 남기고, `/admin`에서 관리자 로그인 후 브라우저가 계산해 보여 줍니다.
+가치작명소·가치택일 관리자와 같은 구조입니다. 앱이 Supabase `baby_events` 표에 익명 기록을 한 줄씩 남기고, `/admin`에서 관리자 로그인 후 브라우저가 계산해 보여 줍니다.
 
 **처음 한 번만 설정**
-1. 가치작명소가 쓰는 Supabase 프로젝트 → **SQL Editor**에 `supabase/baby_events.sql` 전체를 붙여넣습니다.
-2. 맨 아래 `admin@example.com`을 가치작명소 관리자 이메일로 바꾸고 **Run**.
-3. `https://gachi-baby.web.app/admin`에서 가치작명소 관리자와 같은 계정으로 로그인합니다.
+1. 가치택일이 쓰는 Supabase 프로젝트(gachi-taekil) → **SQL Editor**에 `supabase/baby_events.sql` 전체를 붙여넣습니다.
+2. 맨 아래 `admin@example.com`을 관리자 이메일로 바꾸고 **Run**.
+3. `https://gachi-baby.web.app/admin`에서 가치택일 관리자와 같은 계정으로 로그인합니다.
 
 - 설정 전에도 `/admin?demo`로 예시 데이터 화면을 볼 수 있습니다.
 - 관리자 화면 아래 **‘이 기기의 방문은 통계에서 빼기’**를 누르면 내 휴대폰·PC 방문이 섞이지 않습니다.
