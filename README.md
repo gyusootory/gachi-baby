@@ -7,7 +7,7 @@
 - 라이브: https://gachi-baby.web.app
 - 스택: React 18 + Vite + TypeScript + Tailwind CSS v4
 - 데이터: 정적 JSON 번들(서버 DB 없음), 기기 localStorage 저장
-- 테스트: Vitest 214개 · 10개 파일 (날짜 엔진·상태·정렬·캘린더 그리드·캘린더 파일·데이터 무결성·다자녀 마이그레이션·캐릭터 매핑·아이 정보 폼·부모의 역할 53단계·앱 아이콘/공유 이미지·관리자 통계)
+- 테스트: Vitest 223개 · 11개 파일 (날짜 엔진·상태·정렬·캘린더 그리드·캘린더 파일·데이터 무결성·다자녀 마이그레이션·캐릭터 매핑·아이 정보 폼·부모의 역할 53단계·앱 아이콘/공유 이미지·관리자 통계·검색 가이드 페이지)
 - 관리자: https://gachi-baby.web.app/admin (방문자·순 방문자·주 사용 기능·유입 경로 통계)
 
 ## 핵심 기능
@@ -106,7 +106,7 @@ src/components/        카드·상세 모달·위젯 모달·아이 정보 시�
 src/lib/analytics.ts   익명 이용 통계 수집 (개인정보 없음)
 src/admin/             관리자 화면 (admin.html → main.ts · stats.ts 계산)
 supabase/baby_events.sql  통계 표 만들기 SQL
-tests/*.test.ts        214개 테스트 (engine·v6·v6.1·v7·v8·v9·v9.1·v9.2·v9.4·v9.5)
+tests/*.test.ts        223개 테스트 (engine·v6·v6.1·v7·v8·v9·v9.1·v9.2·v9.4·v9.5·v9.7)
 ```
 
 ## 관리자 통계 (v9.5)
@@ -123,3 +123,10 @@ tests/*.test.ts        214개 테스트 (engine·v6·v6.1·v7·v8·v9·v9.1·v9.
 - 실제 주소(https)에서만 기록합니다. 로컬 개발·Firebase 미리보기 주소·자동화 브라우저·관리자 화면은 기록하지 않습니다.
 - 기록 종류를 늘릴 때는 `src/lib/analytics.ts`의 `EVENT_LABEL`에 이름표를 함께 추가합니다.
 
+
+## 검색 노출 SEO·GEO (v9.7)
+
+- `public/robots.txt`·`public/sitemap.xml` — 모든 봇 허용, 관리자 화면 제외
+- 정적 가이드 `public/guide.html`·`benefits.html`·`vaccines.html`·`faq.html` (+`guide.css`) — 앱 번들 없이 바로 읽히는 HTML. 수치는 `data/facts.json` 기준
+- `index.html` — canonical, 구글 서치콘솔 인증, 네이버 인증 자리(주석), SoftwareApplication·FAQPage JSON-LD, `<noscript>` 요약
+- 서비스워커는 `*.html`(index 제외)·`.xml`·`.txt`·`.css`를 가로채지 않는다

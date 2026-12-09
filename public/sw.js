@@ -1,4 +1,6 @@
 // 가치육아 오프라인 캐시 — 네트워크 우선, 실패하면 캐시
+// v9.7: 검색용 정적 가이드(guide·benefits·vaccines·faq.html)와 robots.txt·sitemap.xml을 추가했다 —
+//       이 파일들은 서비스워커가 가로채지 않고 항상 서버에서 그대로 받는다.
 // v9.6: 관리자 화면 아이콘을 실서비스와 같은 세트(-v6)로 맞추고, 거주 지역 목록을 가나다순·기본값 서울특별시로 바꿨다.
 // v9.5: 관리자 화면(/admin) 추가 — 관리자 화면은 캐시하지 않고, 앱 껍데기(index.html) 자리에 섞이지 않게 한다.
 // v9.4: 앱 아이콘·파비콘·공유 이미지를 3D 클레이 캐릭터로 바꿨다(-v6 아이콘, og-image-v7) —
@@ -8,7 +10,7 @@
 // v9.2: 시기별 상세 시트에 '이 시기 부모의 역할' 카드를 더했다.
 // v9.1: 홈 동그란 아기 아이콘을 누르면 아이 정보 수정 시트가 열린다.
 // v9: 시기별 3D 클레이 캐릭터 83종(public/characters) — 한 번 본 캐릭터는 오프라인에서도 그대로 보인다.
-const CACHE = 'gachi-baby-v9.6-2026-12-01';
+const CACHE = 'gachi-baby-v9.7-2026-12-01';
 const SHELL = [
   '/',
   '/index.html',
@@ -33,7 +35,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      // 지금 쓰는 v9.6 키만 남기고 이전 버전 캐시는 모두 지운다
+      // 지금 쓰는 v9.7 키만 남기고 이전 버전 캐시는 모두 지운다
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
@@ -46,6 +48,9 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   // 관리자 화면은 서비스워커를 거치지 않는다 (항상 최신 · 앱 캐시와 분리)
   if (url.pathname.startsWith('/admin')) return;
+  // 검색용 정적 파일(가이드 *.html, robots.txt, sitemap.xml, guide.css)도 거치지 않는다 —
+  // 앱 껍데기(index.html) 캐시에 섞이거나 SPA 화면으로 바뀌지 않게
+  if (/\.(html|xml|txt|css)$/.test(url.pathname) && url.pathname !== '/index.html') return;
 
   if (req.mode === 'navigate') {
     event.respondWith(
