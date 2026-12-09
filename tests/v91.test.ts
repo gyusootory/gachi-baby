@@ -161,7 +161,7 @@ describe('v9.1 · 아이 정보 수정 시트', () => {
 describe('v9.1 · 서비스워커', () => {
   it('캐시 키를 v9.1 이후로 올려 옛 홈 화면이 남지 않게 한다', () => {
     // v9.2에서 부모의 역할 카드가 붙으며 다시 올렸다 — v9.1 캐시가 남아 있으면 안 된다.
-    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-v9\.(1|2|3|4|5|6|7)-2026-12-01'/);
+    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-v9\.(1|2|3|4|5|6|7|7\.1)-2026-12-01'/);
     expect(swSrc).not.toContain("'gachi-baby-v9-2026-12-01'");
     expect(swSrc).toContain("url.pathname.startsWith('/characters/')");
   });

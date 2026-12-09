@@ -1,4 +1,5 @@
 // 가치육아 오프라인 캐시 — 네트워크 우선, 실패하면 캐시
+// v9.7.1: 네이버 서치어드바이저 인증 태그 추가.
 // v9.7: 검색용 정적 가이드(guide·benefits·vaccines·faq.html)와 robots.txt·sitemap.xml을 추가했다 —
 //       이 파일들은 서비스워커가 가로채지 않고 항상 서버에서 그대로 받는다.
 // v9.6: 관리자 화면 아이콘을 실서비스와 같은 세트(-v6)로 맞추고, 거주 지역 목록을 가나다순·기본값 서울특별시로 바꿨다.
@@ -10,7 +11,7 @@
 // v9.2: 시기별 상세 시트에 '이 시기 부모의 역할' 카드를 더했다.
 // v9.1: 홈 동그란 아기 아이콘을 누르면 아이 정보 수정 시트가 열린다.
 // v9: 시기별 3D 클레이 캐릭터 83종(public/characters) — 한 번 본 캐릭터는 오프라인에서도 그대로 보인다.
-const CACHE = 'gachi-baby-v9.7-2026-12-01';
+const CACHE = 'gachi-baby-v9.7.1-2026-12-01';
 const SHELL = [
   '/',
   '/index.html',
@@ -35,7 +36,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      // 지금 쓰는 v9.7 키만 남기고 이전 버전 캐시는 모두 지운다
+      // 지금 쓰는 v9.7.1 키만 남기고 이전 버전 캐시는 모두 지운다
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );

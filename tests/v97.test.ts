@@ -71,7 +71,7 @@ describe('v9.7 검색 노출(SEO·GEO)', () => {
   it('index.html: canonical·구글 인증·네이버 자리·FAQPage·noscript 요약', () => {
     expect(indexSrc).toContain(`<link rel="canonical" href="${BASE}" />`);
     expect(indexSrc).toContain('google-site-verification');
-    expect(indexSrc).toContain('naver-site-verification');
+    expect(indexSrc).toContain('<meta name="naver-site-verification" content="a16841bcbe341f07275bc0ed1e59d2421be1043d" />');
     const types = jsonLd(indexSrc).map((x) => x['@type']);
     expect(types).toContain('SoftwareApplication');
     expect(types).toContain('FAQPage');
@@ -81,7 +81,7 @@ describe('v9.7 검색 노출(SEO·GEO)', () => {
   });
 
   it('서비스워커는 가이드·robots·sitemap을 가로채지 않고, 캐시 키는 v9.7', () => {
-    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-v9\.7-2026-12-01'/);
+    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-v9\.7\.1-2026-12-01'/);
     const skip = /\.(html|xml|txt|css)$/;
     for (const p of ['/guide.html', '/faq.html', '/robots.txt', '/sitemap.xml', '/guide.css']) expect(skip.test(p)).toBe(true);
     expect(swSrc).toContain("/\\.(html|xml|txt|css)$/.test(url.pathname) && url.pathname !== '/index.html'");
