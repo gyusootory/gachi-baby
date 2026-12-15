@@ -50,23 +50,30 @@ const SERI: Child = {
 };
 
 describe('임신 주차 계산', () => {
-  it('예정일 2027-02-02 · 오늘 2026-11-30 → 임신 31주차(30주 6일), 64일 남음', () => {
+  it('예정일 2027-02-02 · 오늘 2026-11-30 → 임신 30주 6일, 64일 남음', () => {
     const r = prenatalWeek('2027-02-02', TODAY);
     expect(r.daysLeft).toBe(64);
-    expect(r.week).toBe(31);
+    expect(r.week).toBe(30);
     expect(r.daysInto).toBe(6);
   });
 
-  it('예정일 당일은 40주차 0일', () => {
+  it('예정일 당일은 40주 0일', () => {
     const r = prenatalWeek('2026-12-08', '2026-12-08');
     expect(r.week).toBe(40);
     expect(r.daysInto).toBe(0);
     expect(r.daysLeft).toBe(0);
   });
 
-  it('예정일 하루 전은 40주차 6일, 일주일 전은 39주차 0일', () => {
-    expect(prenatalWeek('2026-12-08', '2026-12-07')).toMatchObject({ week: 40, daysInto: 6 });
+  it('예정일 하루 전은 39주 6일, 일주일 전은 39주 0일', () => {
+    expect(prenatalWeek('2026-12-08', '2026-12-07')).toMatchObject({ week: 39, daysInto: 6 });
     expect(prenatalWeek('2026-12-08', '2026-12-01')).toMatchObject({ week: 39, daysInto: 0 });
+  });
+
+  it('예정일 2027-02-01: 12-14는 33주 0일, 12-15는 33주 1일 (주가 바뀌는 날 하루 어긋나지 않음)', () => {
+    expect(prenatalWeek('2027-02-01', '2026-12-14')).toMatchObject({ week: 33, daysInto: 0, daysLeft: 49 });
+    expect(prenatalWeek('2027-02-01', '2026-12-15')).toMatchObject({ week: 33, daysInto: 1, daysLeft: 48 });
+    expect(prenatalWeek('2027-02-01', '2026-12-20')).toMatchObject({ week: 33, daysInto: 6 });
+    expect(prenatalWeek('2027-02-01', '2026-12-21')).toMatchObject({ week: 34, daysInto: 0 });
   });
 
   it('4~42주 밖은 4·42로 잘라 낸다', () => {
@@ -165,14 +172,14 @@ describe('출산 후 데이터 (0개월~만 7세)', () => {
 });
 
 describe('아이별 시기 스냅샷', () => {
-  it('토리(출산 전) → 임신 31주차 · 양배추 · 41.1cm · 1.5kg', () => {
+  it('토리(출산 전) → 임신 30주 6일 · 양상추 · 39.9cm', () => {
     const g = growthSnapshot(TORI, TODAY);
     expect(g.kind).toBe('prenatal');
-    expect(g.title).toBe('임신 31주차');
-    expect(g.tag).toBe('양배추만 해요');
-    expect(g.metrics).toBe('약 41.1cm · 1.5kg');
-    expect(g.rows[2]).toEqual({ k: '비교', v: '양배추' });
-    expect(g.next?.label).toBe('임신 32주차');
+    expect(g.title).toBe('임신 30주 6일');
+    expect(g.tag).toBe('양상추만 해요');
+    expect(g.metrics).toMatch(/^약 39\.9cm · /);
+    expect(g.rows[2]).toEqual({ k: '비교', v: '양상추' });
+    expect(g.next?.label).toBe('임신 31주');
     expect(g.source).toContain('아이사랑');
   });
 
@@ -265,6 +272,6 @@ describe('화면 연결', () => {
 
   it('서비스워커 캐시 키가 v8 이후로 올라가 있다', () => {
     // v9(시기별 3D 클레이 캐릭터), v9.1(아기 아이콘 → 아이 정보 수정), v9.2(부모의 역할)에서 다시 올렸다.
-    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-v(8|9|9\.1|9\.2|9\.3|9\.4|9\.5|9\.6|9\.7|9\.7\.1)-2026-/);
+    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-v(8|9|9\.1|9\.2|9\.3|9\.4|9\.5|9\.6|9\.7|9\.7\.1|9\.7\.2)-2026-/);
   });
 });

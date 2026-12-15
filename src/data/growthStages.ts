@@ -750,7 +750,7 @@ export const POSTNATAL: PostnatalStage[] = [
 
 export interface GrowthSnapshot {
   kind: 'prenatal' | 'postnatal';
-  /** 기간 — '임신 31주차' · '생후 30개월' */
+  /** 기간 — '임신 30주 6일' · '생후 30개월' */
   title: string;
   /** 짧은 별명 — '양배추만 해요' · '질문이 시작돼요' */
   tag: string;
@@ -785,8 +785,8 @@ export function prenatalWeek(
   const daysLeft = diffDays(todayISO, dueISO);
   const daysSinceLMP = 280 - daysLeft;
   return {
-    // 임신 40주 = 예정일. 주차는 40 - 남은 주(올림 없이) — 예정일 64일 전이면 31주차
-    week: clampWeek(40 - Math.floor(daysLeft / 7)),
+    // 병원·산모수첩과 같은 '꽉 채운 주 + 일' 표기 — 예정일 당일 40주 0일, 64일 전이면 30주 6일
+    week: clampWeek(Math.floor(daysSinceLMP / 7)),
     daysInto: ((daysSinceLMP % 7) + 7) % 7,
     daysLeft,
   };
@@ -832,13 +832,13 @@ export function growthSnapshot(child: Child, todayISO: string): GrowthSnapshot {
   const dueISO = child.dueDate || child.birthDate;
 
   if (child.birthDate > todayISO) {
-    const { week, daysLeft } = prenatalWeek(dueISO, todayISO);
+    const { week, daysInto, daysLeft } = prenatalWeek(dueISO, todayISO);
     const stage = prenatalStageFor(week);
     const nextWeek = PRENATAL.find((s) => s.week === stage.week + 1);
     const dday = daysLeft >= 0 ? `예정일까지 ${daysLeft}일` : `예정일에서 ${-daysLeft}일 지났어요`;
     return {
       kind: 'prenatal',
-      title: `임신 ${stage.week}주차`,
+      title: `임신 ${week}주 ${daysInto}일`,
       tag: stage.tag,
       metrics: `약 ${lengthText(stage.lengthCm)} · ${weightText(stage.weightG)}`,
       line: stage.line,
@@ -852,7 +852,7 @@ export function growthSnapshot(child: Child, todayISO: string): GrowthSnapshot {
         { k: '남은 날', v: dday },
       ],
       next: nextWeek
-        ? { label: `임신 ${nextWeek.week}주차`, line: nextWeek.line }
+        ? { label: `임신 ${nextWeek.week}주`, line: nextWeek.line }
         : { label: '출산', line: '이제 만나요.' },
       note: '주수별 평균값이에요. 아기마다 다르고, 초음파로 잰 우리 아기 수치가 가장 정확해요.',
       source: PRENATAL_SOURCE,
