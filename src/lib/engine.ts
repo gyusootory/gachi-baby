@@ -1,5 +1,5 @@
 import type { Child, EventSeed, Phase, ResolvedEvent, Status } from '../types';
-import { diffDays, resolve } from './date';
+import { ageInMonths, diffDays, resolve } from './date';
 
 export function getStatus(fromISO: string, toISO: string, today: string, done: boolean): Status {
   if (done) return 'done';
@@ -153,7 +153,8 @@ export function whyNow(e: ResolvedEvent): string {
 export function monthGroups(events: ResolvedEvent[], birthDate: string): Map<number, ResolvedEvent[]> {
   const map = new Map<number, ResolvedEvent[]>();
   for (const e of events) {
-    const months = ageMonthsOf(e.fromISO, birthDate);
+    // 나이 계산(ageInMonths)과 같은 기준 — 1/31생의 2/28은 생후 1개월이다
+    const months = ageInMonths(birthDate, e.fromISO);
     const key = Math.max(0, months);
     if (!map.has(key)) map.set(key, []);
     map.get(key)!.push(e);
@@ -161,10 +162,3 @@ export function monthGroups(events: ResolvedEvent[], birthDate: string): Map<num
   return map;
 }
 
-function ageMonthsOf(iso: string, birthISO: string): number {
-  const [by, bm, bd] = birthISO.split('-').map(Number);
-  const [y, m, d] = iso.split('-').map(Number);
-  let months = (y - by) * 12 + (m - bm);
-  if (d < bd) months -= 1;
-  return months;
-}

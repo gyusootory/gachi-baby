@@ -191,7 +191,7 @@ export default function Home() {
           <div className="hero-top">
             <div className="hero-main">
               <p className="hero-eyebrow">
-                {child.isDueDate ? '출생을 기다리는 중' : '오늘도 잘 자라고 있어요'}
+                {child.birthDate > today ? '출생을 기다리는 중' : '오늘도 잘 자라고 있어요'}
               </p>
               <p className="hero-big num">{age.big}</p>
               <p className="hero-meta">{age.meta}</p>

@@ -872,7 +872,11 @@ export function growthSnapshot(child: Child, todayISO: string): GrowthSnapshot {
       : months >= 36
         ? `만 ${Math.floor(months / 12)}세${months % 12 ? ` ${months % 12}개월` : ''}`
         : `생후 ${months}개월`;
-  const correctedNote = corrected ? ` · 교정 ${ageInMonths(corrected, todayISO)}개월 기준` : '';
+  const correctedNote = !corrected
+    ? ''
+    : corrected > todayISO
+      ? ` · 원래 예정일까지 ${diffDays(todayISO, corrected)}일`
+      : ` · 교정 ${ageInMonths(corrected, todayISO)}개월 기준`;
 
   return {
     kind: 'postnatal',

@@ -184,7 +184,7 @@ export default function Settings() {
                         {isActive && <span className="kid-order-tag">보는 중</span>}
                       </span>
                       <span className="tiny num">
-                        {kid.isDueDate ? '출생예정 ' : ''}
+                        {kid.isDueDate && kid.birthDate > today ? '출생예정 ' : ''}
                         {formatDate(kid.birthDate)} · 완료 {done}개
                       </span>
                     </span>
