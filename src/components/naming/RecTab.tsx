@@ -1,3 +1,4 @@
+import { fromNamingParent, toNamingParent, updateParent, useFamily } from '../../lib/familyProfile';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Naming as N, type Surname } from '../../lib/naming';
 import {
@@ -21,7 +22,7 @@ import {
 } from '../../lib/naming/logic';
 import { track } from '../../lib/analytics';
 import { NameCard } from './NameCard';
-import { BirthFields, Check, Pager, ParentFields, SajuBox, SurnameField, emptyParent, type ParentInput } from './parts';
+import { BirthFields, Check, Pager, ParentFields, SajuBox, SurnameField, type ParentInput } from './parts';
 import type { CardActions } from './actions';
 
 const PAGE = 5;
@@ -60,8 +61,12 @@ export function RecTab({
   const [hangCh, setHangCh] = useState('');
   const [allowOne, setAllowOne] = useState(false);
   const [useParent, setUseParent] = useState(false);
-  const [dad, setDad] = useState<ParentInput>(emptyParent);
-  const [mom, setMom] = useState<ParentInput>(emptyParent);
+  // 부모 정보는 가족 정보(설정·길일찾기와 같은 곳)에서 읽고 쓴다
+  const fam = useFamily();
+  const dad = toNamingParent(fam.dad);
+  const mom = toNamingParent(fam.mom);
+  const setDad = (p: ParentInput) => updateParent('dad', fromNamingParent(p));
+  const setMom = (p: ParentInput) => updateParent('mom', fromNamingParent(p));
   const [cond, setCond] = useState<Cond>({ first: '', last: '', style: 'pop', feels: [] });
   const [condOpen, setCondOpen] = useState(false);
 

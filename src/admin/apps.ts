@@ -1,3 +1,4 @@
+import { NAMING_SUPABASE_KEY, NAMING_SUPABASE_URL } from '../lib/naming/remote';
 import eventsData from '../../data/events.json';
 import { EVENTS_TABLE, EVENT_LABEL, PAGE_LABEL, SUPABASE_KEY, SUPABASE_URL } from '../lib/analytics';
 import {
@@ -36,8 +37,8 @@ export const PROJECTS: Record<ProjectId, Project> = {
   naming: {
     id: 'naming',
     name: '가치작명소 저장소',
-    url: 'https://xwlmclwozhhyoomhmwza.supabase.co',
-    key: 'sb_publishable_sdFWAH6n0I2AGjQ_gVsYyA_k2Sz5oPI',
+    url: NAMING_SUPABASE_URL,
+    key: NAMING_SUPABASE_KEY,
     ssKey: 'gachi-baby-admin-naming',
   },
 };

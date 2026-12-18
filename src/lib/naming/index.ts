@@ -3,6 +3,8 @@
  * 한자 사전은 크기가 커서 작명 화면에 들어갈 때만 따로 내려받는다(별도 청크).
  * 모든 계산은 기기 안에서 하고, 이름·생년월일은 어디로도 보내지 않는다.
  */
+import { KEYS } from '../storageKeys';
+import { NAMING_SUPABASE_KEY, NAMING_SUPABASE_URL } from './remote';
 import engineSrc from './vendor/engine.js?raw';
 import lunarSrc from '../lucky-day/vendor/lunar.js?raw';
 
@@ -110,12 +112,60 @@ type SurRow = [string, string, number[], El[]];
 let surnames: Surname[] | null = null;
 let extLoaded = false;
 
+// ---------- 관리자가 추가한 한자(가치작명소 hanja_extra) ----------
+/** [한자, 음, 뜻, 획수, 자원오행, 부수, 풀이, 인명용(1)] */
+export type HanjaRow = [string, string, string, number, El, number, string, number?];
+export interface ExtraRow {
+  ch: string;
+  eum: string;
+  hun: string;
+  strokes: number;
+  elem: El;
+  radical?: number;
+  meaning?: string | null;
+  notice?: boolean;
+  created_at?: string;
+}
+let coreRows: HanjaRow[] = [];
+let extraRows: ExtraRow[] = [];
+const EXTRA_CACHE = KEYS.namingExtra;
+function readExtraCache(): ExtraRow[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(EXTRA_CACHE) || '[]');
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
+}
+/**
+ * 원본 mergeExtra 그대로: 없는 (한자, 음)이면 새 행(인명용 확인됨)을 더하고,
+ * 이미 있으면 관리자가 더한 뜻을 '·'로 이어 붙인다(같은 뜻은 두 번 붙이지 않음).
+ */
+export function mergeExtraInto(rows: HanjaRow[], extra: ExtraRow[]): HanjaRow[] {
+  extra.forEach((r) => {
+    if (!r || !r.ch || !r.eum) return;
+    const h = rows.find((x) => x[0] === r.ch && x[1] === r.eum);
+    if (!h) rows.push([r.ch, r.eum, r.hun, +r.strokes, r.elem, +(r.radical ?? 0) || 0, r.meaning || r.hun, 1]);
+    else if (r.hun && !h[2].split('·').includes(r.hun)) h[2] = `${h[2]}·${r.hun}`;
+  });
+  return rows;
+}
+function mergeExtraRows(extra: ExtraRow[]) {
+  if (!extra.length) return;
+  extraRows = extra;
+  mergeExtraInto(coreRows, extra);
+}
+export const extraList = () => extraRows;
+
+
 /** 기본 한자(엄선 575자)·성씨 사전 — 별도 청크로 받아 엔진에 색인 */
 export async function loadCore(): Promise<Surname[]> {
   if (surnames) return surnames;
   const mod = await import('./data/core.json');
   const data = (mod.default ?? mod) as unknown as { hanja: unknown[]; surnames: SurRow[] };
-  Naming.index(data.hanja);
+  coreRows = data.hanja.slice() as HanjaRow[];
+  mergeExtraRows(readExtraCache());
+  Naming.index(coreRows);
   surnames = data.surnames.map(([ko, hanja, strokes, els]) => ({ ko, hanja, strokes, els }));
   return surnames;
 }
@@ -128,3 +178,31 @@ export async function loadExt(): Promise<void> {
   extLoaded = true;
 }
 export const extReady = () => extLoaded;
+
+
+/**
+ * 관리자가 추가한 한자를 받아 합친다(실서비스 https에서만). 실패하면 조용히 넘어간다.
+ * 받은 목록은 이 기기에 캐시해 두고 다음에 인터넷이 없어도 쓴다. 새로 합쳤으면 true.
+ */
+export async function fetchExtra(): Promise<boolean> {
+  if (typeof location === 'undefined' || location.protocol !== 'https:' || /claude|anthropic|localhost/.test(location.hostname)) return false;
+  try {
+    const r = await fetch(
+      `${NAMING_SUPABASE_URL}/rest/v1/hanja_extra?select=ch,eum,hun,strokes,elem,radical,meaning,notice,created_at&order=created_at.asc`,
+      { headers: { apikey: NAMING_SUPABASE_KEY } }
+    );
+    if (!r.ok) return false;
+    const rows = (await r.json()) as unknown;
+    if (!Array.isArray(rows)) return false;
+    try {
+      localStorage.setItem(EXTRA_CACHE, JSON.stringify(rows));
+    } catch {
+      /* 캐시를 못 해도 이번에는 쓴다 */
+    }
+    mergeExtraRows(rows as ExtraRow[]);
+    Naming.index(coreRows);
+    return true;
+  } catch {
+    return false;
+  }
+}

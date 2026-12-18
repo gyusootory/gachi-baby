@@ -4,6 +4,7 @@ import { isErr, josa, makePool, readBirth, sajuOf, type BirthInput, type Gender 
 import { track } from '../../lib/analytics';
 import { NameCard } from './NameCard';
 import { BirthFields, HanjaPick, SajuBox, SurnameField, emptyBirth } from './parts';
+import { ReportLink } from './NamingExtras';
 import type { CardActions } from './actions';
 
 const yearNow = new Date().getFullYear();
@@ -160,6 +161,12 @@ export function MineTab({
         {err && (
           <p className="nm-err" role="alert">
             {err}
+            {err.includes('데이터에 없는 글자') && (
+              <>
+                {' '}
+                <ReportLink where="compare" />
+              </>
+            )}
           </p>
         )}
         <button type="button" className="btn btn-primary mt-4" onClick={submit}>

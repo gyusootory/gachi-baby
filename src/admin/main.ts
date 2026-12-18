@@ -151,6 +151,26 @@ async function fetchRows(a: AppDef, fromDay: string): Promise<StatRow[]> {
   return rows;
 }
 
+/**
+ * 가치육아 안의 '아기 작명'에서 보낸 없는 한자 제보·의견은 baby_events(가치택일 저장소)에 쌓인다.
+ * 가치작명소 화면에서 함께 보이도록 그 두 종류만 더 읽어 온다. 로그인 전이면 조용히 건너뛴다.
+ */
+async function fetchBabyNamingRows(fromDay: string): Promise<StatRow[]> {
+  const p = PROJECTS[APPS.baby.project];
+  const t = await token(p).catch(() => null);
+  if (!t) return [];
+  const since = encodeURIComponent(kstStartIso(fromDay));
+  const q = `${p.url}/rest/v1/${APPS.baby.table}?select=created_at,event,visitor,session,device,app_mode,referrer,meta&event=in.(hanja_report,feedback)&created_at=gte.${since}&order=created_at.asc&limit=5000`;
+  try {
+    const r = await fetch(q, { headers: { apikey: p.key, Authorization: 'Bearer ' + t } });
+    if (!r.ok) return [];
+    const rows = (await r.json()) as StatRow[];
+    return rows.map((x) => ({ ...x, meta: { ...(x.meta ?? {}), via: 'baby' } }));
+  } catch {
+    return [];
+  }
+}
+
 /** 가치작명소 저장소의 관리용 표(hanja_extra · report_done) 읽고 쓰기 */
 async function api<T = unknown>(path: string, opt: RequestInit = {}): Promise<T | null> {
   const p = PROJECTS.naming;
@@ -532,7 +552,7 @@ function renderFeedback() {
         .map(
           (r) => `<div class="fb-item"><div class="fb-meta"><span class="num">${esc(f.format(new Date(r.created_at)))}</span><span>${r.device === 'mobile' ? '휴대폰' : 'PC'}</span>${
             r.meta?.tab ? `<span>${esc(NAMING_TAB[String(r.meta.tab)] ?? r.meta.tab)} 화면에서</span>` : ''
-          }${Date.parse(r.created_at) > recent3 ? '<span class="badge-new">NEW</span>' : ''}</div><p class="fb-msg">${esc(r.meta?.msg)}</p></div>`
+          }${r.meta?.via === 'baby' ? '<span>가치육아 앱</span>' : ''}${Date.parse(r.created_at) > recent3 ? '<span class="badge-new">NEW</span>' : ''}</div><p class="fb-msg">${esc(r.meta?.msg)}</p></div>`
         )
         .join('')
     : '<p class="empty">이 기간에 들어온 의견이 없어요.</p>';
@@ -914,6 +934,10 @@ async function load() {
   const prevR = previousRange(state.from, state.to);
   try {
     const all = state.demo ? a.demo(prevR.from, state.to) : await fetchRows(a, prevR.from);
+    if (a.id === 'naming' && !state.demo) {
+      const extra = await fetchBabyNamingRows(prevR.from);
+      if (extra.length) all.push(...extra), all.sort((x, y) => (x.created_at < y.created_at ? -1 : 1));
+    }
     if (a.id === 'naming') await loadNamingExtras();
     if (seq !== state.seq) return;
     state.rows = inRange(all, state.from, state.to);

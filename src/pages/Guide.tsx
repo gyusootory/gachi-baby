@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ExternalLink, RotateCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../lib/store';
+import { ScrollHint } from '../components/ScrollHint';
 import { track } from '../lib/analytics';
 import { todayISO } from '../lib/date';
 import { formatDate } from '../lib/format';
@@ -74,16 +75,18 @@ export default function Guide() {
       </header>
       <main className="page" style={{ paddingTop: 0 }}>
         {cats.length > 0 && (
-          <div className="mod-tabs" role="group" aria-label="분류">
-            <button type="button" className="mod-tab" aria-pressed={cat === null} onClick={() => setCat(null)}>
-              전체
-            </button>
-            {cats.map((c) => (
-              <button key={c.id} type="button" className="mod-tab" aria-pressed={cat === c.id} onClick={() => setCat(c.id)}>
-                {c.name}
+          <ScrollHint>
+            <div className="mod-tabs" role="group" aria-label="분류">
+              <button type="button" className="mod-tab" aria-pressed={cat === null} onClick={() => setCat(null)}>
+                전체
               </button>
-            ))}
-          </div>
+              {cats.map((c) => (
+                <button key={c.id} type="button" className="mod-tab" aria-pressed={cat === c.id} onClick={() => setCat(c.id)}>
+                  {c.name}
+                </button>
+              ))}
+            </div>
+          </ScrollHint>
         )}
 
         {state.kind === 'loading' && (

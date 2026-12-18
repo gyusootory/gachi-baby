@@ -61,6 +61,28 @@ function BottomNav() {
   );
 }
 
+/**
+ * 길일찾기·작명은 가족 공유 링크(/lucky-day?r=…)·투표 링크로 아이 프로필이 없는 휴대폰에서도 열린다.
+ * 저장소를 읽을 때까지만 기다리고, 프로필이 없으면 위에 '시작하기' 안내만 붙인다.
+ */
+function PublicModule({ children }: { children: React.ReactNode }) {
+  const { child, ready } = useApp();
+  if (!ready) return <ModuleFallback />;
+  return (
+    <>
+      {!child && (
+        <div className="public-start" role="note">
+          <span>아이 정보를 넣으면 0~7세 지원금·접종·행정 일정도 챙겨 드려요</span>
+          <Link to="/" className="btn btn-secondary btn-sm">
+            가치육아 시작하기
+          </Link>
+        </div>
+      )}
+      {children}
+    </>
+  );
+}
+
 function RequireChild({ children }: { children: React.ReactNode }) {
   const { child, ready } = useApp();
   if (!ready) {
@@ -144,21 +166,21 @@ function Layout() {
         <Route
           path="/lucky-day"
           element={
-            <RequireChild>
+            <PublicModule>
               <Suspense fallback={<ModuleFallback />}>
                 <LuckyDay key={activeChildId ?? 'none'} />
               </Suspense>
-            </RequireChild>
+            </PublicModule>
           }
         />
         <Route
           path="/naming"
           element={
-            <RequireChild>
+            <PublicModule>
               <Suspense fallback={<ModuleFallback />}>
                 <Naming key={activeChildId ?? 'none'} />
               </Suspense>
-            </RequireChild>
+            </PublicModule>
           }
         />
         <Route

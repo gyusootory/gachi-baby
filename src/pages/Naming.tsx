@@ -1,10 +1,13 @@
+import { KEYS } from '../lib/storageKeys';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { RotateCw } from 'lucide-react';
+import { MessageSquare, RotateCw, Share2 } from 'lucide-react';
 import { useApp } from '../lib/store';
 import { useToast } from '../lib/toast';
 import { formatDate } from '../lib/format';
 import { todayISO } from '../lib/date';
-import { loadCore, type Surname } from '../lib/naming';
+import { fetchExtra, loadCore, type Surname } from '../lib/naming';
+import { shareWith, SHARE_URL } from '../lib/share';
+import { FeedbackModal, NamingNotice, ReportModal, useReportOpener, type ReportSeed } from '../components/naming/NamingExtras';
 import type { BirthInput, Gender } from '../lib/naming/logic';
 import { RecTab } from '../components/naming/RecTab';
 import { FindTab } from '../components/naming/FindTab';
@@ -22,7 +25,7 @@ import '../styles/naming.css';
  * 이름 추천 · 한자 찾기 · 이름 비교 · 저장(가족 투표) 4개 탭.
  * 아이 프로필(성별·생일)은 읽기만 하고, 입력값·저장한 이름은 이 기기에만 둔다.
  */
-const INPUT_KEY = 'gachi-baby:naming';
+const INPUT_KEY = KEYS.naming;
 type Tab = 'rec' | 'find' | 'mine' | 'saved';
 const TABS: { key: Tab; ic: string; label: string }[] = [
   { key: 'rec', ic: '名', label: '이름 추천' },
@@ -55,10 +58,24 @@ export default function Naming() {
       .then((s) => {
         setSurnames(s);
         setLoad('ready');
+        // 관리자가 더한 한자를 받아 합친 뒤 다시 그린다(실패하면 캐시·기본 사전 그대로)
+        fetchExtra().then((ok) => ok && setRev((n) => n + 1));
       })
       .catch(() => setLoad('error'));
   }, []);
   useEffect(fetchCore, [fetchCore]);
+  const [rev, setRev] = useState(0);
+  const [report, setReport] = useState<ReportSeed | null>(null);
+  const [feedback, setFeedback] = useState(false);
+  useReportOpener(setReport);
+  const shareApp = async () => {
+    const out = await shareWith({
+      title: '가치육아 아기 작명',
+      text: '사주·오행·수리까지 따져 아기 이름을 추천하고 비교해 주는 가치육아 작명 기능이에요.',
+      url: `${SHARE_URL}/naming?utm_source=share`,
+    });
+    if (out === 'copied') toast('링크를 복사했어요 · 카톡에 붙여넣기 하세요');
+  };
 
   const [tab, setTab] = useState<Tab>('rec');
   const [sur, setSurRaw] = useState(readSur);
@@ -96,6 +113,14 @@ export default function Naming() {
           <p className="eyebrow">가치작명소</p>
           <h1>아기 작명</h1>
         </div>
+        <div className="appbar-actions nm-headbtns">
+          <button type="button" className="icon-btn" aria-label="의견 남기기" onClick={() => setFeedback(true)}>
+            <MessageSquare size={20} />
+          </button>
+          <button type="button" className="icon-btn" aria-label="아기 작명 공유하기" onClick={shareApp}>
+            <Share2 size={20} />
+          </button>
+        </div>
       </header>
       <main className="page nm-page" style={{ paddingTop: 0 }}>
         {load === 'loading' && (
@@ -117,6 +142,7 @@ export default function Naming() {
 
         {load === 'ready' && (
           <>
+            <NamingNotice rev={rev} />
             <nav className="nm-tabs" role="tablist" aria-label="작명 기능">
               {TABS.map((t) => (
                 <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => go(t.key)}>
@@ -173,9 +199,17 @@ export default function Naming() {
             {tab === 'saved' && <SavedTab api={api} act={act} preset={votePreset} toast={toast} />}
 
             <NamingGuide />
+            <p className="mod-note" style={{ textAlign: 'center' }}>
+              찾는 한자가 없나요?{' '}
+              <button type="button" className="nm-linkbtn" onClick={() => setReport({ where: tab })}>
+                없는 한자 제보하기
+              </button>
+            </p>
           </>
         )}
       </main>
+      {report && <ReportModal seed={report} onClose={() => setReport(null)} toast={toast} />}
+      {feedback && <FeedbackModal tab={tab} onClose={() => setFeedback(false)} toast={toast} />}
     </>
   );
 }

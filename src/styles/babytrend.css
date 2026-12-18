@@ -800,3 +800,71 @@
     font-size: 9.5px;
   }
 }
+
+/* ===== 14. 공유·투표 링크로 들어온 가족(아이 프로필 없음)에게 시작 안내 ===== */
+.public-start {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 10px 16px 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--brand-weak);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* 설정 > 가족 정보 */
+.fam-card {
+  margin-top: 14px;
+  display: grid;
+  gap: 12px;
+}
+.fam-head {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.fam-head h2 {
+  font-size: 16px;
+  margin: 0 0 2px;
+}
+.fam-head .tiny,
+.fam-role .tiny,
+.fam-time .tiny {
+  color: var(--text-weak);
+  line-height: 1.55;
+}
+.fam-role {
+  display: grid;
+  gap: 6px;
+}
+.fam-person {
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.fam-person-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.fam-clear {
+  border: 0;
+  background: none;
+  color: var(--text-weak);
+  font-size: 12.5px;
+  font-weight: 600;
+  min-height: 32px;
+}
+.fam-row .select {
+  width: 100%;
+}
+.fam-time {
+  display: grid;
+  gap: 6px;
+}

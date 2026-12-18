@@ -131,7 +131,6 @@ export interface ParentInput {
   time: string;
   cal: Cal;
 }
-export const emptyParent = (): ParentInput => ({ date: '', time: '', cal: 'solar' });
 export function ParentFields({
   on,
   onToggle,

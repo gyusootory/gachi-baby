@@ -1,10 +1,12 @@
+import { fromNamingParent, toNamingParent, updateParent, useFamily } from '../../lib/familyProfile';
 import { useMemo, useState } from 'react';
 import { Naming as N, extReady, loadExt, type Surname } from '../../lib/naming';
 import { famKey, familyFit, isErr, josa, readBirth, readParents, sajuOf, type BirthInput, type Item } from '../../lib/naming/logic';
 import { track } from '../../lib/analytics';
 import { NameCard } from './NameCard';
-import { BirthFields, Check, ElTag, InfoToggle, ParentFields, SajuBox, SurnameField, emptyParent, type ParentInput } from './parts';
+import { BirthFields, Check, ElTag, InfoToggle, ParentFields, SajuBox, SurnameField, type ParentInput } from './parts';
 import type { CardActions } from './actions';
+import { ReportLink } from './NamingExtras';
 
 const yearNow = new Date().getFullYear();
 
@@ -28,8 +30,12 @@ export function FindTab({
   const [birth, setBirth] = useState<BirthInput>(initBirth);
   const [useExt, setUseExt] = useState(false);
   const [useParent, setUseParent] = useState(false);
-  const [dad, setDad] = useState<ParentInput>(emptyParent);
-  const [mom, setMom] = useState<ParentInput>(emptyParent);
+  // 부모 정보는 가족 정보(설정·길일찾기와 같은 곳)에서 읽고 쓴다
+  const fam = useFamily();
+  const dad = toNamingParent(fam.dad);
+  const mom = toNamingParent(fam.mom);
+  const setDad = (p: ParentInput) => updateParent('dad', fromNamingParent(p));
+  const setMom = (p: ParentInput) => updateParent('mom', fromNamingParent(p));
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [parentErr, setParentErr] = useState('');
@@ -187,7 +193,11 @@ export function FindTab({
                       <small>{h.ext ? '사전 뜻' : h.mean}</small>
                     </li>
                   ))}
-                  {!all.length && <li className="nm-muted">데이터에 없는 음입니다</li>}
+                  {!all.length && (
+                    <li className="nm-muted">
+                      데이터에 없는 음입니다 · <ReportLink eum={s} where="find" />
+                    </li>
+                  )}
                   {more.length > 40 && <li className="nm-muted">외 {more.length - 40}자 (위 결과에는 모두 반영)</li>}
                 </ul>
               </div>

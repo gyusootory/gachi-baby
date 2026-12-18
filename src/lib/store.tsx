@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import type { Cat, Child, ChildProfile, Checks, Prefs } from '../types';
 import { CAT_ORDER } from './format';
+import { clearAppData } from './storageKeys';
+import { reloadFamily } from './familyProfile';
 import {
   MAX_CHILDREN,
   makeProfile,
@@ -196,6 +198,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       reset: () => {
         localStorage.removeItem(KEY);
         localStorage.removeItem(BACKUP_KEY);
+        // 가족 정보·길일찾기·작명·캐시까지 모두 지운다(익명 통계 키는 남김)
+        clearAppData();
+        reloadFamily();
         setState(DEFAULT);
       },
     };

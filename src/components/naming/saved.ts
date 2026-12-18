@@ -1,11 +1,12 @@
+import { KEYS } from '../../lib/storageKeys';
 import { useCallback, useEffect, useState } from 'react';
 import { Naming as N, type El, type Evaluation, type Given, type SajuLite, type Surname } from '../../lib/naming';
 import { cardText, reading, type FamilyFit } from '../../lib/naming/logic';
 
 /** 저장한 이름 — 이 기기·브라우저에만 보관 (가치작명소 'gachi-saved'와 같은 구조) */
-export const SAVED_KEY = 'gachi-baby:naming-saved';
-export const POLL_KEY = 'gachi-baby:naming-polls';
-const OLD_FAV_KEY = 'gachi-baby:naming-fav';
+export const SAVED_KEY = KEYS.namingSaved;
+export const POLL_KEY = KEYS.namingPolls;
+const OLD_FAV_KEY = KEYS.namingFavLegacy;
 
 export type From = 'rec' | 'find' | 'mine';
 export interface SavedName {

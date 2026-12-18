@@ -36,6 +36,8 @@ export const EVENT_LABEL = {
   widget_open: '위젯 안내 열기',
   install: '홈 화면 설치',
   module_use: '길일·작명·가이드 사용',
+  hanja_report: '없는 한자 제보',
+  feedback: '의견 남기기',
 } as const;
 export type TrackEvent = keyof typeof EVENT_LABEL;
 
@@ -230,4 +232,31 @@ export function initAnalytics() {
 /** 기능 사용 한 번 기록 */
 export function track(event: TrackEvent, meta?: Meta) {
   send(event, meta);
+}
+
+/**
+ * 사용자가 직접 보내는 글(없는 한자 제보·의견) — 통계 끄기와 상관없이 보내고, 성공했는지 돌려준다.
+ * 이름·생년월일은 담지 않는다. 실서비스(https)가 아니면 보내지 않고 false.
+ */
+export async function sendMessage(event: 'hanja_report' | 'feedback', meta: Meta): Promise<boolean> {
+  if (typeof window === 'undefined' || !isTrackableUrl(location.href)) return false;
+  const body = JSON.stringify({
+    event,
+    visitor: ctx?.visitor ?? storageGet('local', VISITOR_KEY) ?? 'anon',
+    session: ctx?.session ?? storageGet('session', SESSION_KEY) ?? 'anon',
+    device: ctx?.device ?? (/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'mobile' : 'desktop'),
+    app_mode: ctx?.appMode ?? 'web',
+    referrer: null,
+    meta,
+  });
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/${EVENTS_TABLE}`, {
+      method: 'POST',
+      body,
+      headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    });
+    return r.ok;
+  } catch {
+    return false;
+  }
 }
