@@ -249,7 +249,7 @@ describe('v9.5 · 관리자 화면 배포 설정', () => {
     expect(mainSrc).not.toContain('admin');
   });
   it('관리자 화면 아이콘은 실서비스와 같은 세트다', () => {
-    for (const icon of ['/favicon-32-v6.png', '/favicon-64-v6.png', '/icon-192-v6.png', '/apple-touch-icon-v6.png']) {
+    for (const icon of ['/favicon-32-v7.png', '/favicon-64-v7.png', '/icon-192-v7.png', '/apple-touch-icon-v7.png']) {
       expect(adminHtml).toContain(`href="${icon}"`);
       expect(indexHtml).toContain(`href="${icon}"`);
     }

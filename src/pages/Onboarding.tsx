@@ -41,7 +41,7 @@ export default function Onboarding() {
     <div className="onboard">
       <div className="flex items-center justify-between">
         <div className="brand">
-          <img className="logo" src="/icon-192-v6.png" alt="" width={34} height={34} />
+          <img className="logo" src="/icon-192-v7.png" alt="" width={34} height={34} />
           가치육아
         </div>
         {step > 0 && (

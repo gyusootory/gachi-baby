@@ -24,7 +24,7 @@ import { EMPTY_FORM, formOf, payloadOf, type ChildForm } from '../lib/childForm'
 import { formatDate } from '../lib/format';
 import { track } from '../lib/analytics';
 
-const VERSION = '2026.12.01';
+const VERSION = '2026.12.18';
 const FACTS = facts as Record<string, Fact>;
 
 type Editing = { mode: 'edit'; id: string } | { mode: 'new' } | null;

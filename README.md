@@ -7,13 +7,15 @@
 - 라이브: https://gachi-baby.web.app
 - 스택: React 18 + Vite + TypeScript + Tailwind CSS v4
 - 데이터: 정적 JSON 번들(서버 DB 없음), 기기 localStorage 저장
-- 테스트: Vitest 228개 · 12개 파일 (날짜 엔진·상태·정렬·캘린더 그리드·캘린더 파일·데이터 무결성·다자녀 마이그레이션·캐릭터 매핑·아이 정보 폼·부모의 역할 53단계·앱 아이콘/공유 이미지·관리자 통계·검색 가이드 페이지·전 기간 전수 점검)
+- 테스트: Vitest 262개 · 13개 파일 (가치 패밀리 v10 · 날짜 엔진·상태·정렬·캘린더 그리드·캘린더 파일·데이터 무결성·다자녀 마이그레이션·캐릭터 매핑·아이 정보 폼·부모의 역할 53단계·앱 아이콘/공유 이미지·관리자 통계·검색 가이드 페이지·전 기간 전수 점검)
 - 관리자: https://gachi-baby.web.app/admin (방문자·순 방문자·주 사용 기능·유입 경로 통계)
 
 ## 핵심 기능
 
 | 기능 | 설명 |
 |---|---|
+| 가치 패밀리 (v10) | 하단 4탭(홈·길일찾기·작명·가이드) + 홈 4열 런처. 길일찾기(가치택일 엔진 오프라인 이식: 출산(제왕절개)·결혼·이사·개업·계약), 아기 작명(가치작명소 엔진·한자 사전은 별도 청크), 육아 가이드(베이비트렌드 글, 10분 캐시·오프라인 안내·sanitize). 프로필은 읽기만, 예정일 반영은 확인 버튼으로만 |
+| 베이비트렌드 톤 (v10) | `src/styles/babytrend.css` — 크림 `#FAF7F1`·파인그린 `#1E5349`·테라코타 `#C4603F`, 다크 `#12211D`, 제목 서체 경기천년제목체 |
 | 3스텝 온보딩 | 태명(선택) → 생년월일/출생예정일 → 출생 주수·지역·출생 순위(선택) |
 | 다자녀 (v7) | 첫째·둘째·셋째… 한 기기에 여러 아이 등록, 상단 칩으로 원탭 전환, 아이마다 완료 체크·캘린더 파일 따로 |
 | 시기별 성장 (v8) | 임신 주차별(4~42주)·월령·연령별 평균 크기와 발육 스토리텔링, 홈 시기 카드→상세 시트 |
@@ -77,7 +79,7 @@ GitHub이 그대로 읽어 실행하며, 블록 YAML로 바꾸고 싶다면 웹 
 
 - `tsconfig.json`에 `noUnusedLocals`·`noUnusedParameters`가 켜져 있어, 쓰지 않는 변수·import는 `npm run build`에서 막힙니다.
 - 시기별 그림은 `public/characters`의 3D 클레이 캐릭터만 씁니다. v8의 코드 드로잉 아이콘(`BabyStageIcon`)은 v9에서 걷어냈습니다.
-- 앱 아이콘(`icon-*-v6.png`·`apple-touch-icon-v6.png`·`favicon-*-v6.png`)과 공유 이미지(`og-image-v7.png`)도 같은 3D 캐릭터(`boy_12m.webp`)를 합성해 만듭니다(v9.4). 온보딩 로고도 `icon-192-v6.png`를 그대로 씁니다. 그림을 바꿀 때는 파일명 버전을 올리고 `index.html`·`manifest.webmanifest`·`public/sw.js`를 함께 고칩니다.
+- 앱 아이콘(`icon-*-v7.png`·`apple-touch-icon-v7.png`·`favicon-*-v7.png`)과 공유 이미지(`og-image-v8.png`)는 크림 배경 + 3D 캐릭터(`boy_12m`)로 만듭니다(v10). 생성 스크립트는 `scripts/brand/`에 있습니다: `cutout.py`(드라이브 2048px 원본 → `source/boy_12m_cutout.webp`) → `make_icons.py`(아이콘 6종) · `shot_home.mjs`(새 홈 화면 캡처, `vite preview` 필요) → `make_og.mjs`(`og-image.html`을 1200×630으로 촬영). 온보딩 로고도 `icon-192-v7.png`를 씁니다. 그림을 바꿀 때는 파일명 버전을 올리고 `index.html`·`admin.html`·`manifest.webmanifest`·`public/sw.js`·정적 가이드 4장을 함께 고칩니다.
 - 화면에 쓰지 않는 데이터 필드는 두지 않습니다. 시기 카드 문구는 `tag`·`line`·`story`·`points`·`parentRole`에만 있습니다.
 - 완료 체크는 `src/lib/useToggleCheck.ts` 하나를 홈·타임라인·캘린더·상세 시트가 함께 씁니다(문구·저장 규칙이 갈라지지 않게).
 - 날짜 입력은 `DateSelect`(`년·월·일` 세 칸) 하나만 씁니다. 온보딩·설정·아이 정보 시트가 같은 부품을 씁니다.
@@ -106,7 +108,7 @@ src/components/        카드·상세 모달·위젯 모달·아이 정보 시�
 src/lib/analytics.ts   익명 이용 통계 수집 (개인정보 없음)
 src/admin/             관리자 화면 (admin.html → main.ts · stats.ts 계산)
 supabase/baby_events.sql  통계 표 만들기 SQL
-tests/*.test.ts        228개 테스트 (engine·v6·v6.1·v7·v8·v9·v9.1·v9.2·v9.4·v9.5·v9.7·audit)
+tests/*.test.ts        262개 테스트 (engine·v6·v6.1·v7·v8·v9·v9.1·v9.2·v9.4·v9.5·v9.7·v10·audit)
 ```
 
 ## 관리자 통계 (v9.5)

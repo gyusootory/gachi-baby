@@ -77,10 +77,10 @@ describe('v6 · 카테고리 색 (요구 5)', () => {
   it('4개 카테고리가 서로 다른 토스풍 색을 쓴다', () => {
     const colors = CAT_ORDER.map((c) => CAT_COLOR[c]);
     expect(new Set(colors).size).toBe(4);
-    expect(CAT_COLOR.ADM).toBe('#3182F6');
-    expect(CAT_COLOR.BEN).toBe('#00B368');
-    expect(CAT_COLOR.HEA).toBe('#F04452');
-    expect(CAT_COLOR.CAR).toBe('#7C5CFF');
+    expect(CAT_COLOR.ADM).toBe('#5F8394'); // v10: 베이비트렌드 팔레트
+    expect(CAT_COLOR.BEN).toBe('#72926A');
+    expect(CAT_COLOR.HEA).toBe('#C4603F');
+    expect(CAT_COLOR.CAR).toBe('#A8813F');
   });
 
   it('모든 일정이 4개 카테고리 중 하나에 속하고 이름이 있다', () => {

@@ -58,12 +58,12 @@ export function asOfLabel(iso: string): string {
 
 export const CAT_ORDER: Cat[] = ['BEN', 'ADM', 'HEA', 'CAR'];
 
-/** 4개 카테고리 색 — 카드 왼쪽 세로 막대·배지·달력 점이 모두 이 색을 쓴다 */
+/** 4개 카테고리 색(v10 베이비트렌드: 세이지·슬레이트·테라코타·골드) — 위젯 등 CSS 밖에서 쓰는 값. 화면은 .cat-* 클래스 */
 export const CAT_COLOR: Record<Cat, string> = {
-  BEN: '#00B368',
-  ADM: '#3182F6',
-  HEA: '#F04452',
-  CAR: '#7C5CFF',
+  BEN: '#72926A',
+  ADM: '#5F8394',
+  HEA: '#C4603F',
+  CAR: '#A8813F',
 };
 
 export const CAT_LABEL: Record<Cat, string> = {

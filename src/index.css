@@ -6,86 +6,86 @@
    ========================================================= */
 
 :root {
-  --bg: #f2f4f6;
+  --bg: #faf7f1;
   --card: #ffffff;
-  --text: #191f28;
-  --text-sub: #6b7684;
-  --text-weak: #8b95a1;
-  --line: #eaedf1;
-  --line-strong: #dde1e6;
-  --brand: #3182f6;
-  --brand-deep: #1b64da;
-  --brand-weak: #e8f3ff;
-  --ok: #12b76a;
-  --ok-weak: #e7f8f0;
-  --warn: #f79009;
-  --warn-weak: #fff4e5;
-  --warn-ink: #b45309;
-  --danger: #f04438;
-  --danger-weak: #fdecea;
+  --text: #1d1b17;
+  --text-sub: #55504a;
+  --text-weak: #6e685f;
+  --line: #e6dfd2;
+  --line-strong: #ddd3c2;
+  --brand: #1e5349;
+  --brand-deep: #143c34;
+  --brand-weak: #e6efeb;
+  --ok: #3f7355;
+  --ok-weak: #e4eee6;
+  --warn: #a8802f;
+  --warn-weak: #f6eedb;
+  --warn-ink: #7e5f2c;
+  --danger: #ab4529;
+  --danger-weak: #f8e5dc;
   /* 카테고리 팔레트 — 카드 왼쪽 막대(CAT_COLOR)와 필터 칩이 같은 색을 쓴다.
      --cat-*-ink: 밝은 틴트 위 글씨 · --cat-*-fill: 선택된 칩의 채움 · --cat-*-on: 채움 위 글씨 */
-  --cat-ben: #00b368;
-  --cat-ben-ink: #00764d;
-  --cat-ben-fill: #00875a;
+  --cat-ben: #72926a;
+  --cat-ben-ink: #46603f;
+  --cat-ben-fill: #4f6e46;
   --cat-ben-on: #ffffff;
-  --cat-adm: #3182f6;
-  --cat-adm-ink: #1a63d8;
-  --cat-adm-fill: #1a6feb;
+  --cat-adm: #5f8394;
+  --cat-adm-ink: #36586a;
+  --cat-adm-fill: #3f6273;
   --cat-adm-on: #ffffff;
-  --cat-hea: #f04452;
-  --cat-hea-ink: #c92537;
-  --cat-hea-fill: #dc2f40;
+  --cat-hea: #c4603f;
+  --cat-hea-ink: #a44d2c;
+  --cat-hea-fill: #b0563a;
   --cat-hea-on: #ffffff;
-  --cat-car: #7c5cff;
-  --cat-car-ink: #5a3ce0;
-  --cat-car-fill: #6446e8;
+  --cat-car: #a8813f;
+  --cat-car-ink: #7e5f2c;
+  --cat-car-fill: #8c6b33;
   --cat-car-on: #ffffff;
-  --radius: 22px;
-  --shadow: 0 1px 2px rgba(17, 24, 39, 0.04), 0 10px 26px rgba(17, 24, 39, 0.055);
-  --shadow-soft: 0 1px 2px rgba(17, 24, 39, 0.04);
+  --radius: 20px;
+  --shadow: 0 2px 6px rgba(29, 27, 23, 0.05), 0 18px 36px -22px rgba(29, 27, 23, 0.28);
+  --shadow-soft: 0 1px 2px rgba(29, 27, 23, 0.04);
   --font: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
     'Malgun Gothic', system-ui, sans-serif;
   color-scheme: light;
 }
 
 [data-theme='dark'] {
-  --bg: #101114;
-  --card: #1b1c21;
-  --text: #f2f4f6;
-  --text-sub: #9aa3ad;
-  --text-weak: #6b7684;
-  --line: #282a31;
-  --line-strong: #34373f;
-  --brand: #4c9aff;
-  --brand-deep: #3182f6;
-  --brand-weak: #16233a;
-  --ok: #3ddc97;
-  --ok-weak: #14291f;
-  --warn: #ffb547;
-  --warn-weak: #2a2113;
-  --warn-ink: #ffb547;
-  --danger: #ff6b60;
-  --danger-weak: #2b1917;
+  --bg: #12211d;
+  --card: #1a2b26;
+  --text: #f4f2ec;
+  --text-sub: #b2beb8;
+  --text-weak: #8d9a94;
+  --line: rgba(226, 240, 234, 0.14);
+  --line-strong: rgba(226, 240, 234, 0.24);
+  --brand: #74c7ac;
+  --brand-deep: #9fe0c9;
+  --brand-weak: #1c3a33;
+  --ok: #74cf9f;
+  --ok-weak: #16291f;
+  --warn: #e0bc7d;
+  --warn-weak: #2b2418;
+  --warn-ink: #ebcb96;
+  --danger: #f0997f;
+  --danger-weak: #331f18;
   /* 다크에서는 밝은 카테고리 색을 채움으로 쓰고 그 위 글씨를 어둡게 */
-  --cat-ben: #3ddc97;
-  --cat-ben-ink: #3ddc97;
-  --cat-ben-fill: #3ddc97;
-  --cat-ben-on: #0e1116;
-  --cat-adm: #4c9aff;
-  --cat-adm-ink: #4c9aff;
-  --cat-adm-fill: #4c9aff;
-  --cat-adm-on: #0e1116;
-  --cat-hea: #ff8a80;
-  --cat-hea-ink: #ff8a80;
-  --cat-hea-fill: #ff8a80;
-  --cat-hea-on: #0e1116;
-  --cat-car: #b3a0ff;
-  --cat-car-ink: #b3a0ff;
-  --cat-car-fill: #b3a0ff;
-  --cat-car-on: #0e1116;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 26px rgba(0, 0, 0, 0.32);
-  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --cat-ben: #9ac394;
+  --cat-ben-ink: #9ac394;
+  --cat-ben-fill: #9ac394;
+  --cat-ben-on: #12211d;
+  --cat-adm: #94bccd;
+  --cat-adm-ink: #94bccd;
+  --cat-adm-fill: #94bccd;
+  --cat-adm-on: #12211d;
+  --cat-hea: #f0926a;
+  --cat-hea-ink: #f0926a;
+  --cat-hea-fill: #f0926a;
+  --cat-hea-on: #12211d;
+  --cat-car: #dcbc7c;
+  --cat-car-ink: #dcbc7c;
+  --cat-car-fill: #dcbc7c;
+  --cat-car-on: #12211d;
+  --shadow: 0 2px 6px rgba(0, 0, 0, 0.45), 0 18px 36px -22px rgba(0, 0, 0, 0.6);
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.35);
   color-scheme: dark;
 }
 
@@ -378,7 +378,7 @@ textarea {
 .btn-primary {
   background: var(--brand);
   color: #fff;
-  box-shadow: 0 6px 16px rgba(49, 130, 246, 0.22);
+  box-shadow: 0 6px 16px rgba(30, 83, 73, 0.22);
 }
 
 .btn-primary:active {
@@ -1603,7 +1603,7 @@ textarea {
 .input:focus,
 .select:focus {
   border-color: var(--brand);
-  box-shadow: 0 0 0 3px rgba(49, 130, 246, 0.16);
+  box-shadow: 0 0 0 3px rgba(30, 83, 73, 0.16);
 }
 
 .segmented {
@@ -1677,7 +1677,7 @@ textarea {
   height: 34px;
   border-radius: 11px;
   display: block;
-  box-shadow: 0 6px 14px rgba(49, 130, 246, 0.28);
+  box-shadow: 0 6px 14px rgba(30, 83, 73, 0.28);
 }
 
 .steps {

@@ -1,0 +1,74 @@
+<!doctype html>
+<!--
+  가치육아 공유(OG) 이미지 원본 — 1200×630 고정 (마스터 프롬프트 6-4)
+  make_og.mjs가 이 파일을 열어 그대로 찍어 public/og-image-v8.png로 저장한다.
+  폰 목업 안 화면: source/home-shot.jpg (shot_home.mjs로 찍은 실제 새 홈 화면)
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<style>
+  @font-face {
+    font-family: 'GyeonggiTitle';
+    src: url('../../public/fonts/GyeonggiTitle-Medium.woff2') format('woff2');
+    font-weight: 400 900;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    font-family: 'Pretendard Variable', Pretendard, sans-serif;
+    color: #1d1b17;
+    background:
+      radial-gradient(520px 420px at 100% 0%, rgba(196, 96, 63, 0.10), transparent 70%),
+      radial-gradient(560px 440px at 0% 100%, rgba(30, 83, 73, 0.10), transparent 70%),
+      linear-gradient(135deg, #fdfaf4, #f1e8da);
+    position: relative;
+  }
+  .left { position: absolute; left: 72px; top: 74px; width: 640px; }
+  .badge {
+    display: inline-block; padding: 10px 22px; border-radius: 999px;
+    background: #fbf1e9; border: 1.5px solid #efd8c9;
+    color: #a44d2c; font-size: 26px; font-weight: 700; letter-spacing: -0.2px;
+  }
+  h1 {
+    font-family: 'GyeonggiTitle', 'Pretendard Variable', sans-serif;
+    font-weight: 700; font-size: 108px; line-height: 1.08; letter-spacing: -2px;
+    margin-top: 26px; color: #1d1b17;
+  }
+  .sub { margin-top: 14px; font-size: 40px; font-weight: 700; color: #1e5349; letter-spacing: -0.6px; }
+  .line3 { margin-top: 12px; font-size: 30px; font-weight: 500; color: #55504a; letter-spacing: -0.3px; }
+  .chips { display: flex; gap: 10px; margin-top: 28px; flex-wrap: nowrap; }
+  .chip { padding: 9px 18px; border-radius: 999px; font-size: 24px; font-weight: 700; white-space: nowrap; }
+  .url { position: absolute; left: 72px; bottom: 44px; font-size: 26px; font-weight: 600; color: #6e685f; letter-spacing: 0.2px; }
+
+  .phone {
+    position: absolute; left: 676px; top: 34px; width: 384px; height: 680px; padding-top: 30px;
+    border: 8px solid #143c34; border-radius: 44px; background: #faf7f1; overflow: hidden;
+    box-shadow: 0 30px 60px -20px rgba(20, 60, 52, 0.35), 0 10px 24px rgba(20, 60, 52, 0.12);
+  }
+  .phone img { width: 100%; display: block; }
+  .notch { position: absolute; left: 50%; top: 8px; width: 84px; height: 22px; margin-left: -42px; background: #143c34; border-radius: 12px; }
+  .baby { position: absolute; left: 1012px; top: 372px; height: 222px; filter: drop-shadow(0 14px 14px rgba(30, 83, 73, 0.18)); }
+  .dot { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: #c4603f; left: 1118px; top: 84px; }
+</style>
+</head>
+<body>
+  <div class="left">
+    <span class="badge">무료 육아 타임라인</span>
+    <h1>가치육아</h1>
+    <p class="sub">우리 아이 날짜로, 잊지 않게</p>
+    <p class="line3">0~7세 지원금 · 접종 · 육아 타임라인</p>
+    <div class="chips">
+      <span class="chip" style="color:#46603f;background:#e4eee6">지원금</span>
+      <span class="chip" style="color:#a44d2c;background:#f8e9e1">건강·접종</span>
+      <span class="chip" style="color:#36586a;background:#e6efeb">행정</span>
+      <span class="chip" style="color:#7e5f2c;background:#f6eedb">보육·발달</span>
+    </div>
+  </div>
+  <div class="url">gachi-baby.web.app</div>
+  <div class="phone"><img src="source/home-shot.jpg" alt="" /><span class="notch"></span></div>
+  <img class="baby" src="source/boy_12m_cutout.webp" alt="" />
+  <span class="dot"></span>
+</body>
+</html>

@@ -23,7 +23,39 @@ const SRC: Record<string, string> = {
   'src/components/AppHub.tsx': hubSrc,
   'src/lib/guideFeed.ts': feedSrc,
 };
+import mainSrc from '../src/main.tsx?raw';
+import btCss from '../src/styles/babytrend.css?raw';
+import indexHtml from '../index.html?raw';
+import adminHtml from '../admin.html?raw';
+import manifestSrc from '../public/manifest.webmanifest?raw';
+import swSrc from '../public/sw.js?raw';
+import guideCss from '../public/guide.css?raw';
+import guideHtml from '../public/guide.html?raw';
+import benefitsHtml from '../public/benefits.html?raw';
+import vaccinesHtml from '../public/vaccines.html?raw';
+import faqHtml from '../public/faq.html?raw';
+import onboardingSrc from '../src/pages/Onboarding.tsx?raw';
+import indexCss from '../src/index.css?raw';
+import v3Css from '../src/styles/v3.css?raw';
+import formatSrc from '../src/lib/format.ts?raw';
+import adminCss from '../src/admin/admin.css?raw';
+
 const read = (p: string) => SRC[p];
+const GUIDES: Record<string, string> = { guide: guideHtml, benefits: benefitsHtml, vaccines: vaccinesHtml, faq: faqHtml };
+
+// public 폴더는 Vite가 복사만 하므로 Node 파일 API로 읽는다(v94와 같은 방식)
+const FS_MODULE = 'node:fs';
+const fs = (await import(/* @vite-ignore */ FS_MODULE)) as {
+  readdirSync(path: URL): string[];
+  readFileSync(path: URL): Uint8Array;
+  statSync(path: URL): { size: number };
+};
+const PUBLIC = new URL('../public/', import.meta.url);
+const pngHeader = (name: string) => {
+  const b = fs.readFileSync(new URL(name, PUBLIC));
+  const u32 = (i: number) => ((b[i] << 24) | (b[i + 1] << 16) | (b[i + 2] << 8) | b[i + 3]) >>> 0;
+  return { png: String.fromCharCode(b[1], b[2], b[3]), w: u32(16), h: u32(20), colorType: b[25] };
+};
 /** 주석을 뺀 소스(화면 문구 검사용) */
 const code = (p: string) => read(p).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
 
@@ -43,6 +75,7 @@ describe('v10 구조: 4탭 · 가치 패밀리 허브', () => {
   });
   it('허브는 일정·길일·작명·가이드 4개, 분석 화면 이름표도 있다', () => {
     expect(HUB_APPS.map((a) => a.to)).toEqual(['/timeline', '/lucky-day', '/naming', '/guide']);
+    expect(HUB_APPS.map((a) => a.name)).toEqual(['일정·지원금', '길일찾기', '아기 작명', '육아 가이드']);
     for (const r of ['/lucky-day', '/naming', '/guide']) expect(PAGE_LABEL[r]).toBeTruthy();
   });
   it("화면 문구에 '택일'이 나오지 않는다", () => {
@@ -141,5 +174,90 @@ describe('육아 가이드', () => {
     for (const t of ["'script'", "'style'", "'iframe'", "'object'"]) expect(feed).toContain(t);
     expect(feed).toContain("u.protocol === 'https:' || u.protocol === 'http:'");
     expect(read('src/pages/Guide.tsx')).toContain('rel="noreferrer noopener"');
+  });
+});
+
+describe('v10 톤: 베이비트렌드 토큰', () => {
+  /** 선택자 블록 하나의 변수 값 */
+  const block = (sel: string) => {
+    const i = btCss.indexOf(sel + ' {');
+    expect(i, sel).toBeGreaterThanOrEqual(0);
+    return btCss.slice(i, btCss.indexOf('}', i));
+  };
+  it('라이트 핵심 토큰', () => {
+    const b = block(':root');
+    const want: Record<string, string> = {
+      '--bg': '#faf7f1', '--bg-2': '#f3ede2', '--card': '#ffffff', '--text': '#1d1b17', '--text-sub': '#55504a',
+      '--text-weak': '#6e685f', '--line': '#e6dfd2', '--brand': '#1e5349', '--brand-deep': '#143c34', '--brand-weak': '#e6efeb',
+      '--accent': '#c4603f', '--accent-weak': '#f8e9e1', '--accent-ink': '#a44d2c', '--accent-fill': '#b0563a',
+    };
+    for (const [k, v] of Object.entries(want)) expect(b, k).toMatch(new RegExp(`${k}: ${v};`));
+  });
+  it('다크 핵심 토큰', () => {
+    const b = block("[data-theme='dark']");
+    const want: Record<string, string> = {
+      '--bg': '#12211d', '--bg-2': '#0d1a17', '--card': '#1a2b26', '--text': '#f4f2ec', '--brand': '#74c7ac', '--accent': '#f0926a',
+    };
+    for (const [k, v] of Object.entries(want)) expect(b, k).toMatch(new RegExp(`${k}: ${v};`));
+  });
+  it('main.tsx에서 babytrend.css가 마지막 CSS import', () => {
+    const css = [...mainSrc.matchAll(/^import '(.+\.css)';/gm)].map((m) => m[1]);
+    expect(css.at(-1)).toBe('./styles/babytrend.css');
+  });
+  it('정적 가이드 토큰(guide.css)과 HTML 5장의 theme-color', () => {
+    expect(guideCss).toContain(':root{--bg:#faf7f1;--card:#fff;--ink:#1d1b17;--sub:#55504a;--mute:#6e685f;--line:#e6dfd2;--blue:#1e5349;--blue-soft:#e6efeb;--warn:#ab4529}');
+    expect(guideCss).toContain('--bg:#12211d;--card:#1a2b26;');
+    for (const [name, html] of Object.entries({ index: indexHtml, admin: adminHtml, ...GUIDES }))
+      expect(html, name).toMatch(/<meta name="theme-color" content="#FAF7F1"/);
+    expect(indexHtml).toContain('media="(prefers-color-scheme: dark)" content="#12211D"');
+    const m = JSON.parse(manifestSrc) as { background_color: string; theme_color: string };
+    expect([m.background_color, m.theme_color]).toEqual(['#FAF7F1', '#FAF7F1']);
+  });
+  it('화면에 쓰는 코드에 옛 파란색이 없다', () => {
+    const OLD = /#(3182f6|6aabff|4c9aff|9ecbff|dce9fb|dbe9fd|e2edfb|e5eefa|e8f3ff|f5faff|1b64da|9db4d2|77bdfd|3471f1)\b/i;
+    for (const [name, src] of Object.entries({ indexHtml, adminHtml, guideCss, btCss, indexCss, v3Css, formatSrc, adminCss, ...SRC })) {
+      expect(src, name).not.toMatch(OLD);
+      expect(src, name).not.toMatch(/49,\s*130,\s*246|49 130 246/); // 옛 브랜드 파랑의 rgba 표기
+    }
+  });
+});
+
+describe('v10 아이콘·공유 이미지', () => {
+  const SIZES: Record<string, [number, number]> = {
+    'favicon-32-v7.png': [32, 32], 'favicon-64-v7.png': [64, 64], 'icon-192-v7.png': [192, 192], 'icon-512-v7.png': [512, 512],
+    'icon-maskable-512-v7.png': [512, 512], 'apple-touch-icon-v7.png': [180, 180], 'og-image-v8.png': [1200, 630],
+  };
+  it.each(Object.entries(SIZES))('%s: 정해진 크기 · 알파 없는 RGB PNG', (name, [w, h]) => {
+    const p = pngHeader(name);
+    expect(p).toEqual({ png: 'PNG', w, h, colorType: 2 }); // colorType 2 = RGB(알파 없음)
+  });
+  it('공유 이미지는 1MB 이하', () => {
+    expect(fs.statSync(new URL('og-image-v8.png', PUBLIC)).size).toBeLessThan(1024 * 1024);
+  });
+  it('옛 -v6 아이콘·og-image-v7은 지워졌다', () => {
+    expect(fs.readdirSync(PUBLIC).filter((f) => /-v6\.png$|og-image-v7/.test(f))).toEqual([]);
+  });
+  it('모든 참조가 -v7 / og-image-v8만 가리킨다', () => {
+    const swCode = swSrc.split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
+    const all: Record<string, string> = { indexHtml, adminHtml, manifestSrc, swCode, onboardingSrc, ...GUIDES };
+    for (const [name, src] of Object.entries(all)) expect(src, name).not.toMatch(/-v6\.png|og-image-v7/);
+    for (const [name, html] of Object.entries({ index: indexHtml, ...GUIDES })) {
+      expect(html, name).toContain('content="https://gachi-baby.web.app/og-image-v8.png"');
+      expect(html.match(/og-image-v8\.png/g)?.length, name).toBe(2); // og:image + twitter:image
+      expect(html, name).toContain('href="/favicon-32-v7.png"');
+      expect(html, name).toContain('href="/apple-touch-icon-v7.png"');
+    }
+    for (const name of Object.keys(GUIDES)) expect(GUIDES[name], name).toContain('src="/icon-192-v7.png"');
+    expect(adminHtml).toContain('src="/icon-192-v7.png"');
+    expect(onboardingSrc).toContain('src="/icon-192-v7.png"');
+    for (const icon of ['/icon-192-v7.png', '/icon-512-v7.png', '/favicon-32-v7.png', '/apple-touch-icon-v7.png'])
+      expect(swSrc).toContain(`'${icon}'`);
+  });
+  it('public의 모든 PNG가 어딘가에서 쓰인다(쓰이지 않는 파일 0)', () => {
+    const refs = indexHtml + adminHtml + manifestSrc + swSrc + Object.values(GUIDES).join('');
+    for (const f of fs.readdirSync(PUBLIC).filter((x) => x.endsWith('.png'))) expect(refs, f).toContain(f);
+  });
+  it('서비스워커 캐시 키가 v10', () => {
+    expect(swSrc).toContain("const CACHE = 'gachi-baby-v10-2026-12-18';");
   });
 });
