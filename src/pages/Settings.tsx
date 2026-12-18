@@ -4,6 +4,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Database,
+  ExternalLink,
+  Info,
   Palette,
   Plus,
   RotateCcw,
@@ -47,7 +49,9 @@ export default function Settings() {
   const toast = useToast();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const [tab, setTab] = useState<'child' | 'device'>('child');
+  const [tab, setTab] = useState<'child' | 'device'>(() => (params.get('tab') === 'device' ? 'device' : 'child'));
+  const [infoOpen, setInfoOpen] = useState(false);
+  const [srcOpen, setSrcOpen] = useState(false);
   const [widgetOpen, setWidgetOpen] = useState(false);
   const [dataOpen, setDataOpen] = useState(false);
 
@@ -314,13 +318,8 @@ export default function Settings() {
               {dataOpen && (
                 <div className="set-detail">
                   <p className="tiny">
-                    출처 {Object.keys(FACTS).length}건 · 모든 카드에 기준일과 공식 링크가 있어요. 아이 이름·생년월일·완료
-                    체크는 아이별로 나누어 이 기기 브라우저에만 저장되고 서버로 보내지 않아요. 익명 이용 통계(방문·기능 사용
-                    횟수)만 모아요.
+                    아이·가족 정보, 완료 체크, 저장한 길일·이름은 이 기기 브라우저에만 저장돼요. 지우면 되돌릴 수 없어요.
                   </p>
-                  <Link to="/about" className="btn btn-ghost btn-sm mt-3" style={{ width: '100%' }}>
-                    출처·데이터 정보 보기
-                  </Link>
                   <button
                     type="button"
                     className="btn btn-danger btn-sm mt-2"
@@ -328,7 +327,7 @@ export default function Settings() {
                     onClick={() => {
                       if (
                         window.confirm(
-                          '등록한 아이 정보와 완료 체크를 모두 지울까요? 되돌릴 수 없어요.'
+                          '아이·가족 정보, 완료 체크, 저장한 길일·이름을 모두 지울까요? 되돌릴 수 없어요.'
                         )
                       ) {
                         reset();
@@ -338,6 +337,60 @@ export default function Settings() {
                   >
                     <RotateCcw size={15} /> 모든 데이터 지우기
                   </button>
+                </div>
+              )}
+            </div>
+
+            <div className="set-block">
+              <button
+                type="button"
+                className="set-row set-row-inline"
+                aria-expanded={infoOpen}
+                onClick={() => setInfoOpen((v) => !v)}
+              >
+                <span className="set-icon">
+                  <Info size={18} />
+                </span>
+                <span className="set-main">
+                  <strong>앱 정보</strong>
+                  <span className="tiny num">
+                    버전 {VERSION} · 개인정보 · 출처 {Object.keys(FACTS).length}건
+                  </span>
+                </span>
+                <ChevronRight
+                  size={18}
+                  color="var(--text-weak)"
+                  style={{ transform: infoOpen ? 'rotate(90deg)' : undefined, transition: 'transform .18s ease' }}
+                />
+              </button>
+              {infoOpen && (
+                <div className="set-detail app-info">
+                  <p className="tiny">
+                    <b>개인정보</b> · 회원가입이 없고, 입력한 정보는 서버로 보내지 않아요. 서비스 개선용 익명 통계(방문·기능 사용 횟수)만
+                    모으고 아이 이름·생년월일·성별·지역은 담지 않아요.
+                  </p>
+                  <p className="tiny">
+                    <b>주의</b> · 지원금·기한·접종 일정은 정책에 따라 바뀔 수 있어요. 신청 전 각 일정 카드의 공식 링크에서 꼭 확인해
+                    주세요. 건강 정보는 참고용이고 진단은 의료진과 상담하세요.
+                  </p>
+                  <button type="button" className="text-btn tiny" aria-expanded={srcOpen} onClick={() => setSrcOpen((v) => !v)}>
+                    {srcOpen ? '출처 목록 접기' : `공식 출처 ${Object.keys(FACTS).length}건 보기`}
+                  </button>
+                  {srcOpen && (
+                    <ul className="src-list">
+                      {Object.entries(FACTS).map(([id, f]) => (
+                        <li key={id}>
+                          <a href={f.url} target="_blank" rel="noreferrer">
+                            {f.title} <ExternalLink size={11} aria-hidden="true" />
+                          </a>
+                          <span className="num"> · 기준 {f.verifiedAt}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <p className="tiny" style={{ color: 'var(--text-weak)', marginTop: 10 }}>
+                    서체: 경기도 「경기천년제목체」 (공공누리 제1유형)
+                  </p>
                 </div>
               )}
             </div>

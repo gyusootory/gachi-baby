@@ -422,19 +422,8 @@ export function birthCheck(r: BirthRes): { cells: BirthCell[]; best: BirthCell; 
 }
 
 // ---------- 저장(♥) ----------
-export interface SavedItem {
-  id: string;
-  cat: Purpose;
-  date: string;
-  b: number | null;
-  when: string;
-  total: number;
-  grade: string;
-  g: number;
-  line: string;
-  who: string;
-  at: number;
-}
+export type { SavedItem } from '../luckySaved';
+import type { SavedItem } from '../luckySaved';
 export const birthId = (c: BirthCell) => `birth|${c.date}|${c.b}`;
 export const dayId = (cat: DayPurpose, key: string) => `${cat}|${key}|`;
 
@@ -444,14 +433,7 @@ export function snapshotBirth(c: BirthCell, ps: Person[], now = Date.now()): Sav
 export function snapshotDay(cat: DayPurpose, x: DayScore, ps: Person[], now = Date.now()): SavedItem {
   return { id: dayId(cat, x.info.key), cat, date: x.info.key, b: null, when: md(x.info), total: Math.round(x.total), grade: x.grade, g: DAY_G[x.grade], line: dayHeadline(x, cat), who: ps.map((p) => p.name).join('·'), at: now };
 }
-export function parseSaved(raw: string | null): SavedItem[] {
-  try {
-    const v = JSON.parse(raw || '[]');
-    return Array.isArray(v) ? v.filter((s) => s && typeof s.id === 'string' && CAT[s.cat as Purpose] && /^\d{4}-\d{2}-\d{2}$/.test(s.date)) : [];
-  } catch {
-    return [];
-  }
-}
+export { parseSaved } from '../luckySaved';
 /** D-day 글자: 'D-day' · 'D-3' · 'D+2' */
 export function ddayOf(date: string, t: Ymd): { n: number; text: string } {
   const [y, m, d] = date.split('-').map(Number);

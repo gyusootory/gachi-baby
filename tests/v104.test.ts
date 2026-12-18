@@ -30,7 +30,6 @@ import namingSrc from '../src/pages/Naming.tsx?raw';
 import extrasSrc from '../src/components/naming/NamingExtras.tsx?raw';
 import adminSrc from '../src/admin/main.ts?raw';
 import storeSrc from '../src/lib/store.tsx?raw';
-import guideSrc from '../src/pages/Guide.tsx?raw';
 import sitemap from '../public/sitemap.xml?raw';
 import indexHtml from '../index.html?raw';
 import swSrc from '../public/sw.js?raw';
@@ -200,11 +199,7 @@ describe('v10.4 P1 — 검색·캘린더·탭 힌트·캐시', () => {
     expect(s.endsWith('END:VCALENDAR\r\n')).toBe(true);
   });
 
-  it('가이드 분류 탭에도 가로 스크롤 힌트', () => {
-    expect(guideSrc).toContain('<ScrollHint>');
-  });
-
   it('서비스워커 캐시 키 v10.4', () => {
-    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-v10\.[45]-2026-12-18';/);
+    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-v10\.[4-6]-2026-12-18';/);
   });
 });

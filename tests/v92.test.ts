@@ -4,7 +4,6 @@ import { POSTNATAL, PRENATAL, growthSnapshot, postnatalStageFor, prenatalStageFo
 import growthSheetSrc from '../src/components/GrowthSheet.tsx?raw';
 import growthSrc from '../src/data/growthStages.ts?raw';
 import cssSrc from '../src/styles/v3.css?raw';
-import aboutSrc from '../src/pages/About.tsx?raw';
 import swSrc from '../public/sw.js?raw';
 
 /**
@@ -166,11 +165,6 @@ describe('v9.2 · 상세 시트로 흘러가는가', () => {
     }
   });
 
-  it('앱 정보 탭의 최근 변경에도 v9.2 한 줄이 있다', () => {
-    expect(aboutSrc).toContain('이 시기 부모의 역할');
-    expect(aboutSrc).toContain('53단계');
-  });
-
   it('데이터 타입이 parentRole을 필수로 잡아 빠뜨리면 빌드가 막힌다', () => {
     const prenatalBlock = growthSrc.slice(growthSrc.indexOf('export interface PrenatalStage'), growthSrc.indexOf('export interface PostnatalStage'));
     const postnatalBlock = growthSrc.slice(growthSrc.indexOf('export interface PostnatalStage'), growthSrc.indexOf('/* ------------------------------------------------------------------ */\n/* 출산 전'));
@@ -182,7 +176,7 @@ describe('v9.2 · 상세 시트로 흘러가는가', () => {
 
 describe('v9.2 · 서비스워커', () => {
   it('캐시 키를 v9.2로 올려 부모의 역할이 없는 옛 시트가 남지 않게 한다', () => {
-    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-(?:v9\.(2|3|4|5|6|7|7\.1|7\.2|7\.3)-2026-12-01|v10(?:\.[1-5])?-2026-12-18)'/);
+    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-(?:v9\.(2|3|4|5|6|7|7\.1|7\.2|7\.3)-2026-12-01|v10(?:\.[1-6])?-2026-12-18)'/);
     expect(swSrc).not.toContain("'gachi-baby-v9.1-2026-12-01'");
   });
 });

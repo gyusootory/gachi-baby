@@ -2,13 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   CalendarClock,
-  CalendarDays,
   CalendarPlus,
   Check,
   ChevronDown,
   ChevronRight,
   Info,
-  ListChecks,
   Settings,
   SquareArrowUp,
   TriangleAlert,
@@ -313,18 +311,6 @@ export default function Home() {
             <ChevronRight className="tile-arrow" size={15} />
           </button>
         </div>
-
-        <nav className="quick-links" aria-label="바로가기">
-          <Link to="/timeline" className="quick-link">
-            <ListChecks size={18} aria-hidden="true" /> 전체 일정
-          </Link>
-          <Link to="/calendar" className="quick-link">
-            <CalendarDays size={18} aria-hidden="true" /> 캘린더
-          </Link>
-          <Link to="/about" className="quick-link">
-            <Info size={18} aria-hidden="true" /> 앱 정보
-          </Link>
-        </nav>
 
         {stale && (
           <p className="banner banner-neutral mt-3" style={{ marginBottom: 0 }}>

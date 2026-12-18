@@ -778,7 +778,7 @@
 }
 
 /* =========================================================
-   13. 하단 탭 4개(홈·길일찾기·작명·가이드). 타임라인·캘린더·정보는 홈 바로가기로
+   13. 하단 탭 4개(홈·길일찾기·작명·캘린더). 전체 일정(타임라인)·설정은 홈에서 들어간다
    ========================================================= */
 .bottom-nav {
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -864,41 +864,102 @@
   gap: 6px;
 }
 
-/* 홈 바로가기(전체 일정·캘린더·앱 정보) + 그 화면들의 '홈' 링크 */
-.quick-links {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 10px;
+/* ===== 16. 캘린더의 '길일'(길일찾기에서 저장한 날) — 브랜드 그린 + 둥근 테 ===== */
+.filter-chip[data-cat='LUCKY'],
+.legend-dot.cat-LUCKY {
+  --cat: var(--brand);
+  --cat-ink: var(--brand);
+  --cat-fill: var(--brand);
+  --cat-on: var(--card);
 }
-.quick-link {
+.legend-dot.cat-LUCKY {
+  background: var(--card);
+  box-shadow: inset 0 0 0 2px var(--brand);
+}
+.cal-dots i.cal-lucky {
+  width: 6px;
+  height: 6px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1.6px var(--brand);
+}
+.lucky-row {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 48px;
-  border-radius: 14px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  color: var(--text);
-  font-size: 14px;
-  white-space: nowrap;
-  text-decoration: none;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line-2);
 }
-.quick-link svg {
+.lucky-row:last-child {
+  border-bottom: 0;
+}
+.lucky-row .lucky-main {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--text);
+  cursor: pointer;
+}
+.lucky-row .lucky-main b {
+  display: block;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.lucky-row .lucky-main span {
+  display: block;
+  font-size: 12.5px;
+  color: var(--text-sub);
+  line-height: 1.45;
+  margin-top: 2px;
+  word-break: keep-all;
+}
+.lucky-tag {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 7px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 700;
   color: var(--brand);
+  background: var(--brand-weak);
+  vertical-align: 1px;
+}
+.lucky-row .icon-btn {
   flex: none;
 }
-.quick-link:active {
-  transform: scale(0.98);
+
+/* ===== 17. 설정 > 기기 정보 > 앱 정보(예전 '정보' 화면의 핵심만) ===== */
+.app-info p {
+  margin: 0 0 8px;
+  line-height: 1.6;
 }
-.back-home {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  margin: 0 0 2px -2px;
-  padding: 4px 2px;
-  font-size: 13px;
-  color: var(--text-sub);
+.src-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.src-list li {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line-2);
+  color: var(--text-weak);
+}
+.src-list a {
+  color: var(--text);
   text-decoration: none;
+}
+
+/* 캘린더 카테고리 칩: 길일까지 6개 — 옆으로 숨지 않게 두 줄로 */
+.cal-filters .filters[aria-label='카테고리 필터'] {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+.lucky-row .lucky-main .lucky-tag {
+  display: inline-block;
+  margin-top: 0;
+  color: var(--brand);
+  font-size: 11px;
 }

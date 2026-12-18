@@ -2,29 +2,22 @@ import { describe, expect, it } from 'vitest';
 import { Taegil, TaekilBirth, PURPOSE_TABS, regionIdOf, solarOf, timeOf } from '../src/lib/lucky-day';
 import { Naming, loadCore, loadExt } from '../src/lib/naming';
 import { NAMES } from '../src/lib/naming/names';
-import { defaultCategorySlug, TTL_MS, POSTS_URL } from '../src/lib/guideFeed';
 import { PAGE_LABEL } from '../src/lib/analytics';
 
 import appSrc from '../src/App.tsx?raw';
 import homeSrc from '../src/pages/Home.tsx?raw';
 import luckySrc from '../src/pages/LuckyDay.tsx?raw';
 import namingSrc from '../src/pages/Naming.tsx?raw';
-import guideSrc from '../src/pages/Guide.tsx?raw';
 import timelineSrc from '../src/pages/Timeline.tsx?raw';
 import calendarSrc from '../src/pages/CalendarPage.tsx?raw';
-import aboutSrc from '../src/pages/About.tsx?raw';
-import feedSrc from '../src/lib/guideFeed.ts?raw';
 
 const SRC: Record<string, string> = {
   'src/App.tsx': appSrc,
   'src/pages/Home.tsx': homeSrc,
   'src/pages/LuckyDay.tsx': luckySrc,
   'src/pages/Naming.tsx': namingSrc,
-  'src/pages/Guide.tsx': guideSrc,
   'src/pages/Timeline.tsx': timelineSrc,
   'src/pages/CalendarPage.tsx': calendarSrc,
-  'src/pages/About.tsx': aboutSrc,
-  'src/lib/guideFeed.ts': feedSrc,
 };
 import mainSrc from '../src/main.tsx?raw';
 import btCss from '../src/styles/babytrend.css?raw';
@@ -62,29 +55,31 @@ const pngHeader = (name: string) => {
 /** 주석을 뺀 소스(화면 문구 검사용) */
 const code = (p: string) => read(p).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
 
-describe('v10.5 구조: 하단 4탭 + 홈 바로가기', () => {
+describe('v10.6 구조: 하단 4탭(홈·길일찾기·작명·캘린더)', () => {
   const app = read('src/App.tsx');
-  it('하단 탭은 홈·길일찾기·작명·가이드 4개, 빠진 화면은 홈 바로가기로', () => {
+  it('하단 탭은 홈·길일찾기·작명·캘린더 4개, 가이드·정보 화면은 없다', () => {
     const tabs = [...app.matchAll(/\{ to: '([^']+)', label: '([^']+)'/g)].map((m) => `${m[1]}=${m[2]}`);
-    expect(tabs).toEqual(['/home=홈', '/lucky-day=길일찾기', '/naming=작명', '/guide=가이드']);
-    const home = read('src/pages/Home.tsx');
-    for (const r of ['/timeline', '/calendar', '/about']) {
-      expect(home).toContain(`to="${r}" className="quick-link"`);
-      expect(app).toMatch(new RegExp(`HOME_GROUP = \\[[^\\]]*'${r}'`));
-    }
-    for (const f of ['src/pages/Timeline.tsx', 'src/pages/CalendarPage.tsx', 'src/pages/About.tsx']) expect(read(f)).toContain('<BackHome />');
+    expect(tabs).toEqual(['/home=홈', '/lucky-day=길일찾기', '/naming=작명', '/calendar=캘린더']);
+    const pages = fs.readdirSync(new URL('../src/pages/', import.meta.url));
+    expect(pages).not.toContain('Guide.tsx');
+    expect(pages).not.toContain('About.tsx');
+    expect(app).not.toContain('path="/guide"');
+    expect(app).toContain('<Route path="/about" element={<Navigate to="/settings?tab=device" replace />} />');
+    // 전체 일정(타임라인)은 홈의 예정·놓침·완료와 '전체보기'로 들어간다
+    expect(read('src/pages/Home.tsx')).toContain('to="/timeline"');
+    expect(app).toMatch(/HOME_GROUP = \[[^\]]*'\/timeline'/);
   });
   it('모듈 화면은 React.lazy로 따로 내려받는다', () => {
-    for (const m of ['LuckyDay', 'Naming', 'Guide']) expect(app).toContain(`lazy(() => import('./pages/${m}'))`);
+    for (const m of ['LuckyDay', 'Naming']) expect(app).toContain(`lazy(() => import('./pages/${m}'))`);
   });
   it("홈의 '가치 패밀리' 안내 영역은 없앴다", () => {
     expect(fs.readdirSync(new URL('../src/components/', import.meta.url))).not.toContain('AppHub.tsx');
-    for (const f of ['src/pages/Home.tsx', 'src/pages/LuckyDay.tsx', 'src/pages/Naming.tsx', 'src/pages/Guide.tsx', 'src/App.tsx'])
+    for (const f of ['src/pages/Home.tsx', 'src/pages/LuckyDay.tsx', 'src/pages/Naming.tsx', 'src/App.tsx'])
       expect(code(f)).not.toContain('가치 패밀리');
     expect(btCss).not.toContain('.app-hub');
   });
   it('모든 라우트가 살아 있고 분석 화면 이름표도 있다', () => {
-    for (const r of ['/timeline', '/calendar', '/settings', '/about', '/lucky-day', '/naming', '/guide']) {
+    for (const r of ['/timeline', '/calendar', '/settings', '/lucky-day', '/naming']) {
       expect(app).toContain(`path="${r}"`);
       expect(PAGE_LABEL[r]).toBeTruthy();
     }
@@ -93,7 +88,7 @@ describe('v10.5 구조: 하단 4탭 + 홈 바로가기', () => {
     expect(btCss).toContain('grid-template-columns: repeat(4, minmax(0, 1fr));');
   });
   it("화면 문구에 '택일'이 나오지 않는다", () => {
-    for (const f of ['src/pages/LuckyDay.tsx', 'src/pages/Naming.tsx', 'src/pages/Guide.tsx', 'src/App.tsx', 'src/pages/Home.tsx'])
+    for (const f of ['src/pages/LuckyDay.tsx', 'src/pages/Naming.tsx', 'src/App.tsx', 'src/pages/Home.tsx'])
       expect(code(f)).not.toContain('택일');
     expect(PURPOSE_TABS.map((t) => t.label).join()).not.toContain('택일');
   });
@@ -166,28 +161,6 @@ describe('아기 작명 엔진', () => {
   it('인기 이름 후보 목록', () => {
     expect(NAMES.M.length).toBeGreaterThan(300);
     expect(NAMES.F.length).toBeGreaterThan(250);
-  });
-});
-
-describe('육아 가이드', () => {
-  it('베이비트렌드 REST · 10분 캐시', () => {
-    expect(POSTS_URL).toBe('https://baby.ktrend.info/wp-json/wp/v2/posts?_embed&per_page=10');
-    expect(TTL_MS).toBe(600000);
-  });
-  it('아이 시기별 기본 분류', () => {
-    expect(defaultCategorySlug('2027-02-01', '2026-12-18')).toBe('pregnancy-birth');
-    expect(defaultCategorySlug('2026-06-01', '2026-12-18')).toBe('newborn');
-    expect(defaultCategorySlug('2024-05-10', '2026-12-18')).toBe('baby-health');
-    expect(defaultCategorySlug(undefined, '2026-12-18')).toBeNull();
-  });
-  it('본문은 정리(sanitize)한 HTML만 넣는다', () => {
-    const g = read('src/pages/Guide.tsx');
-    expect(g).toContain('sanitizeHtml(post.contentHtml)');
-    expect(g.match(/dangerouslySetInnerHTML/g)).toHaveLength(1);
-    const feed = read('src/lib/guideFeed.ts');
-    for (const t of ["'script'", "'style'", "'iframe'", "'object'"]) expect(feed).toContain(t);
-    expect(feed).toContain("u.protocol === 'https:' || u.protocol === 'http:'");
-    expect(read('src/pages/Guide.tsx')).toContain('rel="noreferrer noopener"');
   });
 });
 
@@ -272,6 +245,6 @@ describe('v10 아이콘·공유 이미지', () => {
     for (const f of fs.readdirSync(PUBLIC).filter((x) => x.endsWith('.png'))) expect(refs, f).toContain(f);
   });
   it('서비스워커 캐시 키가 v10', () => {
-    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-v10(?:\.[1-5])?-2026-12-18';/);
+    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-v10(?:\.[1-6])?-2026-12-18';/);
   });
 });

@@ -28,7 +28,7 @@ import mainSrc from '../src/main.tsx?raw';
 import toggleSrc from '../src/lib/useToggleCheck.ts?raw';
 import registerSrc from '../src/lib/register.ts?raw';
 import onboardingSrc from '../src/pages/Onboarding.tsx?raw';
-import aboutSrc from '../src/pages/About.tsx?raw';
+import settingsInfoSrc from '../src/pages/Settings.tsx?raw';
 import adminHtml from '../admin.html?raw';
 import indexHtml from '../index.html?raw';
 import viteSrc from '../vite.config.ts?raw';
@@ -124,8 +124,8 @@ describe('v9.5 · 통계를 보내는 곳', () => {
     expect(Object.keys(EVENT_LABEL)).toEqual(expect.arrayContaining(['visit', 'page', 'check', 'calendar_add', 'share_app']));
     expect(PAGE_LABEL['/home']).toBe('홈');
   });
-  it('정보 탭 개인정보 안내에 익명 통계를 알린다', () => {
-    expect(aboutSrc).toContain('익명 이용 통계');
+  it('설정 > 기기 정보 > 앱 정보의 개인정보 안내에 익명 통계를 알린다', () => {
+    expect(settingsInfoSrc).toContain('익명 통계');
   });
 });
 
@@ -260,7 +260,7 @@ describe('v9.5 · 관리자 화면 배포 설정', () => {
     expect(fb.hosting.rewrites.at(-1)?.source).toBe('**');
   });
   it('서비스워커는 관리자 화면을 캐시하지 않고 캐시 키를 v9.5로 올렸다', () => {
-    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-(?:v9\.(5|6|7|7\.1|7\.2|7\.3)-2026-12-01|v10(?:\.[1-5])?-2026-12-18)'/);
+    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-(?:v9\.(5|6|7|7\.1|7\.2|7\.3)-2026-12-01|v10(?:\.[1-6])?-2026-12-18)'/);
     expect(swSrc).toContain("url.pathname.startsWith('/admin')");
   });
   it('저장소 표는 기록만 누구나, 조회는 관리자만', () => {

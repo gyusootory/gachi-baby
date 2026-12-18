@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { BookOpen, House, PenLine, Sparkles } from 'lucide-react';
+import { CalendarDays, House, PenLine, Sparkles } from 'lucide-react';
 import { AppProvider, useApp } from './lib/store';
 import { ToastProvider } from './lib/toast';
 import { PAGE_LABEL, track } from './lib/analytics';
@@ -9,16 +9,13 @@ import Home from './pages/Home';
 import Timeline from './pages/Timeline';
 import CalendarPage from './pages/CalendarPage';
 import Settings from './pages/Settings';
-import About from './pages/About';
 
-// 길일찾기·아기 작명·육아 가이드 — 들어갈 때만 내려받는다(홈 첫 화면 용량에 섞이지 않게)
+// 길일찾기·아기 작명 — 들어갈 때만 내려받는다(홈 첫 화면 용량에 섞이지 않게)
 const LuckyDay = lazy(() => import('./pages/LuckyDay'));
 const Naming = lazy(() => import('./pages/Naming'));
-const Guide = lazy(() => import('./pages/Guide'));
 
-/** 홈 탭 아래에 묶이는 화면 — 홈 오른쪽 위 톱니로 들어가는 설정 */
-/** 하단 탭에 없는 화면은 '홈' 탭이 켜진 상태로 보인다(홈의 바로가기로 들어감) */
-const HOME_GROUP = ['/home', '/settings', '/timeline', '/calendar', '/about'];
+/** 홈 탭 아래에 묶이는 화면 — 톱니(설정)·예정/놓침/완료·'전체보기'(타임라인)로 들어간다 */
+const HOME_GROUP = ['/home', '/settings', '/timeline'];
 
 function ModuleFallback() {
   return (
@@ -36,7 +33,7 @@ export const NAV_ITEMS = [
   { to: '/home', label: '홈', icon: House },
   { to: '/lucky-day', label: '길일찾기', icon: Sparkles },
   { to: '/naming', label: '작명', icon: PenLine },
-  { to: '/guide', label: '가이드', icon: BookOpen },
+  { to: '/calendar', label: '캘린더', icon: CalendarDays },
 ];
 
 function BottomNav() {
@@ -153,14 +150,8 @@ function Layout() {
             </RequireChild>
           }
         />
-        <Route
-          path="/about"
-          element={
-            <RequireChild>
-              <About />
-            </RequireChild>
-          }
-        />
+        {/* 예전 '정보' 화면은 설정 > 기기 정보로 합쳤다 */}
+        <Route path="/about" element={<Navigate to="/settings?tab=device" replace />} />
         <Route
           path="/lucky-day"
           element={
@@ -179,16 +170,6 @@ function Layout() {
                 <Naming key={activeChildId ?? 'none'} />
               </Suspense>
             </PublicModule>
-          }
-        />
-        <Route
-          path="/guide"
-          element={
-            <RequireChild>
-              <Suspense fallback={<ModuleFallback />}>
-                <Guide key={activeChildId ?? 'none'} />
-              </Suspense>
-            </RequireChild>
           }
         />
         <Route path="*" element={<Navigate to={child ? '/home' : '/'} replace />} />

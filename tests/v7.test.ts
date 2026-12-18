@@ -8,7 +8,6 @@ import homeSrc from '../src/pages/Home.tsx?raw';
 import timelineSrc from '../src/pages/Timeline.tsx?raw';
 import calendarSrc from '../src/pages/CalendarPage.tsx?raw';
 import settingsSrc from '../src/pages/Settings.tsx?raw';
-import aboutSrc from '../src/pages/About.tsx?raw';
 import switcherSrc from '../src/components/ChildSwitcher.tsx?raw';
 import swSrc from '../public/sw.js?raw';
 import {
@@ -324,12 +323,8 @@ describe('v7 · 화면 연결', () => {
     expect(settingsSrc).toContain('아이가 한 명뿐일 때는 삭제할 수 없어요');
   });
 
-  it('정보 탭 최근 변경에 다자녀를 적는다', () => {
-    expect(aboutSrc).toContain('첫째·둘째·셋째까지 여러 아이 등록');
-  });
-
   it('서비스워커 캐시 키가 v7 이후 버전으로 올라가 있다', () => {
     // v7에서 만든 v7 키는 v8(시기별 성장 스토리텔링), v9(3D 캐릭터), v9.1(아이 정보 수정)에서 다시 올렸다.
-    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-v(7|8|9|9\.1|9\.2|9\.3|9\.4|9\.5|9\.6|9\.7|9\.7\.1|9\.7\.2|9\.7\.3|10|10\.1|10\.2|10\.3|10\.4|10\.5)-2026-/);
+    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-v(7|8|9|9\.1|9\.2|9\.3|9\.4|9\.5|9\.6|9\.7|9\.7\.1|9\.7\.2|9\.7\.3|10|10\.1|10\.2|10\.3|10\.4|10\.5|10\.6)-2026-/);
   });
 });
