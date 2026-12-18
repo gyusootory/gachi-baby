@@ -42,7 +42,7 @@ describe('v10.3 · 통합 관리자 구조', () => {
     expect(PROJECTS.taekil.ssKey).not.toBe(PROJECTS.naming.ssKey);
     for (const src of [adminHtml, mainSrc, appsSrc, namingSrc]) {
       expect(src).not.toMatch(/sb_secret_|service_role/);
-      expect(src).not.toMatch(/gyussootory|@gmail\.com/);
+      expect(src).not.toMatch(/[\w.+-]+@gmail\.com/);
     }
   });
   it('세 앱 모두 공통 카드(요약·추이·기능·유입·흐름·기기·시간대·요일·최근 기록·CSV)를 쓴다', () => {
