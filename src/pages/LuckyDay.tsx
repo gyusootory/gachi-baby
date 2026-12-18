@@ -7,6 +7,7 @@ import { addDays, parseDate, toISO, todayISO } from '../lib/date';
 import { formatDate, formatDateKo, weekdayKo } from '../lib/format';
 import { downloadDayICS } from '../lib/moduleIcs';
 import { DateSelect } from '../components/DateSelect';
+import { TimeSelect } from '../components/TimeSelect';
 import {
   BIRTH_GRADE_LABEL,
   PURPOSE_TABS,
@@ -300,8 +301,8 @@ function PersonFields({
   return (
     <div className="mod-field">
       <span>{title}</span>
-      <DateSelect value={value.bdate} onChange={(v) => onChange({ bdate: v })} minYear={minYear} maxYear={new Date().getFullYear()} />
-      <div className="mod-row">
+      <DateSelect value={value.bdate} onChange={(v) => onChange({ bdate: v })} minYear={minYear} maxYear={new Date().getFullYear()} lunar={value.lunar} />
+      <div className="mod-row mod-row-cal">
         <select
           className="mod-input"
           aria-label={`${title} 양력·음력`}
@@ -312,13 +313,7 @@ function PersonFields({
           <option value="lunar">음력</option>
           <option value="leap">음력(윤달)</option>
         </select>
-        <input
-          className="mod-input"
-          type="time"
-          aria-label={`${title} 태어난 시각(모르면 비워 두기)`}
-          value={value.time}
-          onChange={(e) => onChange({ time: e.target.value })}
-        />
+        <TimeSelect value={value.time} label={`${title} 태어난 시각`} onChange={(v) => onChange({ time: v })} />
       </div>
       {showGender && (
         <div className="segmented" style={{ marginTop: 4 }}>

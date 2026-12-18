@@ -34,7 +34,8 @@ interface Persisted extends SavedState {
 }
 
 const DEFAULT_PREFS: Prefs = {
-  theme: 'system',
+  theme: 'light',
+  themeV: 2,
   icsCats: [...CAT_ORDER],
   icsMoms: ['D-7', 'D-1'],
 };
@@ -61,7 +62,12 @@ function load(): Persisted {
       }
     }
 
-    const prefs = { ...DEFAULT_PREFS, ...saved.prefs };
+    const prefs: Prefs = { ...DEFAULT_PREFS, ...saved.prefs };
+    // 예전 기본값 '기기 설정'은 휴대폰이 다크면 화면이 너무 어두웠다 → 라이트로 한 번만 옮긴다(직접 고른 다크는 유지)
+    if ((saved.prefs as Prefs | undefined)?.themeV !== 2) {
+      if (prefs.theme !== 'dark') prefs.theme = 'light';
+      prefs.themeV = 2;
+    }
     return {
       children: saved.children,
       activeChildId: saved.activeChildId,
@@ -121,7 +127,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [state, ready]);
 
   useEffect(() => {
-    const theme = state.prefs.theme ?? 'system';
+    const theme = state.prefs.theme ?? 'light';
     const root = document.documentElement;
     const apply = () => {
       const dark =

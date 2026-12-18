@@ -277,7 +277,7 @@ export default function Settings() {
                   <button
                     key={t}
                     type="button"
-                    aria-pressed={(prefs.theme ?? 'system') === t}
+                    aria-pressed={(prefs.theme ?? 'light') === t}
                     onClick={() => setPrefs({ theme: t })}
                   >
                     {t === 'system' ? '기기 설정' : t === 'light' ? '라이트' : '다크'}

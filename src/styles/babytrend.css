@@ -91,18 +91,19 @@
 /* 라이브 테마에는 다크 모드가 없다 — 아래는 --bt-primary(#1e5349) 계열을
    더 맑고 선명한 민트·테라코타로 끌어올린 가치육아 전용 다크 톤. */
 [data-theme='dark'] {
-  --bg: #12211d;
-  --bg-2: #0d1a17;
-  --card: #1a2b26;
-  --card-2: #213630;
-  --text: #f4f2ec;
-  --text-sub: #b2beb8;
-  --text-weak: #8d9a94;
-  --line: rgba(226, 240, 234, 0.14);
-  --line-strong: rgba(226, 240, 234, 0.24);
+  /* 2026.12.18: '너무 어둡다'는 의견으로 배경·카드를 한 단계 밝히고 카드와 배경의 차이를 키움 */
+  --bg: #1d2c28;
+  --bg-2: #17241f;
+  --card: #293d37;
+  --card-2: #314741;
+  --text: #f7f5ef;
+  --text-sub: #cdd7d2;
+  --text-weak: #a9b6b0;
+  --line: rgba(226, 240, 234, 0.2);
+  --line-strong: rgba(226, 240, 234, 0.3);
   --brand: #74c7ac;
   --brand-deep: #9fe0c9;
-  --brand-weak: #1c3a33;
+  --brand-weak: #2a4a42;
   --accent: #f0926a;
   --accent-weak: #3a231b;
   --accent-ink: #f6c1a6;
@@ -293,7 +294,7 @@
   background:
     radial-gradient(120% 120% at 100% 0%, rgba(239, 144, 104, 0.12) 0%, rgba(239, 144, 104, 0) 46%),
     radial-gradient(120% 120% at 0% 100%, rgba(116, 199, 172, 0.1) 0%, rgba(116, 199, 172, 0) 55%),
-    linear-gradient(180deg, #1e312b 0%, #17251f 100%);
+    linear-gradient(180deg, #2c443d 0%, #233731 100%);
   border-color: var(--line);
   box-shadow: 0 16px 34px -24px rgba(0, 0, 0, 0.6);
 }
@@ -303,7 +304,7 @@
 }
 
 [data-theme='dark'] .hero .bar {
-  background: #1f3a33;
+  background: #3a564e;
 }
 
 [data-theme='dark'] .hero .bar > i {
@@ -311,7 +312,7 @@
 }
 
 [data-theme='dark'] .hero-ring-track {
-  stroke: #233b34;
+  stroke: #3a564e;
 }
 
 /* ---------- 4. 상태·카테고리 색 ---------- */
@@ -608,7 +609,7 @@
 }
 
 [data-theme='dark'] .toast {
-  background: #213630;
+  background: #3a524b;
   color: #f4f2ec;
 }
 

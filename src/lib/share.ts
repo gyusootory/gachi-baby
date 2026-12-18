@@ -75,3 +75,23 @@ export function shareToastMessage(result: ShareResult): string | null {
   if (result === 'failed') return '공유를 열지 못했어요. 주소는 gachi-baby.web.app 이에요.';
   return null;
 }
+
+/** 글·링크 공유(작명 카드·가족 투표 등) — 공유 시트가 없으면 글+링크를 복사 */
+export async function shareWith(
+  p: { title: string; text: string; url?: string },
+  opts?: { copy?: (text: string) => Promise<boolean> }
+): Promise<ShareResult> {
+  const copy = opts?.copy ?? defaultCopy;
+  if (canNativeShare()) {
+    try {
+      await navigator.share(p.url ? p : { title: p.title, text: p.text });
+      return 'shared';
+    } catch (err) {
+      if ((err as { name?: string } | null)?.name === 'AbortError') return 'cancelled';
+    }
+  }
+  return (await copy(p.url ? `${p.text}\n${p.url}` : p.text)) ? 'copied' : 'failed';
+}
+
+/** 글만 복사 */
+export const copyText = (text: string) => defaultCopy(text);

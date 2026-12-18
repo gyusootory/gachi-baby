@@ -1,6 +1,6 @@
 /* 가치육아 정적 가이드(guide·benefits·vaccines·faq) 공용 스타일 — 앱 번들과 분리된 순수 CSS */
 :root{--bg:#faf7f1;--card:#fff;--ink:#1d1b17;--sub:#55504a;--mute:#6e685f;--line:#e6dfd2;--blue:#1e5349;--blue-soft:#e6efeb;--warn:#ab4529}
-@media (prefers-color-scheme:dark){:root{--bg:#12211d;--card:#1a2b26;--ink:#f4f2ec;--sub:#b2beb8;--mute:#8d9a94;--line:#2e423b;--blue:#74c7ac;--blue-soft:#1c3a33;--warn:#f0926a}}
+@media (prefers-color-scheme:dark){:root{--bg:#1d2c28;--card:#293d37;--ink:#f7f5ef;--sub:#cdd7d2;--mute:#a9b6b0;--line:#3d544d;--blue:#74c7ac;--blue-soft:#2a4a42;--warn:#f0926a}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}

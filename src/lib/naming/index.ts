@@ -4,9 +4,18 @@
  * 모든 계산은 기기 안에서 하고, 이름·생년월일은 어디로도 보내지 않는다.
  */
 import engineSrc from './vendor/engine.js?raw';
+import lunarSrc from '../lucky-day/vendor/lunar.js?raw';
 
 const host = globalThis as unknown as Record<string, unknown>;
 if (!host.Naming) new Function(engineSrc).call(globalThis);
+// 음력 생일 → 양력 변환(한국천문연구원 기준 데이터) — 길일찾기와 같은 원본 파일
+if (!host.KoreanLunarCalendar) new Function(lunarSrc).call(globalThis);
+
+interface LunarCal {
+  setLunarDate(y: number, m: number, d: number, leap: boolean): boolean;
+  getSolarCalendar(): { year: number; month: number; day: number };
+}
+export const KoreanLunarCalendar = (globalThis as unknown as { KoreanLunarCalendar: new () => LunarCal }).KoreanLunarCalendar;
 
 export type El = '木' | '火' | '土' | '金' | '水';
 export interface Hanja {
@@ -26,23 +35,30 @@ export interface Surname {
   els: El[];
 }
 export interface Saju {
+  input: { y: number; m: number; d: number };
   hourKnown: boolean;
+  hourEdge: number | null;
   pillars: { label: string; stem: string; branch: string; ko: string; sEl: El; bEl: El }[];
   animal: string;
   dayMaster: { stem: string; ko: string; el: El };
   count: Record<El, number>;
+  raw: Record<El, number>;
   need: El[];
   avoid: El[];
   strong: boolean;
+  jieqi: string;
+  tzNote: string;
   jieqiDay: boolean;
 }
+/** 투표 화면처럼 '필요한·많은 기운'만 아는 경우 */
+export type SajuLite = Pick<Saju, 'need' | 'avoid'> & Partial<Saju>;
 export interface Gyeok {
   key: string;
   age: string;
   num: number;
   grade: 0 | 1 | 2;
-  name?: string;
-  desc?: string;
+  name: string;
+  desc: string;
 }
 export interface Evaluation {
   total: number;
@@ -50,24 +66,43 @@ export interface Evaluation {
   parts: { suri: number; yinyang: number; sound: number; sam: number; ja: number };
   gyeok: Gyeok[];
   yy: string[];
-  sEls: (El | null)[];
+  mixed: boolean;
+  syl: string[];
+  sEls: El[];
+  soundRel: string[];
+  sam: El[];
+  samRel: string[];
   gEls: El[];
   jaNote: string[];
   warn: string[];
 }
+export type Given = Hanja & { ko: string };
 export interface Ranked {
-  given: (Hanja & { ko: string })[];
+  given: Given[];
   ev: Evaluation;
 }
 
 interface NamingApi {
+  ELS: El[];
   EL_KO: Record<El, string>;
+  GEN: Record<El, El>;
+  CHO_NAME: string;
   GRADE_KO: string[];
+  decompose: (s: string) => { cho: number; jung: number; jong: number } | null;
   saju: (o: { y: number; m: number; d: number; hour: number | null; minute: number | null; correct?: boolean }) => Saju;
   index: (rows: unknown[]) => void;
   indexExt: (rows: unknown[]) => void;
   candidates: (syl: string, ext?: boolean) => Hanja[];
-  rankHanja: (sur: Surname, syl: string[], sj: Saju | null, fixed: null, strict: boolean, ext?: boolean) => Ranked[];
+  byChar: (c: string) => Hanja | undefined;
+  evaluate: (sur: Surname, given: Given[], sj: SajuLite | null) => Evaluation;
+  rankHanja: (
+    sur: Surname,
+    syl: string[],
+    sj: SajuLite | null,
+    fixed: (Hanja | null)[] | null,
+    strict: boolean,
+    ext?: boolean
+  ) => Ranked[];
 }
 export const Naming = (globalThis as unknown as { Naming: NamingApi }).Naming;
 
@@ -85,7 +120,7 @@ export async function loadCore(): Promise<Surname[]> {
   return surnames;
 }
 
-/** 인명용 확장 사전(약 6,800자) — '이름 풀이'에서 엄선 한자에 없는 소리일 때만 받는다 */
+/** 인명용 확장 사전(약 6,800자) — '한자 찾기·이름 비교'에서 엄선 한자에 없는 소리일 때만 받는다 */
 export async function loadExt(): Promise<void> {
   if (extLoaded) return;
   const mod = await import('./data/ext.json');

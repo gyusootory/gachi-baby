@@ -196,7 +196,7 @@ describe('v10 톤: 베이비트렌드 토큰', () => {
   it('다크 핵심 토큰', () => {
     const b = block("[data-theme='dark']");
     const want: Record<string, string> = {
-      '--bg': '#12211d', '--bg-2': '#0d1a17', '--card': '#1a2b26', '--text': '#f4f2ec', '--brand': '#74c7ac', '--accent': '#f0926a',
+      '--bg': '#1d2c28', '--bg-2': '#17241f', '--card': '#293d37', '--text': '#f7f5ef', '--brand': '#74c7ac', '--accent': '#f0926a',
     };
     for (const [k, v] of Object.entries(want)) expect(b, k).toMatch(new RegExp(`${k}: ${v};`));
   });
@@ -206,10 +206,10 @@ describe('v10 톤: 베이비트렌드 토큰', () => {
   });
   it('정적 가이드 토큰(guide.css)과 HTML 5장의 theme-color', () => {
     expect(guideCss).toContain(':root{--bg:#faf7f1;--card:#fff;--ink:#1d1b17;--sub:#55504a;--mute:#6e685f;--line:#e6dfd2;--blue:#1e5349;--blue-soft:#e6efeb;--warn:#ab4529}');
-    expect(guideCss).toContain('--bg:#12211d;--card:#1a2b26;');
+    expect(guideCss).toContain('--bg:#1d2c28;--card:#293d37;');
     for (const [name, html] of Object.entries({ index: indexHtml, admin: adminHtml, ...GUIDES }))
       expect(html, name).toMatch(/<meta name="theme-color" content="#FAF7F1"/);
-    expect(indexHtml).toContain('media="(prefers-color-scheme: dark)" content="#12211D"');
+    expect(indexHtml).toContain('media="(prefers-color-scheme: dark)" content="#1D2C28"');
     const m = JSON.parse(manifestSrc) as { background_color: string; theme_color: string };
     expect([m.background_color, m.theme_color]).toEqual(['#FAF7F1', '#FAF7F1']);
   });
@@ -258,6 +258,6 @@ describe('v10 아이콘·공유 이미지', () => {
     for (const f of fs.readdirSync(PUBLIC).filter((x) => x.endsWith('.png'))) expect(refs, f).toContain(f);
   });
   it('서비스워커 캐시 키가 v10', () => {
-    expect(swSrc).toContain("const CACHE = 'gachi-baby-v10-2026-12-18';");
+    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-v10(?:\.1)?-2026-12-18';/);
   });
 });

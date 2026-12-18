@@ -42,7 +42,7 @@
 }
 .mod-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 8px;
 }
 .mod-field {
@@ -258,4 +258,33 @@
   accent-color: var(--brand);
   width: 18px;
   height: 18px;
+}
+
+/* 아이폰 사파리: 네이티브 입력·셀렉트가 고유 최소 너비로 칸 밖으로 넘치지 않게 */
+.mod-row > *,
+.mod-field > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.mod-input,
+.mod-field .select,
+.mod-field .input {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+input.mod-input {
+  -webkit-appearance: none;
+  appearance: none;
+}
+.mod-input::-webkit-date-and-time-value {
+  text-align: left;
+}
+/* 양력·음력 + 시·분: 좁은 화면에서는 두 줄로 */
+.mod-row-cal {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr);
+}
+@media (max-width: 380px) {
+  .mod-row-cal {
+    grid-template-columns: 1fr;
+  }
 }
