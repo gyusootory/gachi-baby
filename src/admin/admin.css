@@ -606,3 +606,404 @@ th {
 .foot p {
   margin: 0;
 }
+
+/* ================================================================== */
+/* v10.2 가치 통합 관리자 — 앱 고르기 · 최근 이용 기록 · 가치작명소 관리     */
+/* ================================================================== */
+.muted {
+  color: var(--muted);
+}
+.apps.seg {
+  display: flex;
+  width: 100%;
+  max-width: 520px;
+  padding: 4px;
+  border-radius: 14px;
+}
+.apps.seg button {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 700;
+  min-height: 42px;
+}
+.apps.seg button[aria-pressed='true'] {
+  color: var(--brand);
+}
+#dashBody {
+  display: grid;
+  gap: 16px;
+}
+.kpi.alert {
+  box-shadow: inset 0 0 0 1.5px var(--down), var(--shadow);
+}
+.kpi.alert b {
+  color: var(--down);
+}
+.cnt {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-left: 4px;
+}
+.badge-new {
+  font-size: 10px;
+  font-weight: 800;
+  color: #fff;
+  background: var(--down);
+  border-radius: 999px;
+  padding: 1px 6px;
+  margin-left: 4px;
+}
+.hbars li.kv {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+/* 이름 비교 숫자 3칸 */
+.statrow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.statrow div {
+  background: var(--sunk);
+  border-radius: 12px;
+  padding: 10px 12px;
+  min-width: 0;
+}
+.statrow b {
+  display: block;
+  font-size: 22px;
+  font-weight: 800;
+}
+.statrow span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* 최근 이용 기록 */
+.sessions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-height: 640px;
+  overflow: auto;
+  border-top: 1px solid var(--line);
+}
+.sess {
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+.sess summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 4px;
+  font-size: 13px;
+  white-space: nowrap;
+  min-height: 38px;
+}
+.sess summary::-webkit-details-marker {
+  display: none;
+}
+.sess summary::after {
+  content: '▾';
+  color: var(--muted);
+  font-size: 11px;
+  flex: none;
+}
+.sess[open] summary::after {
+  content: '▴';
+}
+.sess[open] summary {
+  background: var(--sunk);
+}
+.sess.hot .s-brief {
+  color: var(--down);
+  font-weight: 700;
+}
+.s-time {
+  flex: none;
+  font-weight: 700;
+  font-size: 12.5px;
+}
+.s-ic {
+  flex: none;
+}
+.s-nv {
+  flex: none;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--sunk);
+  color: var(--muted);
+}
+.s-nv.new {
+  background: var(--brand-weak);
+  color: var(--brand);
+}
+.s-brief {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.s-dur {
+  flex: none;
+  color: var(--muted);
+  font-size: 12px;
+}
+.s-detail {
+  padding: 6px 8px 12px;
+  display: grid;
+  gap: 8px;
+  background: var(--sunk);
+}
+.s-who {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.s-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.sc {
+  font-style: normal;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface);
+}
+.sc.hot {
+  background: var(--down);
+  color: #fff;
+}
+.sc.dim {
+  color: var(--muted);
+  font-weight: 500;
+}
+.s-steps {
+  margin: 0;
+  padding: 0 0 0 20px;
+  display: grid;
+  gap: 3px;
+  font-size: 12.5px;
+}
+.s-steps li {
+  display: grid;
+  grid-template-columns: 66px 128px minmax(0, 1fr);
+  gap: 8px;
+}
+.s-steps li .num,
+.s-steps li span:last-child {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .s-steps {
+    padding-left: 4px;
+  }
+  .s-steps li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 8px;
+  }
+}
+
+/* 가치작명소: 한자 추가 */
+.setup-note {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--sunk);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.addgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px 12px;
+  align-items: end;
+}
+.addgrid .wide {
+  grid-column: 1 / -1;
+}
+.addgrid input:not([type='checkbox']),
+.addgrid select {
+  width: 100%;
+  font: 16px var(--font);
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 11px;
+  min-height: 44px;
+}
+.addgrid #aCh {
+  font-size: 24px;
+  font-weight: 700;
+  padding-block: 4px;
+}
+.addgrid small {
+  font-size: 12px;
+  color: var(--muted);
+  min-height: 1em;
+}
+.addgrid .auto input[readonly],
+.addgrid .auto select:disabled {
+  background: var(--sunk);
+  border-style: dashed;
+  color: var(--ink);
+  opacity: 1;
+  pointer-events: none;
+}
+.chk {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+}
+.need,
+.autotag {
+  font-size: 11px;
+  font-weight: 800;
+  margin-left: 4px;
+}
+.need {
+  color: var(--down);
+}
+.autotag {
+  color: var(--up);
+}
+.dictbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  border: 1px solid var(--brand);
+  border-radius: 7px;
+  padding: 3px 8px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.dictbtn[aria-disabled='true'] {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.inm-ok {
+  color: var(--up);
+}
+.inm-no {
+  color: var(--down);
+}
+.schip {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 6px;
+  padding: 1px 7px;
+  margin-left: 4px;
+  font: 700 12px var(--font);
+  cursor: pointer;
+}
+.schip[aria-pressed='true'] {
+  background: var(--brand);
+  color: #fff;
+  border-color: var(--brand);
+}
+.amsg {
+  font-size: 13px;
+  font-weight: 700;
+}
+.amsg.ok {
+  color: var(--up);
+}
+.amsg.bad {
+  color: var(--down);
+}
+
+/* 가치작명소: 제보·추가 목록 */
+.rep td.h {
+  font-size: 20px;
+  font-weight: 700;
+}
+.rep tr.added td,
+.rep tr.done td,
+.rep tr.reject td {
+  opacity: 0.62;
+}
+.rep tr.added td:first-child,
+.rep tr.done td:first-child,
+.rep tr.reject td:first-child {
+  opacity: 1;
+}
+.st {
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.st.ok {
+  color: var(--up);
+}
+.st.wait {
+  color: var(--down);
+}
+.st.no {
+  color: var(--muted);
+}
+.mini {
+  font: 600 11.5px var(--font);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 7px;
+  padding: 3px 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  min-height: 28px;
+}
+.mini.add {
+  border-color: var(--brand);
+  color: var(--brand);
+  font-weight: 800;
+}
+.mini.no {
+  color: var(--muted);
+}
+
+/* 가치작명소: 사용자 의견 */
+.fb-list {
+  max-height: 520px;
+  overflow: auto;
+}
+.fb-item {
+  border-top: 1px solid var(--line);
+  padding: 12px 0 2px;
+  display: grid;
+  gap: 6px;
+}
+.fb-item:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.fb-meta {
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.fb-msg {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

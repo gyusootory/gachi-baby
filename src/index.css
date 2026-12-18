@@ -50,16 +50,16 @@
 }
 
 [data-theme='dark'] {
-  --bg: #12211d;
-  --card: #1a2b26;
-  --text: #f4f2ec;
-  --text-sub: #b2beb8;
-  --text-weak: #8d9a94;
-  --line: rgba(226, 240, 234, 0.14);
-  --line-strong: rgba(226, 240, 234, 0.24);
+  --bg: #1d2c28;
+  --card: #293d37;
+  --text: #f7f5ef;
+  --text-sub: #cdd7d2;
+  --text-weak: #a9b6b0;
+  --line: rgba(226, 240, 234, 0.2);
+  --line-strong: rgba(226, 240, 234, 0.3);
   --brand: #74c7ac;
   --brand-deep: #9fe0c9;
-  --brand-weak: #1c3a33;
+  --brand-weak: #2a4a42;
   --ok: #74cf9f;
   --ok-weak: #16291f;
   --warn: #e0bc7d;
@@ -2344,4 +2344,19 @@ textarea {
 .child-edit-more {
   width: 100%;
   margin-top: 8px;
+}
+
+/* 태어난 시각(시·분) — DateSelect와 같은 모양 */
+.time-select {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 8px;
+  min-width: 0;
+}
+.time-select .select {
+  min-width: 0;
+  padding: 0 24px 0 12px;
+  background-position: right 8px center;
+  background-size: 11px 11px;
+  font-variant-numeric: tabular-nums;
 }

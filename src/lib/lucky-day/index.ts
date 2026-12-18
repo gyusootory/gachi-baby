@@ -14,7 +14,9 @@ if (!host.TaekilBirth) {
 }
 
 export type Purpose = 'birth' | 'wed' | 'move' | 'open' | 'contract';
+export type DayPurpose = Exclude<Purpose, 'birth'>;
 export type Gender = 'M' | 'F';
+export type El = '木' | '火' | '土' | '金' | '水';
 export interface Ymd {
   y: number;
   m: number;
@@ -26,17 +28,49 @@ export interface PersonInput extends Ymd {
   hour: number | null;
   minute: number;
 }
-/** 엔진이 돌려주는 사람 정보(사주 포함) — 안쪽 구조는 엔진이 정한다 */
-export type Person = PersonInput & { sj: unknown; lunarYear: number };
+export interface Pillar {
+  label: string;
+  stem: string;
+  branch: string;
+  sEl: El;
+  bEl: El;
+}
+/** 엔진이 계산한 사주 — 공유 링크로 받은 사람에게는 pillars·animal이 없다 */
+export interface Saju {
+  need: El[];
+  avoid: El[];
+  dB: number;
+  yB: number;
+  dayMaster: { el: El };
+  pillars?: Pillar[];
+  animal?: string;
+  hourKnown?: boolean;
+}
+export interface Person {
+  name: string;
+  gender: Gender;
+  lunarYear: number;
+  sj: Saju;
+}
 
 export interface DayInfo extends Ymd {
+  J: number;
   key: string;
+  dS: number;
+  dB: number;
+  gzKo: string;
+  sEl: El;
+  bEl: El;
+  lunar?: { m: number; d: number; leap?: boolean } | null;
+  son: string;
+  sonEmpty: boolean;
+  geonje: string;
+  hwangdo: string;
+  hdGood: boolean;
+  wd: number;
   week: string;
   weekend: boolean;
   holiday?: string | null;
-  sonEmpty: boolean;
-  hwangdo: string;
-  geonje: string;
 }
 export interface DayScore {
   info: DayInfo;
@@ -45,19 +79,35 @@ export interface DayScore {
   parts: { k: string; max: number; pt: number; why: string }[];
   warns: string[];
   tags: string[];
+  sg: { who: string; nm: string }[];
   hardWhy: string;
+  /** 화면에서 붙이는 값: 고른 요일에 맞는 날인지 */
+  pass?: boolean;
 }
-export interface BirthCell {
+export interface BirthClock {
+  text: string;
+  safe: string;
+  mid: number;
+}
+export interface BirthCell extends Ymd {
   date: string;
   b: number;
   total: number;
   grade: 'top' | 'rec' | 'mid' | 'care';
   hard: boolean;
   pillars: string[];
-  clock: { text: string; safe: string; mid: number };
+  clock: BirthClock;
   info: DayInfo;
+  sj: { pillars: Pillar[]; need: El[] };
+  raw: Record<El, number>;
+  parts: { k: string; ko: string; pt: number; max: number; r?: number }[];
+  codes: { c: string; i?: number; el?: El }[];
+  top: El[];
 }
 export interface BirthResult {
+  reg: Region;
+  cols: number[];
+  grid: { info: DayInfo; cells: BirthCell[] }[];
   ranking: BirthCell[];
   avoid: BirthCell[];
   all: BirthCell[];
@@ -66,19 +116,40 @@ export interface Region {
   id: string;
   ko: string;
 }
+export type Pref = 'all' | 'am' | 'pm';
 
 interface TaegilApi {
-  PURPOSE: Record<Exclude<Purpose, 'birth'>, { ko: string; favWhy: string }>;
+  STEMS: string[];
+  BRANCHES: string[];
+  BRANCHES_KO: string[];
+  ANIMALS: string[];
+  ELS: El[];
+  EL_KO: Record<El, string>;
+  GEONJE_MEAN: Record<string, string>;
+  DIR8: string[];
+  PURPOSE: Record<DayPurpose, { ko: string; favWhy: string; fav: Set<string> }>;
   person: (p: PersonInput) => Person;
-  scan: (purpose: Exclude<Purpose, 'birth'>, people: Person[], from: Ymd, to: Ymd, opt?: { dir?: string }) => DayScore[];
+  scan: (purpose: DayPurpose, people: Person[], from: Ymd, to: Ymd, opt?: { dir?: string }) => DayScore[];
+  scoreDay: (purpose: DayPurpose, people: Person[], info: DayInfo, opt?: { dir?: string }) => Omit<DayScore, 'info'>;
+  dayInfo: (y: number, m: number, d: number) => DayInfo;
   toSolar: (y: number, m: number, d: number, leap?: boolean) => Ymd | null;
+  jdn: (y: number, m: number, d: number) => number;
+  fromJdn: (j: number) => Ymd;
+  holidays: (y: number) => Record<string, string>;
+  yearDirs: (y: number, m: number, d: number) => { yearB: number; animal: string; daejang: string; samsal: string };
+  dirParts: (dir: string) => string[];
 }
 interface BirthApi {
   REGIONS: Region[];
+  COLS: Record<Pref, number[]>;
   GRADE_KO: Record<BirthCell['grade'], string>;
-  analyze: (parents: Person[], from: Ymd, to: Ymd, pref: 'all' | 'am' | 'pm', regionId: string) => BirthResult;
+  region: (id: string) => Region;
+  clockOf: (b: number, reg: Region) => { text: string };
+  analyze: (parents: Person[], from: Ymd, to: Ymd, pref: Pref, regionId: string) => BirthResult;
   describe: (cell: BirthCell, parents: Person[]) => { line: string; good: string[]; care: string[] };
   tips: (cell: BirthCell) => string[];
+  codeText: (code: BirthCell['codes'][number], parents: Person[], cell: BirthCell) => string;
+  wa: (name: string) => string;
 }
 
 const g = globalThis as unknown as { Taegil: TaegilApi; TaekilBirth: BirthApi };

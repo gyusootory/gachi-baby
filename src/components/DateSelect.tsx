@@ -17,11 +17,14 @@ export function DateSelect({
   onChange,
   minYear,
   maxYear,
+  lunar = false,
 }: {
   value: string;
   onChange: (value: string) => void;
   minYear: number;
   maxYear: number;
+  /** 음력 날짜: 어느 달이든 30일까지 고를 수 있게(그 달이 29일까지면 계산할 때 알려 준다) */
+  lunar?: boolean;
 }) {
   const [parts, setParts] = useState(() => parse(value));
 
@@ -38,12 +41,13 @@ export function DateSelect({
     return out;
   }, [minYear, maxYear]);
 
-  const maxDay = parts.y && parts.m ? new Date(Number(parts.y), Number(parts.m), 0).getDate() : 31;
+  const maxDay = lunar ? 30 : parts.y && parts.m ? new Date(Number(parts.y), Number(parts.m), 0).getDate() : 31;
 
   const update = (nextPartial: Partial<{ y: string; m: string; d: string }>) => {
     const next = { ...parts, ...nextPartial };
-    if (next.d && Number(next.d) > maxDayOf(next.y, next.m)) {
-      next.d = pad(maxDayOf(next.y, next.m));
+    const cap = lunar ? 30 : maxDayOf(next.y, next.m);
+    if (next.d && Number(next.d) > cap) {
+      next.d = pad(cap);
     }
     setParts(next);
     if (next.y && next.m && next.d) onChange(`${next.y}-${next.m}-${next.d}`);

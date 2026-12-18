@@ -2,18 +2,18 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   CalendarClock,
-  CalendarPlus,
   CalendarDays,
+  CalendarPlus,
   Check,
   ChevronDown,
   ChevronRight,
   Info,
+  ListChecks,
   Settings,
   SquareArrowUp,
   TriangleAlert,
   Wallet,
 } from 'lucide-react';
-import AppHub from '../components/AppHub';
 import { useTimeline } from '../lib/useTimeline';
 import { closingSoon, missedDeadlines, moneyItems, phaseCounts, rankNow } from '../lib/engine';
 import { ageText } from '../lib/ageText';
@@ -180,9 +180,6 @@ export default function Home() {
           >
             <SquareArrowUp size={19} strokeWidth={2.2} />
           </button>
-          <Link to="/calendar" className="icon-btn" aria-label="캘린더" title="캘린더">
-            <CalendarDays size={19} strokeWidth={2.2} />
-          </Link>
           <Link to="/settings" className="icon-btn" aria-label="설정">
             <Settings size={20} />
           </Link>
@@ -264,8 +261,6 @@ export default function Home() {
           </div>
         </section>
 
-        <AppHub />
-
         <nav className="phase-strip" aria-label="상태별 일정">
           <Link to="/timeline?status=planned" className="phase-link" data-phase="planned">
             예정 <b className="num">{counts.planned}</b>
@@ -318,6 +313,18 @@ export default function Home() {
             <ChevronRight className="tile-arrow" size={15} />
           </button>
         </div>
+
+        <nav className="quick-links" aria-label="바로가기">
+          <Link to="/timeline" className="quick-link">
+            <ListChecks size={18} aria-hidden="true" /> 전체 일정
+          </Link>
+          <Link to="/calendar" className="quick-link">
+            <CalendarDays size={18} aria-hidden="true" /> 캘린더
+          </Link>
+          <Link to="/about" className="quick-link">
+            <Info size={18} aria-hidden="true" /> 앱 정보
+          </Link>
+        </nav>
 
         {stale && (
           <p className="banner banner-neutral mt-3" style={{ marginBottom: 0 }}>

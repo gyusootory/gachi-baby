@@ -79,6 +79,8 @@ export interface ChildProfile extends Child {
 
 export interface Prefs {
   theme?: 'light' | 'dark' | 'system';
+  /** 2 = '기본 라이트' 전환(2026.12.18) 이후 저장된 값 — 예전 '기기 설정' 기본값은 라이트로 한 번 옮긴다 */
+  themeV?: 2;
   icsCats?: Cat[];
   icsMoms?: ('D-7' | 'D-1' | 'D-0')[];
 }

@@ -11,13 +11,14 @@ import CalendarPage from './pages/CalendarPage';
 import Settings from './pages/Settings';
 import About from './pages/About';
 
-// 가치 패밀리 모듈 — 들어갈 때만 내려받는다(홈 첫 화면 용량에 섞이지 않게)
+// 길일찾기·아기 작명·육아 가이드 — 들어갈 때만 내려받는다(홈 첫 화면 용량에 섞이지 않게)
 const LuckyDay = lazy(() => import('./pages/LuckyDay'));
 const Naming = lazy(() => import('./pages/Naming'));
 const Guide = lazy(() => import('./pages/Guide'));
 
-/** 홈 탭 아래에 묶이는 화면 — 탭에서 빠졌지만 홈에서 들어가는 일정·설정 화면 */
-const HOME_GROUP = ['/home', '/timeline', '/calendar', '/settings', '/about'];
+/** 홈 탭 아래에 묶이는 화면 — 홈 오른쪽 위 톱니로 들어가는 설정 */
+/** 하단 탭에 없는 화면은 '홈' 탭이 켜진 상태로 보인다(홈의 바로가기로 들어감) */
+const HOME_GROUP = ['/home', '/settings', '/timeline', '/calendar', '/about'];
 
 function ModuleFallback() {
   return (
@@ -43,7 +44,7 @@ function BottomNav() {
   return (
     <nav className="bottom-nav" aria-label="주요 메뉴">
       {NAV_ITEMS.map(({ to, label, icon: Icon }) => {
-        // 탭에서 빠진 타임라인·캘린더·설정·정보는 '홈' 탭이 켜진 상태로 보인다
+        // 설정은 '홈' 탭이 켜진 상태로 보인다
         const isActive = pathname === to || (to === '/home' && HOME_GROUP.includes(pathname));
         return (
           <Link key={to} to={to} className="nav-item" aria-current={isActive ? 'page' : undefined}>
@@ -55,6 +56,28 @@ function BottomNav() {
         );
       })}
     </nav>
+  );
+}
+
+/**
+ * 길일찾기·작명은 가족 공유 링크(/lucky-day?r=…)·투표 링크로 아이 프로필이 없는 휴대폰에서도 열린다.
+ * 저장소를 읽을 때까지만 기다리고, 프로필이 없으면 위에 '시작하기' 안내만 붙인다.
+ */
+function PublicModule({ children }: { children: React.ReactNode }) {
+  const { child, ready } = useApp();
+  if (!ready) return <ModuleFallback />;
+  return (
+    <>
+      {!child && (
+        <div className="public-start" role="note">
+          <span>아이 정보를 넣으면 0~7세 지원금·접종·행정 일정도 챙겨 드려요</span>
+          <Link to="/" className="btn btn-secondary btn-sm">
+            가치육아 시작하기
+          </Link>
+        </div>
+      )}
+      {children}
+    </>
   );
 }
 
@@ -141,21 +164,21 @@ function Layout() {
         <Route
           path="/lucky-day"
           element={
-            <RequireChild>
+            <PublicModule>
               <Suspense fallback={<ModuleFallback />}>
                 <LuckyDay key={activeChildId ?? 'none'} />
               </Suspense>
-            </RequireChild>
+            </PublicModule>
           }
         />
         <Route
           path="/naming"
           element={
-            <RequireChild>
+            <PublicModule>
               <Suspense fallback={<ModuleFallback />}>
                 <Naming key={activeChildId ?? 'none'} />
               </Suspense>
-            </RequireChild>
+            </PublicModule>
           }
         />
         <Route

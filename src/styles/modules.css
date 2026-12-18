@@ -1,4 +1,4 @@
-/* 가치 패밀리 모듈(길일찾기·아기 작명·육아 가이드) 공용 — babytrend.css 토큰만 쓴다 */
+/* 길일찾기·아기 작명·육아 가이드 공용 — babytrend.css 토큰만 쓴다 */
 .mod-tabs {
   display: flex;
   gap: 6px;
@@ -42,7 +42,7 @@
 }
 .mod-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 8px;
 }
 .mod-field {
@@ -258,4 +258,68 @@
   accent-color: var(--brand);
   width: 18px;
   height: 18px;
+}
+
+/* 아이폰 사파리: 네이티브 입력·셀렉트가 고유 최소 너비로 칸 밖으로 넘치지 않게 */
+.mod-row > *,
+.mod-field > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.mod-input,
+.mod-field .select,
+.mod-field .input {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+input.mod-input {
+  -webkit-appearance: none;
+  appearance: none;
+}
+.mod-input::-webkit-date-and-time-value {
+  text-align: left;
+}
+/* 양력·음력 + 시·분: 좁은 화면에서는 두 줄로 */
+.mod-row-cal {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr);
+}
+@media (max-width: 380px) {
+  .mod-row-cal {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 가로로 넘치는 탭 줄: 오른쪽·왼쪽 끝에 흐림으로 '더 있어요'를 알려 준다 */
+.scroll-hint {
+  position: relative;
+}
+.scroll-hint::before,
+.scroll-hint::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 10px;
+  width: 28px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+  z-index: 1;
+}
+.scroll-hint::before {
+  left: 0;
+  background: linear-gradient(to right, var(--bg), transparent);
+}
+.scroll-hint::after {
+  right: 0;
+  background: linear-gradient(to left, var(--bg), transparent);
+}
+.scroll-hint[data-left='1']::before,
+.scroll-hint[data-right='1']::after {
+  opacity: 1;
+}
+.scroll-hint > .mod-tabs {
+  scroll-snap-type: x proximity;
+}
+.scroll-hint > .mod-tabs > * {
+  scroll-snap-align: start;
 }

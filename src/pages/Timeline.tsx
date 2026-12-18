@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import BackHome from '../components/BackHome';
+import { useSearchParams } from 'react-router-dom';
 import { CalendarDays, ChevronDown, ChevronUp, ListChecks } from 'lucide-react';
 import { useTimeline } from '../lib/useTimeline';
 import { filterByPhase, monthGroups, phaseCounts, phaseOf } from '../lib/engine';
@@ -112,17 +113,13 @@ export default function Timeline() {
     <>
       <header className="appbar">
         <div>
+          <BackHome />
           <p className="eyebrow">0세부터 7세까지 · {events.length}개 일정</p>
           <h1>타임라인</h1>
         </div>
-        <div className="appbar-actions">
-          <span className="appbar-pill num">
-            완료 <b>{counts.done}</b>/{events.length}
-          </span>
-          <Link to="/calendar" className="icon-btn" aria-label="캘린더" title="캘린더">
-            <CalendarDays size={19} strokeWidth={2.2} />
-          </Link>
-        </div>
+        <span className="appbar-pill num">
+          완료 <b>{counts.done}</b>/{events.length}
+        </span>
       </header>
 
       <main className="page" style={{ paddingTop: 0 }}>

@@ -19,6 +19,7 @@ import { useTimeline } from '../lib/useTimeline';
 import { useToast } from '../lib/toast';
 import ChildFormFields from '../components/ChildFormFields';
 import WidgetModal from '../components/WidgetModal';
+import FamilySection from '../components/FamilySection';
 import { MAX_CHILDREN, childLabel, defaultBirthOrder, nextOrderLabel } from '../lib/children';
 import { EMPTY_FORM, formOf, payloadOf, type ChildForm } from '../lib/childForm';
 import { formatDate } from '../lib/format';
@@ -246,6 +247,7 @@ export default function Settings() {
                 </p>
               </section>
             )}
+            <FamilySection />
           </>
         ) : (
           <section className="card device-card">
@@ -277,7 +279,7 @@ export default function Settings() {
                   <button
                     key={t}
                     type="button"
-                    aria-pressed={(prefs.theme ?? 'system') === t}
+                    aria-pressed={(prefs.theme ?? 'light') === t}
                     onClick={() => setPrefs({ theme: t })}
                   >
                     {t === 'system' ? '기기 설정' : t === 'light' ? '라이트' : '다크'}

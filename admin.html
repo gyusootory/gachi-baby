@@ -4,14 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>가치육아 관리자</title>
+    <title>가치 통합 관리자</title>
     <meta name="theme-color" content="#FAF7F1" />
     <!-- 아이콘은 실서비스(index.html)와 같은 세트 — 탭·북마크·홈 화면에 같은 3D 아기 아이콘 -->
     <link rel="icon" href="/favicon-32-v7.png" type="image/png" sizes="32x32" />
     <link rel="icon" href="/favicon-64-v7.png" type="image/png" sizes="64x64" />
     <link rel="icon" href="/icon-192-v7.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon-v7.png" />
-    <meta name="apple-mobile-web-app-title" content="가치육아 관리자" />
+    <meta name="apple-mobile-web-app-title" content="가치 통합 관리자" />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link
       rel="stylesheet"
@@ -24,12 +24,12 @@
         <div class="brand">
           <img class="logo" src="/icon-192-v7.png" width="44" height="44" alt="" />
           <div>
-            <h1>가치육아 관리자</h1>
-            <p>방문자 · 기능 사용 · 유입 경로 통계 · 모든 시각은 한국 시간 · 개인정보는 모으지 않아요</p>
+            <h1>가치 통합 관리자</h1>
+            <p>가치육아 · 가치택일 · 가치작명소 통계와 관리 · 모든 시각은 한국 시간 · 개인정보는 모으지 않아요</p>
           </div>
         </div>
         <div class="top-actions">
-          <a href="/home" class="btn ghost">앱으로 가기</a>
+          <a href="/home" class="btn ghost" id="toApp">앱으로 가기</a>
           <button class="btn ghost" type="button" id="logout" hidden>로그아웃</button>
         </div>
       </header>
@@ -37,11 +37,11 @@
       <!-- 설정 전 안내 -->
       <section class="card narrow" id="vSetup" hidden>
         <h2>통계 저장소 연결이 필요해요</h2>
-        <p class="sub">처음 한 번만 아래 순서대로 설정하면 방문 통계가 쌓이기 시작해요.</p>
+        <p class="sub">처음 한 번만 아래 순서대로 설정하면 통계가 쌓이기 시작해요.</p>
         <ol class="steps">
-          <li>가치택일에서 쓰는 <b>Supabase</b> 프로젝트(gachi-taekil)에 로그인합니다.</li>
-          <li>왼쪽 <b>SQL Editor</b>에 저장소의 <code>supabase/baby_events.sql</code> 내용을 붙여넣고, 맨 아래 이메일을 관리자 이메일로 바꾼 뒤 <b>Run</b>.</li>
-          <li>가치택일 관리자와 <b>같은 이메일·비밀번호</b>로 아래에서 로그인합니다.</li>
+          <li><b>가치육아·가치택일</b>: Supabase 프로젝트 gachi-taekil의 <b>SQL Editor</b>에 <code>supabase/baby_events.sql</code>(가치육아)과 가치택일 저장소의 <code>supabase/taekil.sql</code>을 붙여넣고, 관리자 이메일로 바꾼 뒤 <b>Run</b>.</li>
+          <li><b>가치작명소</b>: 가치작명소 Supabase 프로젝트에서 <code>supabase/setup.sql</code>(통계)과 <code>supabase/hanja_admin.sql</code>(한자 추가·제보 처리)을 같은 방법으로 실행.</li>
+          <li>두 프로젝트 모두 <b>Authentication → Users</b>에 같은 관리자 이메일 계정이 있어야 해요. 비밀번호가 같으면 한 번에, 다르면 가치작명소만 따로 로그인해요.</li>
         </ol>
         <div class="row">
           <button class="btn" type="button" id="toLogin">설정했어요 · 로그인하기</button>
@@ -52,7 +52,7 @@
       <!-- 로그인 -->
       <form class="card narrow" id="vLogin" hidden novalidate>
         <h2>관리자 로그인</h2>
-        <p class="sub">가치택일 관리자와 같은 계정으로 로그인하세요.</p>
+        <p class="sub">가치육아·가치택일 관리자 계정으로 로그인하면 가치작명소에도 같은 계정으로 함께 로그인해 봐요.</p>
         <div class="field"><label for="email">이메일</label><input type="email" id="email" autocomplete="username" required /></div>
         <div class="field"><label for="pw">비밀번호</label><input type="password" id="pw" autocomplete="current-password" required /></div>
         <p class="err" id="loginErr" hidden></p>
@@ -65,6 +65,12 @@
 
       <!-- 대시보드 -->
       <main id="vDash" hidden>
+        <div class="apps seg" role="group" aria-label="앱 고르기" id="appSeg">
+          <button type="button" data-app="baby" aria-pressed="true">가치육아</button>
+          <button type="button" data-app="taekil">가치택일</button>
+          <button type="button" data-app="naming">가치작명소</button>
+        </div>
+
         <div class="filters">
           <div class="seg" role="group" aria-label="기간" id="rangeSeg">
             <button type="button" data-days="1">오늘</button>
@@ -87,76 +93,183 @@
         <p class="period" id="period"></p>
         <p class="err" id="dashErr" hidden></p>
 
-        <div class="kpis" id="kpis"></div>
+        <!-- 가치작명소 저장소 따로 로그인 (비밀번호가 다를 때) -->
+        <form class="card narrow" id="nmLogin" hidden novalidate>
+          <h2>가치작명소 저장소 로그인</h2>
+          <p class="sub">가치작명소는 통계가 다른 저장소에 쌓여요. 가치작명소 관리자 계정으로 한 번 더 로그인해 주세요.</p>
+          <div class="field"><label for="nmEmail">이메일</label><input type="email" id="nmEmail" autocomplete="username" required /></div>
+          <div class="field"><label for="nmPw">비밀번호</label><input type="password" id="nmPw" autocomplete="current-password" required /></div>
+          <p class="err" id="nmLoginErr" hidden></p>
+          <button class="btn" type="submit" id="nmLoginBtn">가치작명소 로그인</button>
+        </form>
 
-        <section class="card">
-          <div class="card-head">
-            <div>
-              <h2 id="trendTitle">방문 추이</h2>
-              <p class="sub" id="trendSub"></p>
-            </div>
-            <div class="head-controls">
-              <div class="seg" role="group" aria-label="지표" id="metricSeg">
-                <button type="button" data-metric="visitors" aria-pressed="true">순 방문자</button>
-                <button type="button" data-metric="visits">방문 수</button>
-                <button type="button" data-metric="newVisitors">신규</button>
+        <div id="dashBody">
+          <div class="kpis" id="kpis"></div>
+
+          <!-- 가치작명소 관리: 한자 추가 · 의견 · 제보 -->
+          <section class="card" id="addCard" data-only="naming">
+            <h2>한자 추가 · 앱 공지</h2>
+            <p class="sub">한자 한 글자를 넣으면 <b>소리·획수·오행·뜻이 자동으로</b> 채워져요(뜻은 사전 추천이니 한 번 확인해 주세요) · ‘앱에 추가’를 누르면 가치작명소 한자 목록에 바로 들어가고, 앱 상단에 <b>‘추가된 한자’ 공지</b>가 떠요</p>
+            <p class="setup-note" id="addSetup" hidden></p>
+            <p class="sub" id="hanjaSrc"></p>
+            <form id="addForm" class="addgrid" novalidate autocomplete="off">
+              <div class="field"><label for="aCh">한자</label><input id="aCh" maxlength="2" placeholder="例 羅" /><small id="aChHint"></small></div>
+              <div class="field">
+                <label for="aHun">뜻(훈) <span class="need" id="aHunTag">직접 입력</span></label><input id="aHun" maxlength="12" placeholder="예: 빛날" />
+                <small><a class="dictbtn" id="aDict" target="_blank" rel="noopener noreferrer" aria-disabled="true">📖 사전에서 뜻 확인</a></small>
               </div>
-              <div class="seg" role="group" aria-label="묶음" id="unitSeg">
-                <button type="button" data-unit="day" aria-pressed="true">일별</button>
-                <button type="button" data-unit="week">주별</button>
-                <button type="button" data-unit="month">월별</button>
+              <div class="field af auto"><label for="aEum">소리(음) <span class="autotag">자동</span></label><input id="aEum" maxlength="1" readonly tabindex="-1" /><small id="aEumHint"></small></div>
+              <div class="field af auto"><label for="aStrokes">원획 <span class="autotag">자동</span></label><input id="aStrokes" type="number" min="1" max="64" inputmode="numeric" readonly tabindex="-1" /><small>&nbsp;</small></div>
+              <div class="field af auto">
+                <label for="aElem">자원오행 <span class="autotag">자동</span></label>
+                <select id="aElem" disabled><option value="">—</option><option>木</option><option>火</option><option>土</option><option>金</option><option>水</option></select>
+                <small><button type="button" class="linkbtn" id="aUnlock">자동값 직접 고치기</button></small>
+              </div>
+              <div class="field wide"><label for="aMean">이름 풀이 문구 <span class="muted">(선택 · 비우면 뜻으로 대신)</span></label><input id="aMean" maxlength="40" placeholder="예: 비단처럼 곱고 넓게 펼쳐지는 기운" /></div>
+              <label class="chk wide"><input type="checkbox" id="aNotice" checked /> 앱 상단 공지에 올리기</label>
+              <div class="wide row"><button class="btn" id="aSave" type="submit">앱에 추가</button><span id="aMsg" class="amsg" role="status"></span></div>
+            </form>
+            <h3>관리자 화면에서 추가한 한자</h3>
+            <div class="tw" id="extraList"></div>
+          </section>
+
+          <section class="card" id="repCard" data-only="naming">
+            <h2>없는 한자 제보</h2>
+            <p class="sub">
+              사용자가 알려 준 글자 · <b>대기</b>가 위로 · 새로 넣은 한자는 <b>자동으로 ‘추가됨’</b> · 이미 앱에 있던 글자 제보는 빼고 보여요 ·
+              <b>‘한자 추가’</b>를 누르면 위 칸에 채워져요 · 추가하지 않을 제보는 ‘처리 완료’, 한자·뜻이 없어 알 수 없는 제보는 ‘처리 불가’
+              <span id="repSummary"></span>
+            </p>
+            <div class="tw" id="reports"></div>
+          </section>
+
+          <section class="card" id="fbCard" data-only="naming">
+            <h2>사용자 의견 <span class="cnt" id="fbNum"></span></h2>
+            <p class="sub">앱 상단 ‘의견 남기기’로 들어온 글 · 최신순 · 위에서 고른 기간 기준</p>
+            <div id="fbList" class="fb-list"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2 id="trendTitle">방문 추이</h2>
+                <p class="sub" id="trendSub"></p>
+              </div>
+              <div class="head-controls">
+                <div class="seg" role="group" aria-label="지표" id="metricSeg">
+                  <button type="button" data-metric="visitors" aria-pressed="true">순 방문자</button>
+                  <button type="button" data-metric="visits">방문 수</button>
+                  <button type="button" data-metric="newVisitors">신규</button>
+                </div>
+                <div class="seg" role="group" aria-label="묶음" id="unitSeg">
+                  <button type="button" data-unit="day" aria-pressed="true">일별</button>
+                  <button type="button" data-unit="week">주별</button>
+                  <button type="button" data-unit="month">월별</button>
+                </div>
               </div>
             </div>
+            <div class="chart" id="trendChart"></div>
+            <details class="tbl">
+              <summary>표로 보기</summary>
+              <div class="tw" id="trendTable"></div>
+            </details>
+          </section>
+
+          <div class="grid2">
+            <section class="card">
+              <h2>주 사용 기능</h2>
+              <p class="sub">기능을 써 본 사람 수가 많은 순 · 오른쪽 숫자는 <b>사용자 수 / 누른 횟수</b></p>
+              <ul class="hbars" id="features"></ul>
+            </section>
+            <section class="card">
+              <h2>유입 경로</h2>
+              <p class="sub" id="refNote">방문 기준 · 줄을 누르면 검색어·글 주소를 볼 수 있어요</p>
+              <div class="refs" id="refs"></div>
+            </section>
+            <section class="card">
+              <h2>이용 흐름</h2>
+              <p class="sub" id="funnelNote"></p>
+              <ul class="hbars" id="funnel"></ul>
+            </section>
+            <section class="card">
+              <h2>기기 · 실행 방식</h2>
+              <p class="sub">방문 기준</p>
+              <ul class="hbars" id="devices"></ul>
+            </section>
+            <section class="card">
+              <h2>시간대별 방문</h2>
+              <p class="sub" id="hourNote">한국 시간 기준</p>
+              <div class="chart" id="hourChart"></div>
+            </section>
+            <section class="card">
+              <h2>요일별 방문</h2>
+              <p class="sub" id="weekNote">월~일</p>
+              <div class="chart" id="weekChart"></div>
+            </section>
+
+            <!-- 가치육아 -->
+            <section class="card" data-only="baby">
+              <h2>화면별 이용</h2>
+              <p class="sub">들어가 본 사람 수 / 화면 이동 횟수</p>
+              <ul class="hbars" id="pages"></ul>
+            </section>
+            <section class="card" data-only="baby">
+              <h2>길일찾기 · 작명 · 가이드</h2>
+              <p class="sub">가치육아 안에서 쓴 부가 기능 · 사용자 수 / 횟수</p>
+              <ul class="hbars" id="modules"></ul>
+            </section>
+            <section class="card" data-only="baby">
+              <h2>많이 완료한 일정 Top 10</h2>
+              <p class="sub">‘완료’ 체크 횟수 (취소한 만큼 뺌)</p>
+              <ul class="hbars" id="topChecked"></ul>
+            </section>
+            <section class="card" data-only="baby">
+              <h2>첫 등록 단계</h2>
+              <p class="sub">첫 등록할 때 고른 값</p>
+              <ul class="hbars" id="stages"></ul>
+            </section>
+
+            <!-- 가치택일 -->
+            <section class="card" data-only="taekil">
+              <h2>일의 종류별 조회</h2>
+              <p class="sub">‘좋은 날 찾기’를 누른 횟수 · 비율</p>
+              <ul class="hbars" id="byCat"></ul>
+              <p class="sub" id="catNote"></p>
+            </section>
+            <section class="card" data-only="taekil">
+              <h2>조회 조건</h2>
+              <p class="sub">조회 기간·함께 본 사람 수 등</p>
+              <ul class="hbars kv" id="cond"></ul>
+            </section>
+
+            <!-- 가치작명소 -->
+            <section class="card" data-only="naming">
+              <h2>탭별 이용</h2>
+              <p class="sub">사용자가 눌러 본 탭 (첫 화면은 ‘이름 추천’)</p>
+              <ul class="hbars" id="tabs"></ul>
+            </section>
+            <section class="card" data-only="naming">
+              <h2>추천 이름을 몇 페이지까지 보나</h2>
+              <p class="sub">이름 추천을 받은 방문 중, 가장 멀리 넘겨 본 페이지</p>
+              <ul class="hbars" id="depth"></ul>
+            </section>
+            <section class="card" data-only="naming">
+              <h2>이름 비교 (개명 관심)</h2>
+              <p class="sub">‘이름 비교’ 탭 이용 · 점수는 사용자의 지금 이름 점수</p>
+              <div class="statrow" id="mineStat"></div>
+              <ul class="hbars" id="mineDist"></ul>
+            </section>
+            <section class="card" data-only="naming">
+              <h2>많이 찾아본 이름 Top 10</h2>
+              <p class="sub">‘한자 찾기’에 입력한 이름 (성씨 제외)</p>
+              <ul class="hbars" id="topNames"></ul>
+            </section>
           </div>
-          <div class="chart" id="trendChart"></div>
-          <details class="tbl">
-            <summary>표로 보기</summary>
-            <div class="tw" id="trendTable"></div>
-          </details>
-        </section>
 
-        <div class="grid2">
           <section class="card">
-            <h2>주 사용 기능</h2>
-            <p class="sub">기능을 써 본 사람 수가 많은 순 · 오른쪽 숫자는 <b>사용자 수 / 누른 횟수</b></p>
-            <ul class="hbars" id="features"></ul>
-          </section>
-          <section class="card">
-            <h2>유입 경로</h2>
-            <p class="sub">방문 기준 · 줄을 누르면 검색어·글 주소를 볼 수 있어요</p>
-            <div class="refs" id="refs"></div>
-          </section>
-          <section class="card">
-            <h2>화면별 이용</h2>
-            <p class="sub">들어가 본 사람 수 / 화면 이동 횟수</p>
-            <ul class="hbars" id="pages"></ul>
-          </section>
-          <section class="card">
-            <h2>이용 흐름</h2>
-            <p class="sub">방문(세션) 중 다음 단계까지 이어진 비율</p>
-            <ul class="hbars" id="funnel"></ul>
-          </section>
-          <section class="card">
-            <h2>시간대별 방문</h2>
-            <p class="sub" id="hourNote">한국 시간 기준</p>
-            <div class="chart" id="hourChart"></div>
-          </section>
-          <section class="card">
-            <h2>요일별 방문</h2>
-            <p class="sub" id="weekNote">월~일</p>
-            <div class="chart" id="weekChart"></div>
-          </section>
-          <section class="card">
-            <h2>많이 완료한 일정 Top 10</h2>
-            <p class="sub">‘완료’ 체크 횟수 (취소한 만큼 뺌)</p>
-            <ul class="hbars" id="topChecked"></ul>
-          </section>
-          <section class="card">
-            <h2>기기 · 실행 방식 · 사용자 단계</h2>
-            <p class="sub">기기·실행 방식은 방문 기준 · 단계는 첫 등록할 때 고른 값</p>
-            <ul class="hbars" id="devices"></ul>
-            <h3>첫 등록 단계</h3>
-            <ul class="hbars" id="stages"></ul>
+            <h2>최근 이용 기록 <span class="cnt" id="sessNum"></span></h2>
+            <p class="sub">한 줄 = 한 번의 방문(세션) · 최신순 최대 100개 · 줄을 누르면 그 방문에서 한 행동을 순서대로 볼 수 있어요</p>
+            <div id="recent" class="sessions"></div>
           </section>
         </div>
 
