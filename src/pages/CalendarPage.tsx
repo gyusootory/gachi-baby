@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import BackHome from '../components/BackHome';
 import { CalendarPlus } from 'lucide-react';
 import { useTimeline } from '../lib/useTimeline';
 import { useApp } from '../lib/store';
@@ -85,6 +86,7 @@ export default function CalendarPage() {
     <>
       <header className="appbar">
         <div>
+          <BackHome />
           <p className="eyebrow">한 번 넣으면 알아서 알려드려요</p>
           <h1>캘린더</h1>
         </div>

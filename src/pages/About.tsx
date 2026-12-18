@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import BackHome from '../components/BackHome';
 import { ChevronDown, ChevronUp, Database, ExternalLink, ShieldCheck } from 'lucide-react';
 import facts from '../../data/facts.json';
 import type { Fact } from '../types';
@@ -16,6 +17,7 @@ export default function About() {
     <>
       <header className="appbar">
         <div>
+          <BackHome />
           <p className="eyebrow">가치육아</p>
           <h1>정보</h1>
         </div>

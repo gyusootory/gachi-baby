@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import BackHome from '../components/BackHome';
 import { useSearchParams } from 'react-router-dom';
 import { CalendarDays, ChevronDown, ChevronUp, ListChecks } from 'lucide-react';
 import { useTimeline } from '../lib/useTimeline';
@@ -112,6 +113,7 @@ export default function Timeline() {
     <>
       <header className="appbar">
         <div>
+          <BackHome />
           <p className="eyebrow">0세부터 7세까지 · {events.length}개 일정</p>
           <h1>타임라인</h1>
         </div>

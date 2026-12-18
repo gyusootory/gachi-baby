@@ -10,6 +10,9 @@ import homeSrc from '../src/pages/Home.tsx?raw';
 import luckySrc from '../src/pages/LuckyDay.tsx?raw';
 import namingSrc from '../src/pages/Naming.tsx?raw';
 import guideSrc from '../src/pages/Guide.tsx?raw';
+import timelineSrc from '../src/pages/Timeline.tsx?raw';
+import calendarSrc from '../src/pages/CalendarPage.tsx?raw';
+import aboutSrc from '../src/pages/About.tsx?raw';
 import feedSrc from '../src/lib/guideFeed.ts?raw';
 
 const SRC: Record<string, string> = {
@@ -18,6 +21,9 @@ const SRC: Record<string, string> = {
   'src/pages/LuckyDay.tsx': luckySrc,
   'src/pages/Naming.tsx': namingSrc,
   'src/pages/Guide.tsx': guideSrc,
+  'src/pages/Timeline.tsx': timelineSrc,
+  'src/pages/CalendarPage.tsx': calendarSrc,
+  'src/pages/About.tsx': aboutSrc,
   'src/lib/guideFeed.ts': feedSrc,
 };
 import mainSrc from '../src/main.tsx?raw';
@@ -56,19 +62,17 @@ const pngHeader = (name: string) => {
 /** 주석을 뺀 소스(화면 문구 검사용) */
 const code = (p: string) => read(p).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
 
-describe('v10.2 구조: 원래 탭 + 길일·작명·가이드 (7탭)', () => {
+describe('v10.5 구조: 하단 4탭 + 홈 바로가기', () => {
   const app = read('src/App.tsx');
-  it('하단 탭은 홈·타임라인·캘린더·길일·작명·가이드·정보 7개 (원래 4탭이 모두 살아 있다)', () => {
+  it('하단 탭은 홈·길일찾기·작명·가이드 4개, 빠진 화면은 홈 바로가기로', () => {
     const tabs = [...app.matchAll(/\{ to: '([^']+)', label: '([^']+)'/g)].map((m) => `${m[1]}=${m[2]}`);
-    expect(tabs).toEqual([
-      '/home=홈',
-      '/timeline=타임라인',
-      '/calendar=캘린더',
-      '/lucky-day=길일',
-      '/naming=작명',
-      '/guide=가이드',
-      '/about=정보',
-    ]);
+    expect(tabs).toEqual(['/home=홈', '/lucky-day=길일찾기', '/naming=작명', '/guide=가이드']);
+    const home = read('src/pages/Home.tsx');
+    for (const r of ['/timeline', '/calendar', '/about']) {
+      expect(home).toContain(`to="${r}" className="quick-link"`);
+      expect(app).toMatch(new RegExp(`HOME_GROUP = \\[[^\\]]*'${r}'`));
+    }
+    for (const f of ['src/pages/Timeline.tsx', 'src/pages/CalendarPage.tsx', 'src/pages/About.tsx']) expect(read(f)).toContain('<BackHome />');
   });
   it('모듈 화면은 React.lazy로 따로 내려받는다', () => {
     for (const m of ['LuckyDay', 'Naming', 'Guide']) expect(app).toContain(`lazy(() => import('./pages/${m}'))`);
@@ -85,8 +89,8 @@ describe('v10.2 구조: 원래 탭 + 길일·작명·가이드 (7탭)', () => {
       expect(PAGE_LABEL[r]).toBeTruthy();
     }
   });
-  it('7탭이 한 줄에 들어가게 탭바 칸을 7개로 나눈다', () => {
-    expect(btCss).toContain('grid-template-columns: repeat(7, minmax(0, 1fr));');
+  it('탭바 칸을 4개로 나눈다', () => {
+    expect(btCss).toContain('grid-template-columns: repeat(4, minmax(0, 1fr));');
   });
   it("화면 문구에 '택일'이 나오지 않는다", () => {
     for (const f of ['src/pages/LuckyDay.tsx', 'src/pages/Naming.tsx', 'src/pages/Guide.tsx', 'src/App.tsx', 'src/pages/Home.tsx'])
@@ -268,6 +272,6 @@ describe('v10 아이콘·공유 이미지', () => {
     for (const f of fs.readdirSync(PUBLIC).filter((x) => x.endsWith('.png'))) expect(refs, f).toContain(f);
   });
   it('서비스워커 캐시 키가 v10', () => {
-    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-v10(?:\.[1234])?-2026-12-18';/);
+    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-v10(?:\.[1-5])?-2026-12-18';/);
   });
 });

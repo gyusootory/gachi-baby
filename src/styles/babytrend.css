@@ -778,10 +778,10 @@
 }
 
 /* =========================================================
-   13. 하단 탭 7개(홈·타임라인·캘린더·길일·작명·가이드·정보) — 좁은 폰에서도 한 줄
+   13. 하단 탭 4개(홈·길일찾기·작명·가이드). 타임라인·캘린더·정보는 홈 바로가기로
    ========================================================= */
 .bottom-nav {
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   padding-left: 4px;
   padding-right: 4px;
 }
@@ -795,11 +795,6 @@
   letter-spacing: -0.04em;
 }
 
-@media (max-width: 340px) {
-  .bottom-nav .nav-label {
-    font-size: 9.5px;
-  }
-}
 
 /* ===== 14. 공유·투표 링크로 들어온 가족(아이 프로필 없음)에게 시작 안내 ===== */
 .public-start {
@@ -867,4 +862,43 @@
 .fam-time {
   display: grid;
   gap: 6px;
+}
+
+/* 홈 바로가기(전체 일정·캘린더·앱 정보) + 그 화면들의 '홈' 링크 */
+.quick-links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.quick-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 14px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.quick-link svg {
+  color: var(--brand);
+  flex: none;
+}
+.quick-link:active {
+  transform: scale(0.98);
+}
+.back-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0 0 2px -2px;
+  padding: 4px 2px;
+  font-size: 13px;
+  color: var(--text-sub);
+  text-decoration: none;
 }

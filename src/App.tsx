@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { BookOpen, CalendarDays, House, Info, ListChecks, PenLine, Sparkles } from 'lucide-react';
+import { BookOpen, House, PenLine, Sparkles } from 'lucide-react';
 import { AppProvider, useApp } from './lib/store';
 import { ToastProvider } from './lib/toast';
 import { PAGE_LABEL, track } from './lib/analytics';
@@ -17,7 +17,8 @@ const Naming = lazy(() => import('./pages/Naming'));
 const Guide = lazy(() => import('./pages/Guide'));
 
 /** 홈 탭 아래에 묶이는 화면 — 홈 오른쪽 위 톱니로 들어가는 설정 */
-const HOME_GROUP = ['/home', '/settings'];
+/** 하단 탭에 없는 화면은 '홈' 탭이 켜진 상태로 보인다(홈의 바로가기로 들어감) */
+const HOME_GROUP = ['/home', '/settings', '/timeline', '/calendar', '/about'];
 
 function ModuleFallback() {
   return (
@@ -33,12 +34,9 @@ function ModuleFallback() {
 
 export const NAV_ITEMS = [
   { to: '/home', label: '홈', icon: House },
-  { to: '/timeline', label: '타임라인', icon: ListChecks },
-  { to: '/calendar', label: '캘린더', icon: CalendarDays },
-  { to: '/lucky-day', label: '길일', icon: Sparkles },
+  { to: '/lucky-day', label: '길일찾기', icon: Sparkles },
   { to: '/naming', label: '작명', icon: PenLine },
   { to: '/guide', label: '가이드', icon: BookOpen },
-  { to: '/about', label: '정보', icon: Info },
 ];
 
 function BottomNav() {
