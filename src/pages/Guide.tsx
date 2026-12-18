@@ -68,7 +68,7 @@ export default function Guide() {
     <>
       <header className="appbar">
         <div>
-          <p className="eyebrow">가치 패밀리 · 베이비트렌드</p>
+          <p className="eyebrow">베이비트렌드</p>
           <h1>육아 가이드</h1>
         </div>
       </header>

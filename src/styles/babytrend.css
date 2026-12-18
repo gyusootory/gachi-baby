@@ -698,123 +698,6 @@
 }
 
 /* =========================================================
-   11. 앱 아이콘 허브 — 가치 패밀리 4개 앱 런처 (신규)
-   ========================================================= */
-.app-hub {
-  margin-top: 12px;
-  padding: 14px 12px 10px;
-  border-radius: 20px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow-soft);
-}
-
-.app-hub-title {
-  margin: 0 0 9px;
-  padding: 0 5px;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  color: var(--accent-ink);
-}
-
-.app-hub-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 2px;
-}
-
-.app-icon {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 7px;
-  padding: 3px 0 4px;
-  border-radius: 14px;
-  text-decoration: none;
-  color: inherit;
-  transition: transform 0.14s ease;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.app-icon:active {
-  transform: scale(0.95);
-}
-
-.app-icon:focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: 2px;
-}
-
-.app-icon-tile {
-  position: relative;
-  width: 54px;
-  height: 54px;
-  border-radius: 17px;
-  display: grid;
-  place-items: center;
-  box-shadow: inset 0 0 0 1px rgba(30, 83, 73, 0.06), 0 8px 16px -12px rgba(30, 83, 73, 0.8);
-}
-
-.app-icon-name {
-  font-size: 11.5px;
-  line-height: 15px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--text-sub);
-  white-space: nowrap;
-}
-
-.app-icon[data-app='baby'] .app-icon-tile {
-  background: linear-gradient(160deg, #2c6f60 0%, #1e5349 100%);
-  color: #faf7f1;
-}
-
-.app-icon[data-app='baby'] .app-icon-name {
-  color: var(--brand-deep);
-}
-
-.app-icon[data-app='taekil'] .app-icon-tile {
-  background: linear-gradient(160deg, #f6ddcf 0%, #ecc2aa 100%);
-  color: #9c4728;
-}
-
-.app-icon[data-app='naming'] .app-icon-tile {
-  background: linear-gradient(160deg, #e6efeb 0%, #cfe0d6 100%);
-  color: #2f5c4c;
-}
-
-.app-icon[data-app='guide'] .app-icon-tile {
-  background: linear-gradient(160deg, #f8f0dc 0%, #eadfc0 100%);
-  color: #7e5f2c;
-}
-
-
-[data-theme='dark'] .app-icon[data-app='baby'] .app-icon-tile {
-  background: linear-gradient(160deg, #74c7ac 0%, #4f9f88 100%);
-  color: #143c34;
-}
-
-[data-theme='dark'] .app-icon[data-app='taekil'] .app-icon-tile {
-  background: linear-gradient(160deg, #724c3a 0%, #4f3126 100%);
-  color: #f6c1a6;
-}
-
-[data-theme='dark'] .app-icon[data-app='naming'] .app-icon-tile {
-  background: linear-gradient(160deg, #2a4c40 0%, #1d352d 100%);
-  color: #9fe0c9;
-}
-
-[data-theme='dark'] .app-icon[data-app='guide'] .app-icon-tile {
-  background: linear-gradient(160deg, #4b3e25 0%, #362c1a 100%);
-  color: #ebcb96;
-}
-
-[data-theme='dark'] .app-icon-tile {
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
-}
-
-/* =========================================================
    12. 다크 모드 — 원본에 남아 있던 블루 계열 하드코딩만 덮어쓴다
    ========================================================= */
 [data-theme='dark'] .seg-item.is-on {
@@ -891,5 +774,29 @@
 
   .shell {
     box-shadow: inset 0 0 0 1px var(--line), 0 40px 80px -64px rgba(30, 83, 73, 0.55);
+  }
+}
+
+/* =========================================================
+   13. 하단 탭 7개(홈·타임라인·캘린더·길일·작명·가이드·정보) — 좁은 폰에서도 한 줄
+   ========================================================= */
+.bottom-nav {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+.bottom-nav .nav-ico {
+  width: min(40px, 100%);
+}
+
+.bottom-nav .nav-label {
+  white-space: nowrap;
+  letter-spacing: -0.04em;
+}
+
+@media (max-width: 340px) {
+  .bottom-nav .nav-label {
+    font-size: 9.5px;
   }
 }

@@ -35,7 +35,7 @@ export const EVENT_LABEL = {
   share_app: '앱 공유',
   widget_open: '위젯 안내 열기',
   install: '홈 화면 설치',
-  module_use: '가치 패밀리 사용',
+  module_use: '길일·작명·가이드 사용',
 } as const;
 export type TrackEvent = keyof typeof EVENT_LABEL;
 

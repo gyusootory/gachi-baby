@@ -3,7 +3,6 @@ import { Taegil, TaekilBirth, PURPOSE_TABS, regionIdOf, solarOf, timeOf } from '
 import { Naming, loadCore, loadExt } from '../src/lib/naming';
 import { NAMES } from '../src/lib/naming/names';
 import { defaultCategorySlug, TTL_MS, POSTS_URL } from '../src/lib/guideFeed';
-import { HUB_APPS } from '../src/components/AppHub';
 import { PAGE_LABEL } from '../src/lib/analytics';
 
 import appSrc from '../src/App.tsx?raw';
@@ -11,7 +10,6 @@ import homeSrc from '../src/pages/Home.tsx?raw';
 import luckySrc from '../src/pages/LuckyDay.tsx?raw';
 import namingSrc from '../src/pages/Naming.tsx?raw';
 import guideSrc from '../src/pages/Guide.tsx?raw';
-import hubSrc from '../src/components/AppHub.tsx?raw';
 import feedSrc from '../src/lib/guideFeed.ts?raw';
 
 const SRC: Record<string, string> = {
@@ -20,7 +18,6 @@ const SRC: Record<string, string> = {
   'src/pages/LuckyDay.tsx': luckySrc,
   'src/pages/Naming.tsx': namingSrc,
   'src/pages/Guide.tsx': guideSrc,
-  'src/components/AppHub.tsx': hubSrc,
   'src/lib/guideFeed.ts': feedSrc,
 };
 import mainSrc from '../src/main.tsx?raw';
@@ -59,27 +56,40 @@ const pngHeader = (name: string) => {
 /** 주석을 뺀 소스(화면 문구 검사용) */
 const code = (p: string) => read(p).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
 
-describe('v10 구조: 4탭 · 가치 패밀리 허브', () => {
+describe('v10.2 구조: 원래 탭 + 길일·작명·가이드 (7탭)', () => {
   const app = read('src/App.tsx');
-  it('하단 탭은 홈·길일찾기·작명·가이드 4개', () => {
-    for (const [to, label] of [['/home', '홈'], ['/lucky-day', '길일찾기'], ['/naming', '작명'], ['/guide', '가이드']])
-      expect(app).toContain(`{ to: '${to}', label: '${label}'`);
+  it('하단 탭은 홈·타임라인·캘린더·길일·작명·가이드·정보 7개 (원래 4탭이 모두 살아 있다)', () => {
+    const tabs = [...app.matchAll(/\{ to: '([^']+)', label: '([^']+)'/g)].map((m) => `${m[1]}=${m[2]}`);
+    expect(tabs).toEqual([
+      '/home=홈',
+      '/timeline=타임라인',
+      '/calendar=캘린더',
+      '/lucky-day=길일',
+      '/naming=작명',
+      '/guide=가이드',
+      '/about=정보',
+    ]);
   });
   it('모듈 화면은 React.lazy로 따로 내려받는다', () => {
     for (const m of ['LuckyDay', 'Naming', 'Guide']) expect(app).toContain(`lazy(() => import('./pages/${m}'))`);
   });
-  it('탭에서 빠진 화면도 라우트가 살아 있다(고아 화면 없음)', () => {
-    for (const r of ['/timeline', '/calendar', '/settings', '/about']) expect(app).toContain(`path="${r}"`);
-    expect(read('src/pages/Home.tsx')).toContain('to="/calendar"');
-    expect(read('src/pages/Home.tsx')).toContain('<AppHub />');
+  it("홈의 '가치 패밀리' 안내 영역은 없앴다", () => {
+    expect(fs.readdirSync(new URL('../src/components/', import.meta.url))).not.toContain('AppHub.tsx');
+    for (const f of ['src/pages/Home.tsx', 'src/pages/LuckyDay.tsx', 'src/pages/Naming.tsx', 'src/pages/Guide.tsx', 'src/App.tsx'])
+      expect(code(f)).not.toContain('가치 패밀리');
+    expect(btCss).not.toContain('.app-hub');
   });
-  it('허브는 일정·길일·작명·가이드 4개, 분석 화면 이름표도 있다', () => {
-    expect(HUB_APPS.map((a) => a.to)).toEqual(['/timeline', '/lucky-day', '/naming', '/guide']);
-    expect(HUB_APPS.map((a) => a.name)).toEqual(['일정·지원금', '길일찾기', '아기 작명', '육아 가이드']);
-    for (const r of ['/lucky-day', '/naming', '/guide']) expect(PAGE_LABEL[r]).toBeTruthy();
+  it('모든 라우트가 살아 있고 분석 화면 이름표도 있다', () => {
+    for (const r of ['/timeline', '/calendar', '/settings', '/about', '/lucky-day', '/naming', '/guide']) {
+      expect(app).toContain(`path="${r}"`);
+      expect(PAGE_LABEL[r]).toBeTruthy();
+    }
+  });
+  it('7탭이 한 줄에 들어가게 탭바 칸을 7개로 나눈다', () => {
+    expect(btCss).toContain('grid-template-columns: repeat(7, minmax(0, 1fr));');
   });
   it("화면 문구에 '택일'이 나오지 않는다", () => {
-    for (const f of ['src/pages/LuckyDay.tsx', 'src/pages/Naming.tsx', 'src/pages/Guide.tsx', 'src/components/AppHub.tsx', 'src/App.tsx', 'src/pages/Home.tsx'])
+    for (const f of ['src/pages/LuckyDay.tsx', 'src/pages/Naming.tsx', 'src/pages/Guide.tsx', 'src/App.tsx', 'src/pages/Home.tsx'])
       expect(code(f)).not.toContain('택일');
     expect(PURPOSE_TABS.map((t) => t.label).join()).not.toContain('택일');
   });
@@ -258,6 +268,6 @@ describe('v10 아이콘·공유 이미지', () => {
     for (const f of fs.readdirSync(PUBLIC).filter((x) => x.endsWith('.png'))) expect(refs, f).toContain(f);
   });
   it('서비스워커 캐시 키가 v10', () => {
-    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-v10(?:\.1)?-2026-12-18';/);
+    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-v10(?:\.[12])?-2026-12-18';/);
   });
 });

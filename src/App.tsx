@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { BookOpen, House, PenLine, Sparkles } from 'lucide-react';
+import { BookOpen, CalendarDays, House, Info, ListChecks, PenLine, Sparkles } from 'lucide-react';
 import { AppProvider, useApp } from './lib/store';
 import { ToastProvider } from './lib/toast';
 import { PAGE_LABEL, track } from './lib/analytics';
@@ -11,13 +11,13 @@ import CalendarPage from './pages/CalendarPage';
 import Settings from './pages/Settings';
 import About from './pages/About';
 
-// 가치 패밀리 모듈 — 들어갈 때만 내려받는다(홈 첫 화면 용량에 섞이지 않게)
+// 길일찾기·아기 작명·육아 가이드 — 들어갈 때만 내려받는다(홈 첫 화면 용량에 섞이지 않게)
 const LuckyDay = lazy(() => import('./pages/LuckyDay'));
 const Naming = lazy(() => import('./pages/Naming'));
 const Guide = lazy(() => import('./pages/Guide'));
 
-/** 홈 탭 아래에 묶이는 화면 — 탭에서 빠졌지만 홈에서 들어가는 일정·설정 화면 */
-const HOME_GROUP = ['/home', '/timeline', '/calendar', '/settings', '/about'];
+/** 홈 탭 아래에 묶이는 화면 — 홈 오른쪽 위 톱니로 들어가는 설정 */
+const HOME_GROUP = ['/home', '/settings'];
 
 function ModuleFallback() {
   return (
@@ -33,9 +33,12 @@ function ModuleFallback() {
 
 export const NAV_ITEMS = [
   { to: '/home', label: '홈', icon: House },
-  { to: '/lucky-day', label: '길일찾기', icon: Sparkles },
+  { to: '/timeline', label: '타임라인', icon: ListChecks },
+  { to: '/calendar', label: '캘린더', icon: CalendarDays },
+  { to: '/lucky-day', label: '길일', icon: Sparkles },
   { to: '/naming', label: '작명', icon: PenLine },
   { to: '/guide', label: '가이드', icon: BookOpen },
+  { to: '/about', label: '정보', icon: Info },
 ];
 
 function BottomNav() {
@@ -43,7 +46,7 @@ function BottomNav() {
   return (
     <nav className="bottom-nav" aria-label="주요 메뉴">
       {NAV_ITEMS.map(({ to, label, icon: Icon }) => {
-        // 탭에서 빠진 타임라인·캘린더·설정·정보는 '홈' 탭이 켜진 상태로 보인다
+        // 설정은 '홈' 탭이 켜진 상태로 보인다
         const isActive = pathname === to || (to === '/home' && HOME_GROUP.includes(pathname));
         return (
           <Link key={to} to={to} className="nav-item" aria-current={isActive ? 'page' : undefined}>

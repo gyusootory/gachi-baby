@@ -93,7 +93,7 @@ export default function Naming() {
     <>
       <header className="appbar">
         <div>
-          <p className="eyebrow">가치 패밀리 · 가치작명소</p>
+          <p className="eyebrow">가치작명소</p>
           <h1>아기 작명</h1>
         </div>
       </header>

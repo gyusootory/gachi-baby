@@ -182,7 +182,7 @@ export default function LuckyDay() {
     <>
       <header className="appbar">
         <div>
-          <p className="eyebrow">가치 패밀리 · 만세력 계산</p>
+          <p className="eyebrow">만세력 계산</p>
           <h1>길일찾기</h1>
         </div>
       </header>
