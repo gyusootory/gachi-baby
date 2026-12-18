@@ -77,12 +77,12 @@ export interface Summary {
 /** 화면 이동·방문을 뺀 '기능 사용' 기록인지 */
 export const isAction = (e: string) => e !== 'visit' && e !== 'page';
 
-export function summarize(rows: StatRow[]): Summary {
+export function summarize(rows: StatRow[], act: (e: string) => boolean = isAction): Summary {
   const visits = visitsOf(rows);
   const visitors = uniq(visits.map((r) => r.visitor));
   const newSet = new Set(visits.filter((r) => r.meta?.new_visitor === true).map((r) => r.visitor));
   const sessions = new Set(visits.map((r) => r.session));
-  const active = new Set(rows.filter((r) => isAction(r.event) && sessions.has(r.session)).map((r) => r.session));
+  const active = new Set(rows.filter((r) => act(r.event) && sessions.has(r.session)).map((r) => r.session));
   return {
     visitors,
     visits: sessions.size,
@@ -189,12 +189,34 @@ const usage = (rows: StatRow[], keyOf: (r: StatRow) => string | null, labelOf: (
     .sort((a, b) => b.users - a.users || b.count - a.count);
 };
 
-/** 주 사용 기능 — 쓴 사람 수가 많은 순 */
-export function featureUsage(rows: StatRow[]): UsageItem[] {
+/** 주 사용 기능 — 쓴 사람 수가 많은 순 (앱마다 이름표·기능 판정이 다르면 넘겨 준다) */
+export function featureUsage(
+  rows: StatRow[],
+  labels: Record<string, string> = EVENT_LABEL,
+  act: (e: string) => boolean = isAction
+): UsageItem[] {
   return usage(
     rows,
-    (r) => (isAction(r.event) ? r.event : null),
-    (k) => EVENT_LABEL[k as TrackEvent] ?? k
+    (r) => (act(r.event) ? r.event : null),
+    (k) => labels[k as TrackEvent] ?? k
+  );
+}
+
+/** meta 값 하나로 묶어 센다 (예: 가치택일 일의 종류, 가치작명소 탭) */
+export function metaUsage(
+  rows: StatRow[],
+  event: string | string[],
+  key: string,
+  labelOf: (k: string) => string = (k) => k
+): UsageItem[] {
+  const evs = Array.isArray(event) ? event : [event];
+  return usage(
+    rows,
+    (r) => {
+      const v = r.meta?.[key];
+      return evs.includes(r.event) && (typeof v === 'string' || typeof v === 'number') ? String(v) : null;
+    },
+    labelOf
   );
 }
 
@@ -223,17 +245,81 @@ export function topChecked(rows: StatRow[], titleOf: (id: string) => string, lim
     .map(([key, n]) => ({ key, label: titleOf(key), count: n, users: n }));
 }
 
+/** 이용 흐름 단계: [이름, 이 단계로 치는 기록들] — null 이면 '기능 사용' */
+export type FunnelStep = [string, string[] | null];
+export const BABY_FUNNEL: FunnelStep[] = [
+  ['기능 사용', null],
+  ['일정 완료 체크', ['check']],
+  ['캘린더 등록·공유', ['calendar_add', 'share_app']],
+];
+
 /** 이용 흐름 — 방문한 세션 중 단계별로 이어진 세션 수 */
-export function funnel(rows: StatRow[]): [string, number][] {
+export function funnel(
+  rows: StatRow[],
+  steps: FunnelStep[] = BABY_FUNNEL,
+  act: (e: string) => boolean = isAction
+): [string, number][] {
   const sessions = new Set(visitsOf(rows).map((r) => r.session));
-  const reached = (ev: string[]) =>
-    new Set(rows.filter((r) => ev.includes(r.event) && sessions.has(r.session)).map((r) => r.session)).size;
+  const reached = (ok: (e: string) => boolean) =>
+    new Set(rows.filter((r) => ok(r.event) && sessions.has(r.session)).map((r) => r.session)).size;
   return [
     ['방문', sessions.size],
-    ['기능 사용', new Set(rows.filter((r) => isAction(r.event) && sessions.has(r.session)).map((r) => r.session)).size],
-    ['일정 완료 체크', reached(['check'])],
-    ['캘린더 등록·공유', reached(['calendar_add', 'share_app'])],
+    ...steps.map(([label, ev]): [string, number] => [label, reached(ev ? (e) => ev.includes(e) : act)]),
   ];
+}
+
+/* ------------------------------------------------------------------ */
+/* 최근 이용 기록 — 한 번의 방문(세션)을 한 줄로                          */
+/* ------------------------------------------------------------------ */
+
+export interface SessionGroup {
+  key: string;
+  visitor: string;
+  device: StatRow['device'];
+  app: StatRow['app_mode'];
+  referrer: string | null;
+  isNew: boolean;
+  start: string;
+  end: string;
+  /** 시간 순서대로 */
+  events: StatRow[];
+  /** 기간 안에서 이 사람이 방문한 횟수 */
+  visitsOfVisitor: number;
+}
+
+/** 세션별로 묶어 최근 끝난 순서로 (최대 limit개) — total 은 전체 세션 수 */
+export function sessionGroups(rows: StatRow[], limit = 100): { list: SessionGroup[]; total: number } {
+  const map = new Map<string, SessionGroup>();
+  for (const r of rows) {
+    const k = r.session || `${r.visitor}|${kstDay(r.created_at)}`;
+    let g = map.get(k);
+    if (!g) {
+      g = { key: k, visitor: r.visitor, device: r.device, app: r.app_mode, referrer: r.referrer, isNew: false, start: r.created_at, end: r.created_at, events: [], visitsOfVisitor: 0 };
+      map.set(k, g);
+    }
+    g.events.push(r);
+    if (r.event === 'visit' && r.meta?.new_visitor === true) g.isNew = true;
+  }
+  const per = new Map<string, number>();
+  for (const g of map.values()) {
+    g.events.sort((a, b) => (a.created_at < b.created_at ? -1 : 1));
+    g.start = g.events[0].created_at;
+    g.end = g.events[g.events.length - 1].created_at;
+    per.set(g.visitor, (per.get(g.visitor) ?? 0) + 1);
+  }
+  const list = [...map.values()]
+    .map((g) => ({ ...g, visitsOfVisitor: per.get(g.visitor) ?? 1 }))
+    .sort((a, b) => (a.end < b.end ? 1 : -1))
+    .slice(0, limit);
+  return { list, total: map.size };
+}
+
+/** 머문 시간 글자 */
+export function durationText(start: string, end: string): string {
+  const sec = Math.max(0, Math.round((Date.parse(end) - Date.parse(start)) / 1000));
+  if (sec < 60) return `${sec}초`;
+  if (sec < 3600) return `${Math.floor(sec / 60)}분 ${sec % 60}초`;
+  return `${Math.floor(sec / 3600)}시간 ${Math.floor((sec % 3600) / 60)}분`;
 }
 
 /** 첫 등록할 때 임신 중이었는지·출생 후였는지 */
@@ -275,6 +361,8 @@ const REF_CAT: Record<string, string> = {
   'www.naver.com': '네이버 메인_PC',
   'm.search.daum.net': '다음 검색_모바일',
   'search.daum.net': '다음 검색_PC',
+  'm.daum.net': '다음 메인_모바일',
+  'www.daum.net': '다음 메인_PC',
   'cafe.daum.net': '다음 카페',
   'm.cafe.daum.net': '다음 카페',
   'www.google.com': '구글 검색',
@@ -292,6 +380,8 @@ const REF_CAT: Record<string, string> = {
   'www.threads.net': '스레드',
   'www.threads.com': '스레드',
   't.co': 'X(트위터)',
+  'story.kakao.com': '카카오스토리',
+  'pf.kakao.com': '카카오 채널',
   'gachi-naming.web.app': '가치작명소',
   kakaotalk: '카카오톡',
   naver_app: '네이버 앱',
@@ -311,14 +401,16 @@ const UTM_NAME: Record<string, string> = {
   kakao_channel: '카카오 채널',
   youtube: '유튜브',
   threads: '스레드',
+  etc_link: '기타',
 };
 
 export function refCategory(r: StatRow): string {
   const m = r.meta ?? {};
   const utm = m.utm as Record<string, string> | undefined;
   const h = r.referrer ?? '';
-  if (utm?.source) return '📌 홍보 링크';
+  if ((utm?.source && utm.source !== 'share') || h.startsWith('utm:')) return '📌 홍보 링크';
   if (!h) return '직접 방문·알 수 없음';
+  if (h === 'share') return '앱에서 보낸 공유 링크';
   if (REF_CAT[h]) return REF_CAT[h];
   if (/naver/.test(h)) return '네이버 기타';
   if (/daum/.test(h)) return '다음 기타';
@@ -340,28 +432,35 @@ export interface RefGroup {
   details: RefDetail[];
 }
 
-function refDetail(r: StatRow): Omit<RefDetail, 'n'> {
+function refDetail(r: StatRow, hostOnly = false): Omit<RefDetail, 'n'> {
   const m = r.meta ?? {};
   const utm = m.utm as Record<string, string> | undefined;
   const h = r.referrer ?? '';
-  if (utm?.source) {
+  if (h.startsWith('utm:')) {
+    const src = h.slice(4);
+    return { key: 'u:' + src, text: UTM_NAME[src] ?? src };
+  }
+  if (utm?.source && utm.source !== 'share') {
     const sub = utm.content || utm.campaign || '';
     return { key: `u:${utm.source}|${sub}`, text: `${UTM_NAME[utm.source] ?? utm.source}${sub ? ' · ' + sub : ''}` };
   }
   if (typeof m.ref_kw === 'string') return { key: 'k:' + m.ref_kw, text: `🔍 ${m.ref_kw}` };
   if (typeof m.ref_url === 'string') return { key: m.ref_url, text: m.ref_url, href: 'https://' + m.ref_url };
-  if (h && !REF_CAT[h]) return { key: h, text: h, href: 'https://' + h };
+  if (h && !REF_CAT[h] && h !== 'share') return { key: h, text: h, href: 'https://' + h };
+  if (hostOnly) return { key: '~host', text: '이 앱은 사이트 이름만 기록해요 (검색어·글 주소 없음)', dim: true };
+  // 가치작명소는 2026-11-18 22:44(한국 시간)부터 검색어·글 주소를 남겼다
+  if (r.created_at < '2026-11-18T13:44:00Z') return { key: '~old', text: '주소 기록 시작 전 방문 (11/18 22:44 이전)', dim: true };
   return { key: '~none', text: '주소가 넘어오지 않음 (앱·브라우저가 숨김)', dim: true };
 }
 
 /** 유입 경로를 방문 수 많은 순으로 묶는다 */
-export function referrerGroups(rows: StatRow[]): RefGroup[] {
+export function referrerGroups(rows: StatRow[], hostOnly = false): RefGroup[] {
   const groups = new Map<string, { n: number; d: Map<string, RefDetail> }>();
   for (const r of visitsOf(rows)) {
     const name = refCategory(r);
     const g = groups.get(name) ?? { n: 0, d: new Map<string, RefDetail>() };
     g.n++;
-    const x = refDetail(r);
+    const x = refDetail(r, hostOnly);
     const d = g.d.get(x.key) ?? { ...x, n: 0 };
     d.n++;
     g.d.set(x.key, d);
@@ -391,7 +490,7 @@ export function demoRows(from: string, to: string, eventIds: string[]): StatRow[
     'm.cafe.naver.com': ['m.cafe.naver.com/ca-fe/web/cafes/10094499/articles/9012345'],
     'cafe.naver.com': ['cafe.naver.com/imsanbu/9988776'],
   };
-  const pages = ['/home', '/home', '/home', '/timeline', '/timeline', '/calendar', '/settings', '/about'];
+  const pages = ['/home', '/home', '/home', '/timeline', '/timeline', '/calendar', '/settings', '/about', '/lucky-day', '/naming', '/guide'];
   const visitors = Array.from({ length: 320 }, (_, i) => 'v' + i);
   const seen = new Set<string>();
   const out: StatRow[] = [];
@@ -449,6 +548,21 @@ export function demoRows(from: string, to: string, eventIds: string[]): StatRow[
         else if (x < 0.72) push('share_app', { result: 'shared' });
         else if (x < 0.75) push('child_edit_open');
         else if (x < 0.77) push('uncheck', { id: pick(eventIds.slice(0, 24)) });
+        else if (x < 0.84)
+          push(
+            'module_use',
+            pick<Record<string, unknown>>([
+              { name: 'lucky_day', purpose: 'birth' },
+              { name: 'lucky_day', purpose: 'move' },
+              { name: 'naming', mode: 'rec' },
+              { name: 'naming', mode: 'rec' },
+              { name: 'naming', mode: 'find' },
+              { name: 'naming', mode: 'mine' },
+              { name: 'naming', mode: 'vote' },
+              { name: 'guide', action: 'read' },
+              { name: 'guide', action: 'read' },
+            ])
+          );
         else push('page', { page: pick(pages) });
       }
       if (rnd() < 0.02) push('child_add');
