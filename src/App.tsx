@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
-import { BrowserRouter, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
-import { CalendarDays, House, Info, ListChecks } from 'lucide-react';
+import { Suspense, lazy, useEffect } from 'react';
+import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { BookOpen, House, PenLine, Sparkles } from 'lucide-react';
 import { AppProvider, useApp } from './lib/store';
 import { ToastProvider } from './lib/toast';
 import { PAGE_LABEL, track } from './lib/analytics';
@@ -11,27 +11,49 @@ import CalendarPage from './pages/CalendarPage';
 import Settings from './pages/Settings';
 import About from './pages/About';
 
+// 가치 패밀리 모듈 — 들어갈 때만 내려받는다(홈 첫 화면 용량에 섞이지 않게)
+const LuckyDay = lazy(() => import('./pages/LuckyDay'));
+const Naming = lazy(() => import('./pages/Naming'));
+const Guide = lazy(() => import('./pages/Guide'));
+
+/** 홈 탭 아래에 묶이는 화면 — 탭에서 빠졌지만 홈에서 들어가는 일정·설정 화면 */
+const HOME_GROUP = ['/home', '/timeline', '/calendar', '/settings', '/about'];
+
+function ModuleFallback() {
+  return (
+    <div className="page" style={{ paddingTop: 40 }} role="status" aria-live="polite">
+      <div className="skeleton" />
+      <div className="skeleton mt-3" style={{ height: 140 }} />
+      <p className="tiny mt-3" style={{ textAlign: 'center', color: 'var(--text-weak)' }}>
+        불러오는 중이에요
+      </p>
+    </div>
+  );
+}
+
+export const NAV_ITEMS = [
+  { to: '/home', label: '홈', icon: House },
+  { to: '/lucky-day', label: '길일찾기', icon: Sparkles },
+  { to: '/naming', label: '작명', icon: PenLine },
+  { to: '/guide', label: '가이드', icon: BookOpen },
+];
+
 function BottomNav() {
-  const items = [
-    { to: '/home', label: '홈', icon: House },
-    { to: '/timeline', label: '타임라인', icon: ListChecks },
-    { to: '/calendar', label: '캘린더', icon: CalendarDays },
-    { to: '/about', label: '정보', icon: Info },
-  ];
+  const { pathname } = useLocation();
   return (
     <nav className="bottom-nav" aria-label="주요 메뉴">
-      {items.map(({ to, label, icon: Icon }) => (
-        <NavLink key={to} to={to} className="nav-item">
-          {({ isActive }) => (
-            <>
-              <span className={`nav-ico ${isActive ? 'is-on' : ''}`} aria-hidden>
-                <Icon size={21} strokeWidth={isActive ? 2.5 : 2.1} />
-              </span>
-              <span className="nav-label">{label}</span>
-            </>
-          )}
-        </NavLink>
-      ))}
+      {NAV_ITEMS.map(({ to, label, icon: Icon }) => {
+        // 탭에서 빠진 타임라인·캘린더·설정·정보는 '홈' 탭이 켜진 상태로 보인다
+        const isActive = pathname === to || (to === '/home' && HOME_GROUP.includes(pathname));
+        return (
+          <Link key={to} to={to} className="nav-item" aria-current={isActive ? 'page' : undefined}>
+            <span className={`nav-ico ${isActive ? 'is-on' : ''}`} aria-hidden>
+              <Icon size={21} strokeWidth={isActive ? 2.5 : 2.1} />
+            </span>
+            <span className="nav-label">{label}</span>
+          </Link>
+        );
+      })}
     </nav>
   );
 }
@@ -113,6 +135,36 @@ function Layout() {
           element={
             <RequireChild>
               <About />
+            </RequireChild>
+          }
+        />
+        <Route
+          path="/lucky-day"
+          element={
+            <RequireChild>
+              <Suspense fallback={<ModuleFallback />}>
+                <LuckyDay key={activeChildId ?? 'none'} />
+              </Suspense>
+            </RequireChild>
+          }
+        />
+        <Route
+          path="/naming"
+          element={
+            <RequireChild>
+              <Suspense fallback={<ModuleFallback />}>
+                <Naming key={activeChildId ?? 'none'} />
+              </Suspense>
+            </RequireChild>
+          }
+        />
+        <Route
+          path="/guide"
+          element={
+            <RequireChild>
+              <Suspense fallback={<ModuleFallback />}>
+                <Guide key={activeChildId ?? 'none'} />
+              </Suspense>
             </RequireChild>
           }
         />

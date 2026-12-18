@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   CalendarClock,
   CalendarPlus,
+  CalendarDays,
   Check,
   ChevronDown,
   ChevronRight,
@@ -12,6 +13,7 @@ import {
   TriangleAlert,
   Wallet,
 } from 'lucide-react';
+import AppHub from '../components/AppHub';
 import { useTimeline } from '../lib/useTimeline';
 import { closingSoon, missedDeadlines, moneyItems, phaseCounts, rankNow } from '../lib/engine';
 import { ageText } from '../lib/ageText';
@@ -178,6 +180,9 @@ export default function Home() {
           >
             <SquareArrowUp size={19} strokeWidth={2.2} />
           </button>
+          <Link to="/calendar" className="icon-btn" aria-label="캘린더" title="캘린더">
+            <CalendarDays size={19} strokeWidth={2.2} />
+          </Link>
           <Link to="/settings" className="icon-btn" aria-label="설정">
             <Settings size={20} />
           </Link>
@@ -258,6 +263,8 @@ export default function Home() {
             )}
           </div>
         </section>
+
+        <AppHub />
 
         <nav className="phase-strip" aria-label="상태별 일정">
           <Link to="/timeline?status=planned" className="phase-link" data-phase="planned">
