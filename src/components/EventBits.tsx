@@ -1,10 +1,9 @@
 import { Check, ChevronRight } from 'lucide-react';
 import type { Cat, Phase, ResolvedEvent } from '../types';
-import { CAT_COLOR, CAT_LABEL, CAT_SHORT, PHASE_LABEL, ddayLabel, formatRange, timingText } from '../lib/format';
+import { CAT_LABEL, CAT_SHORT, PHASE_LABEL, ddayLabel, formatRange, timingText } from '../lib/format';
 import { phaseOf, whyNow } from '../lib/engine';
 import { diffDays, todayISO } from '../lib/date';
 
-export { CAT_COLOR };
 
 export function CatChip({ cat, short = false }: { cat: Cat; short?: boolean }) {
   return (
@@ -106,7 +105,7 @@ export function TopCard({
       }}
       aria-label={`${event.title} 자세히 보기`}
     >
-      <span className="top-rail" aria-hidden style={{ background: CAT_COLOR[event.cat] }} />
+      <span className={`top-rail cat-${event.cat}`} aria-hidden />
       <span className="rank num">{rank}</span>
       <div className="top-row">
         <span className="flex items-center gap-2">
@@ -166,12 +165,12 @@ export function EventRow({
       }}
       aria-label={`${event.title} 자세히 보기`}
     >
-      <span className="row-rail" aria-hidden style={{ background: CAT_COLOR[event.cat] }} />
+      <span className={`row-rail cat-${event.cat}`} aria-hidden />
       <div className="row-main">
         <div className="title">{event.title}</div>
         <div className="sub">
           {caption ? `${caption} · ` : ''}
-          <span className="row-cat" style={{ color: CAT_COLOR[event.cat] }}>
+          <span className={`row-cat cat-${event.cat}`}>
             {CAT_SHORT[event.cat]}
           </span>
           <span className="sub-sep" aria-hidden>

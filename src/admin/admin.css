@@ -1,36 +1,36 @@
-/* 가치육아 관리자 — 앱과 같은 토스 톤(Pretendard · 블루 #3182F6) · 라이트/다크 */
+/* 가치육아 관리자 — 앱과 같은 베이비트렌드 톤(웜 크림 · 딥 파인그린 #1E5349) · 라이트/다크 */
 :root {
-  --bg: #f2f4f6;
+  --bg: #faf7f1;
   --surface: #ffffff;
-  --sunk: #f2f4f6;
-  --ink: #191f28;
-  --sub: #4e5968;
-  --muted: #8b95a1;
-  --line: #e5e8eb;
-  --brand: #3182f6;
-  --brand-weak: #e8f3ff;
-  --track: #eef1f4;
-  --up: #1b9c5a;
-  --down: #e5484d;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.03), 0 6px 24px rgb(0 27 55 / 0.06);
+  --sunk: #f3ede2;
+  --ink: #1d1b17;
+  --sub: #55504a;
+  --muted: #6e685f;
+  --line: #e6dfd2;
+  --brand: #1e5349;
+  --brand-weak: #e6efeb;
+  --track: #efeae0;
+  --up: #3f7355;
+  --down: #ab4529;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.03), 0 6px 24px rgb(29 27 23 / 0.06);
   --font: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic',
     system-ui, sans-serif;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #101317;
-    --surface: #1b1f25;
-    --sunk: #14181d;
-    --ink: #eceef1;
-    --sub: #b0b8c1;
-    --muted: #8b95a1;
-    --line: #2b3038;
-    --brand: #4c9aff;
-    --brand-weak: #16233a;
-    --track: #262b33;
-    --up: #3fcf8e;
-    --down: #ff6b6f;
+    --bg: #12211d;
+    --surface: #1a2b26;
+    --sunk: #0d1a17;
+    --ink: #f4f2ec;
+    --sub: #b2beb8;
+    --muted: #8d9a94;
+    --line: rgba(226, 240, 234, 0.14);
+    --brand: #74c7ac;
+    --brand-weak: #1c3a33;
+    --track: #213630;
+    --up: #74cf9f;
+    --down: #f0997f;
     --shadow: none;
     color-scheme: dark;
   }
@@ -93,7 +93,7 @@ code {
   width: 44px;
   height: 44px;
   border-radius: 13px;
-  box-shadow: 0 6px 14px rgb(49 130 246 / 0.25);
+  box-shadow: 0 6px 14px rgb(30 83 73 / 0.25);
   flex: none;
 }
 .brand h1 {

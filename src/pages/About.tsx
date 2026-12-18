@@ -143,6 +143,8 @@ export default function About() {
           우리 아이 날짜로, 잊지 않게.
           <br />
           gachi-baby.web.app
+          <br />
+          서체: 경기도 「경기천년제목체」 (공공누리 제1유형)
         </p>
       </main>
     </>

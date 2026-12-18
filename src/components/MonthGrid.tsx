@@ -3,7 +3,6 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Cat, ResolvedEvent } from '../types';
 import { busyDays, dayDots, dayItems, monthGrid } from '../lib/calendar';
 import { formatMonthKo } from '../lib/format';
-import { CAT_COLOR } from './EventBits';
 
 const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -89,7 +88,7 @@ export default function MonthGrid({
               <span className="cal-day num">{c.day}</span>
               <span className="cal-dots">
                 {dots.map((cat) => (
-                  <i key={cat} style={{ background: CAT_COLOR[cat] }} />
+                  <i key={cat} className={`cat-${cat}`} />
                 ))}
               </span>
             </button>

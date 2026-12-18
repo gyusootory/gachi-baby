@@ -56,8 +56,8 @@ function HeroRing({
       <svg viewBox="0 0 80 80" width={80} height={80} focusable="false" aria-hidden="true">
         <defs>
           <linearGradient id="hero-ring-grad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#6aabff" />
-            <stop offset="1" stopColor="#3182f6" />
+            <stop offset="0" stopColor="#2c6f60" />
+            <stop offset="1" stopColor="#1e5349" />
           </linearGradient>
         </defs>
         <circle className="hero-ring-track" cx="40" cy="40" r={RING_R} fill="none" strokeWidth={7} />

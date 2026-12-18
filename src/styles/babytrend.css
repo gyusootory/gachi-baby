@@ -1,0 +1,894 @@
+/* =========================================================
+   가치육아 × 베이비트렌드(baby.ktrend.info) 톤앤매너 — 색·타이포 레이어
+   ---------------------------------------------------------
+   · 원본 규칙(index.css → v3.css)은 그대로 두고, 이 파일 하나가 맨 마지막에
+     토큰과 일부 하드코딩 색만 덮어쓴다. 지우면 곧바로 원래(토스풍 블루)로 돌아간다.
+   · 83종 3D 클레이 캐릭터 · 기존 기능 아이콘 · 카드 구조는 손대지 않는다.
+   · 색: 웜 크림 배경 + 딥 파인그린 + 테라코타 포인트 + 세이지/오커 카테고리
+   · 글꼴: 본문 Pretendard Variable 유지, 큰 제목만 경기천년제목체(Gyeonggi Title)
+   ========================================================= */
+
+/* 경기도 「경기천년제목체」(공공누리 제1유형) — 저장소에는 Medium 한 벌(KS X 1001 한글 2,350자 서브셋,
+   약 120KB)만 둔다. 굵은 제목(700)도 같은 파일을 써서 브라우저가 가짜 굵기를 만들지 않게 한다. */
+@font-face {
+  font-family: 'Gyeonggi Title';
+  src: url('/fonts/GyeonggiTitle-Medium.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Gyeonggi Title';
+  src: url('/fonts/GyeonggiTitle-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---------- 1. 디자인 토큰 ---------- */
+/* 값은 baby.ktrend.info 라이브 테마 `BabyTrend 2.1.0`
+   (wp-content/themes/baby-ktrend/style.css?ver=2.1.0) 의 실제 변수를 그대로 옮긴 것.
+   주석의 --bt-* 가 원본 변수 이름이다. */
+:root {
+  --bg: #faf7f1; /* --bt-bg */
+  --bg-2: #f3ede2; /* --bt-bg-2 */
+  --card: #ffffff; /* --bt-surface */
+  --card-2: #fcfaf6;
+  --text: #1d1b17; /* --bt-ink */
+  --text-sub: #55504a; /* --bt-ink-2 */
+  --text-weak: #6e685f; /* --bt-ink-3(#8b8379) 계열을 AA 4.5:1까지 한 단계만 진하게 */
+  --line: #e6dfd2; /* --bt-line */
+  --line-2: #efeae0; /* --bt-line-2 */
+  --line-strong: #ddd3c2;
+  --brand: #1e5349; /* --bt-primary */
+  --brand-deep: #143c34; /* --bt-primary-dark */
+  --brand-weak: #e6efeb; /* --bt-primary-soft */
+  --accent: #c4603f; /* --bt-accent */
+  --accent-weak: #f8e9e1; /* --bt-accent-soft */
+  --accent-ink: #a44d2c;
+  --accent-fill: #b0563a; /* 흰 글씨를 얹는 테라코타 채움(AA 4.95:1) */
+  --ok: #3f7355;
+  --ok-weak: #e4eee6;
+  --warn: #a8802f;
+  --warn-weak: #f6eedb;
+  --warn-ink: #7e5f2c;
+  --danger: #ab4529;
+  --danger-weak: #f8e5dc;
+  --coral: #c4603f;
+  --coral-weak: #f8e9e1;
+  --green-weak: #e4eee6;
+
+  /* 카테고리 — 지원금 세이지 · 행정 슬레이트 · 건강 테라코타(--bt-accent) · 육아 골드(--bt-gold) */
+  --cat-ben: #72926a;
+  --cat-ben-ink: #46603f;
+  --cat-ben-fill: #4f6e46;
+  --cat-ben-on: #ffffff;
+  --cat-adm: #5f8394;
+  --cat-adm-ink: #36586a;
+  --cat-adm-fill: #3f6273;
+  --cat-adm-on: #ffffff;
+  --cat-hea: #c4603f;
+  --cat-hea-ink: #a44d2c;
+  --cat-hea-fill: #b0563a;
+  --cat-hea-on: #ffffff;
+  --cat-car: #a8813f;
+  --cat-car-ink: #7e5f2c;
+  --cat-car-fill: #8c6b33;
+  --cat-car-on: #ffffff;
+
+  --radius: 20px;
+  --radius-lg: 26px;
+  --shadow: 0 2px 6px rgba(29, 27, 23, 0.05), 0 18px 36px -22px rgba(29, 27, 23, 0.28);
+  --shadow-soft: 0 1px 2px rgba(29, 27, 23, 0.04);
+  --shadow-card: 0 1px 2px rgba(29, 27, 23, 0.04), 0 10px 22px -16px rgba(29, 27, 23, 0.2);
+
+  --display: 'Gyeonggi Title', 'Pretendard Variable', Pretendard, -apple-system,
+    BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  color-scheme: light;
+}
+
+/* 라이브 테마에는 다크 모드가 없다 — 아래는 --bt-primary(#1e5349) 계열을
+   더 맑고 선명한 민트·테라코타로 끌어올린 가치육아 전용 다크 톤. */
+[data-theme='dark'] {
+  --bg: #12211d;
+  --bg-2: #0d1a17;
+  --card: #1a2b26;
+  --card-2: #213630;
+  --text: #f4f2ec;
+  --text-sub: #b2beb8;
+  --text-weak: #8d9a94;
+  --line: rgba(226, 240, 234, 0.14);
+  --line-strong: rgba(226, 240, 234, 0.24);
+  --brand: #74c7ac;
+  --brand-deep: #9fe0c9;
+  --brand-weak: #1c3a33;
+  --accent: #f0926a;
+  --accent-weak: #3a231b;
+  --accent-ink: #f6c1a6;
+  --ok: #74cf9f;
+  --ok-weak: #16291f;
+  --warn: #e0bc7d;
+  --warn-weak: #2b2418;
+  --warn-ink: #ebcb96;
+  --danger: #f0997f;
+  --danger-weak: #331f18;
+  --coral: #f0926a;
+  --coral-weak: #3a231b;
+  --green-weak: #16291f;
+
+  --cat-ben: #9ac394;
+  --cat-ben-ink: #9ac394;
+  --cat-ben-fill: #9ac394;
+  --cat-ben-on: #12211d;
+  --cat-adm: #94bccd;
+  --cat-adm-ink: #94bccd;
+  --cat-adm-fill: #94bccd;
+  --cat-adm-on: #12211d;
+  --cat-hea: #f0926a;
+  --cat-hea-ink: #f0926a;
+  --cat-hea-fill: #f0926a;
+  --cat-hea-on: #12211d;
+  --cat-car: #dcbc7c;
+  --cat-car-ink: #dcbc7c;
+  --cat-car-fill: #dcbc7c;
+  --cat-car-on: #12211d;
+
+  --shadow: 0 2px 6px rgba(0, 0, 0, 0.45), 0 18px 36px -22px rgba(0, 0, 0, 0.6);
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 22px -16px rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+
+/* ---------- 2. 타이포 — 큰 제목만 경기천년제목체 ---------- */
+.appbar h1 {
+  font-family: var(--display);
+  font-size: 25px;
+  line-height: 1.28;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.eyebrow {
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--text-weak);
+}
+
+.hero-eyebrow {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--accent-ink);
+}
+
+.hero-big {
+  font-family: var(--display);
+  font-size: 32px;
+  line-height: 1.24;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.section-title h2,
+.sheet-head h2,
+.onboard h2,
+.cal-title strong,
+.day-head h2 {
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.section-title h2 {
+  font-size: 21px;
+  line-height: 1.32;
+}
+
+.section-sub {
+  font-size: 12px;
+  color: var(--text-weak);
+}
+
+.month-head .age,
+.flat-head .age,
+.kid-item-top strong,
+.empty-title {
+  letter-spacing: -0.015em;
+}
+
+/* ---------- 3. 히어로 — 크림 위에 파인그린·테라코타 광 ---------- */
+.hero {
+  margin-top: 10px;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(120% 120% at 100% 0%, rgba(196, 96, 63, 0.1) 0%, rgba(196, 96, 63, 0) 46%),
+    radial-gradient(120% 120% at 0% 100%, rgba(30, 83, 73, 0.1) 0%, rgba(30, 83, 73, 0) 55%),
+    linear-gradient(180deg, #fdfaf4 0%, var(--card) 100%);
+  border: 1px solid var(--line);
+  box-shadow: 0 16px 34px -26px rgba(30, 83, 73, 0.55);
+}
+
+.hero::after {
+  display: none;
+}
+
+.hero-meta {
+  font-size: 12px;
+  color: var(--text-sub);
+}
+
+.hero-ring-track {
+  stroke: #e3ece8;
+}
+
+.hero-ring-mark {
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line), 0 2px 8px rgba(30, 83, 73, 0.12);
+}
+
+.hero-ring-hint {
+  background: var(--accent);
+}
+
+.hero .bar {
+  height: 7px;
+  background: var(--brand-weak);
+}
+
+.hero .bar > i {
+  background: linear-gradient(90deg, #2c6f60, #1e5349);
+}
+
+.hero-progress-label,
+.hero-progress-label .info-btn {
+  color: var(--text-sub);
+}
+
+.info-btn {
+  color: #8b8379;
+}
+
+.info-btn:hover,
+.info-btn:focus-visible {
+  color: var(--brand);
+  background: var(--brand-weak);
+}
+
+.hero-count {
+  font-size: 12.5px;
+}
+
+.hero-note {
+  background: var(--card-2);
+  border: 1px solid var(--line);
+  color: var(--text-sub);
+}
+
+.hero-stage {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--shadow-soft);
+}
+
+.hero-stage:active {
+  background: var(--card);
+}
+
+.hero-stage .hero-stage-tag {
+  color: var(--accent-ink);
+}
+
+.hero-stage-art {
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+[data-theme='dark'] .hero {
+  background:
+    radial-gradient(120% 120% at 100% 0%, rgba(239, 144, 104, 0.12) 0%, rgba(239, 144, 104, 0) 46%),
+    radial-gradient(120% 120% at 0% 100%, rgba(116, 199, 172, 0.1) 0%, rgba(116, 199, 172, 0) 55%),
+    linear-gradient(180deg, #1e312b 0%, #17251f 100%);
+  border-color: var(--line);
+  box-shadow: 0 16px 34px -24px rgba(0, 0, 0, 0.6);
+}
+
+[data-theme='dark'] .hero::after {
+  display: none;
+}
+
+[data-theme='dark'] .hero .bar {
+  background: #1f3a33;
+}
+
+[data-theme='dark'] .hero .bar > i {
+  background: linear-gradient(90deg, #5cc0a2, #9fe0c9);
+}
+
+[data-theme='dark'] .hero-ring-track {
+  stroke: #233b34;
+}
+
+/* ---------- 4. 상태·카테고리 색 ---------- */
+/* 카테고리 색은 CSS 토큰 하나로만 관리한다(카드 막대·행 막대·점·이름표 모두) */
+.top-rail[class*='cat-'],
+.row-rail[class*='cat-'] {
+  background: var(--cat-fill);
+}
+
+.row-cat[class*='cat-'] {
+  background: none;
+  color: var(--cat-ink);
+}
+
+.catdot[class*='cat-'],
+.cal-dots i[class*='cat-'] {
+  background: var(--cat);
+}
+
+.phase-strip {
+  margin-top: 10px;
+  gap: 8px;
+}
+
+.phase-link {
+  height: 44px;
+  border-radius: 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--text-sub);
+  box-shadow: none;
+}
+
+.phase-link[data-phase='planned'] b {
+  color: var(--brand);
+}
+
+.phase-link[data-phase='missed'] b {
+  color: var(--accent);
+}
+
+.phase-link[data-phase='done'] b {
+  color: var(--ok);
+}
+
+/* ---------- 5. 카드·타일 공통 (흰 카드 + 얇은 파인그린 테두리) ---------- */
+.card,
+.top-card,
+.tile,
+.month,
+.flat-months,
+.list-card,
+.empty-card,
+.cal-card,
+.cal-cta-card,
+.device-card,
+.kid-list-card,
+.growth-role {
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-soft);
+}
+
+.top-card {
+  border-radius: 20px;
+  box-shadow: var(--shadow-card);
+}
+
+.tile {
+  border-radius: 18px;
+}
+
+.tile-ico {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: var(--bg-2);
+  color: var(--text-sub);
+}
+
+.tile[data-tone='blue'] .tile-ico {
+  background: var(--brand-weak);
+  color: var(--brand);
+}
+
+.tile[data-tone='green'] .tile-ico {
+  background: var(--ok-weak);
+  color: var(--ok);
+}
+
+.tile[data-tone='coral'] .tile-ico {
+  background: var(--accent-weak);
+  color: var(--accent);
+}
+
+.tile-label {
+  color: var(--text-sub);
+}
+
+.tile-arrow {
+  color: #b3aa9c;
+}
+
+.top-card .rank {
+  border-radius: 10px;
+  background: var(--brand-weak);
+  color: var(--brand-deep);
+}
+
+.top-card .rank,
+.bt-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.top-card.is-danger .rank {
+  background: var(--accent-weak);
+  color: var(--accent-ink);
+}
+
+.top-card .top-amount {
+  color: var(--ok);
+}
+
+.chip {
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.dday-chip {
+  border-radius: 999px;
+  font-weight: 800;
+}
+
+.check-btn {
+  border-radius: 999px;
+}
+
+.btn-primary {
+  background: var(--brand);
+  color: #fff;
+  box-shadow: 0 10px 22px -14px rgba(30, 83, 73, 0.85);
+}
+
+/* 다크에서는 밝은 파인그린 바탕 위에 어두운 글씨로 바꾼다 */
+[data-theme='dark'] .btn-primary {
+  color: #12211d;
+}
+
+.btn-primary:active {
+  background: var(--brand-deep);
+}
+
+.banner {
+  border-radius: 16px;
+}
+
+.banner-warn {
+  background: var(--warn-weak);
+  border: 1px solid rgba(168, 128, 47, 0.22);
+}
+
+.banner-neutral {
+  background: var(--card-2);
+  border: 1px solid var(--line);
+}
+
+/* ---------- 6. 필터·세그먼트 ---------- */
+.seg-status,
+.tabs,
+.segmented {
+  background: var(--bg-2);
+}
+
+.seg-item.is-on,
+.tabs button.is-on,
+.segmented button[aria-pressed='true'] {
+  background: var(--card);
+  box-shadow: 0 1px 2px rgba(30, 83, 73, 0.08);
+}
+
+.seg-item[data-key='planned'].is-on {
+  color: var(--brand);
+}
+
+.seg-item[data-key='missed'].is-on {
+  color: var(--accent);
+}
+
+.seg-item[data-key='done'].is-on {
+  color: var(--ok);
+}
+
+.seg-count {
+  background: rgba(30, 83, 73, 0.07);
+  color: var(--text-weak);
+}
+
+.filter-chip[aria-pressed='true'],
+.filter-chip[aria-selected='true'][data-key='all'] {
+  background: var(--brand);
+  color: #fff;
+}
+
+.filter-chip[aria-selected='true'][data-key='planned'] {
+  background: var(--brand);
+  color: #fff;
+}
+
+.filter-chip[aria-selected='true'][data-key='missed'] {
+  background: var(--accent-fill);
+  color: #fff;
+}
+
+.filter-chip[aria-selected='true'][data-key='done'] {
+  background: var(--ok);
+  color: #fff;
+}
+
+.now-tag {
+  border-radius: 999px;
+  color: var(--accent-ink);
+  background: var(--accent-weak);
+}
+
+.month-miss {
+  border-radius: 999px;
+  color: var(--accent-ink);
+  background: var(--accent-weak);
+}
+
+.month-head .count,
+.flat-head .count {
+  background: var(--bg-2);
+  color: var(--text-sub);
+}
+
+/* ---------- 7. 아이 전환 칩 · 하단 탭바 ---------- */
+.kid-chip {
+  border: 1px solid var(--line);
+  background: var(--card);
+  box-shadow: none;
+}
+
+.kid-chip.is-on {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+
+.kid-chip.is-on .kid-order {
+  color: rgba(250, 247, 241, 0.72);
+}
+
+.kid-chip.kid-add {
+  border-style: dashed;
+  background: transparent;
+  color: var(--text-sub);
+}
+
+.bottom-nav {
+  background: var(--card);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -8px 24px -18px rgba(30, 83, 73, 0.35);
+}
+
+.nav-item[aria-current='page'] .nav-ico {
+  background: var(--brand-weak);
+  color: var(--brand);
+}
+
+.nav-item[aria-current='page'] .nav-label {
+  color: var(--brand);
+}
+
+/* ---------- 8. 시트·모달·토스트 ---------- */
+.overlay {
+  background: rgba(29, 27, 23, 0.44);
+}
+
+.sheet {
+  border-top-left-radius: 24px;
+  border-top-right-radius: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.sheet-handle {
+  background: var(--line-strong);
+}
+
+.toast {
+  background: #143c34;
+  color: #faf7f1;
+  border-radius: 14px;
+  box-shadow: 0 14px 30px -18px rgba(20, 60, 52, 0.9);
+}
+
+[data-theme='dark'] .toast {
+  background: #213630;
+  color: #f4f2ec;
+}
+
+.total-box,
+.growth-stat,
+.growth-next,
+.opt-row {
+  background: var(--bg-2);
+}
+
+.amount-box {
+  background: var(--brand-weak);
+}
+
+.growth-point {
+  background: var(--brand-weak);
+  color: var(--brand-deep);
+}
+
+.growth-point i {
+  background: var(--brand);
+}
+
+.growth-role-icon {
+  background: var(--accent-weak);
+  color: var(--accent);
+}
+
+.growth-role-list li i {
+  background: var(--brand-weak);
+  box-shadow: inset 0 0 0 1px rgba(30, 83, 73, 0.2);
+}
+
+.growth-role-list li i::after {
+  background: var(--brand);
+}
+
+.growth-note {
+  color: var(--text-weak);
+}
+
+/* ---------- 9. 입력·체크박스·온보딩 ---------- */
+.input,
+.select {
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+}
+
+.input:focus,
+.select:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(30, 83, 73, 0.12);
+}
+
+.checkbox.is-on,
+.checkbox[aria-checked='true'] {
+  background: var(--brand);
+  border-color: var(--brand);
+}
+
+.onboard .brand {
+  box-shadow: 0 6px 16px -10px rgba(30, 83, 73, 0.7);
+}
+
+.steps i.on {
+  background: var(--brand);
+}
+
+/* ---------- 10. 캘린더 ---------- */
+.cal-cell.is-today .cal-day {
+  background: var(--brand-weak);
+  color: var(--brand);
+}
+
+.cal-cell.is-selected .cal-day {
+  background: var(--brand);
+  color: #faf7f1;
+}
+
+.cal-week .sun {
+  color: var(--accent);
+}
+
+.cal-week .sat {
+  color: var(--cat-adm);
+}
+
+/* =========================================================
+   11. 앱 아이콘 허브 — 가치 패밀리 4개 앱 런처 (신규)
+   ========================================================= */
+.app-hub {
+  margin-top: 12px;
+  padding: 14px 12px 10px;
+  border-radius: 20px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-soft);
+}
+
+.app-hub-title {
+  margin: 0 0 9px;
+  padding: 0 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--accent-ink);
+}
+
+.app-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.app-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 0 4px;
+  border-radius: 14px;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.14s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app-icon:active {
+  transform: scale(0.95);
+}
+
+.app-icon:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.app-icon-tile {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  border-radius: 17px;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 0 1px rgba(30, 83, 73, 0.06), 0 8px 16px -12px rgba(30, 83, 73, 0.8);
+}
+
+.app-icon-name {
+  font-size: 11.5px;
+  line-height: 15px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-sub);
+  white-space: nowrap;
+}
+
+.app-icon[data-app='baby'] .app-icon-tile {
+  background: linear-gradient(160deg, #2c6f60 0%, #1e5349 100%);
+  color: #faf7f1;
+}
+
+.app-icon[data-app='baby'] .app-icon-name {
+  color: var(--brand-deep);
+}
+
+.app-icon[data-app='taekil'] .app-icon-tile {
+  background: linear-gradient(160deg, #f6ddcf 0%, #ecc2aa 100%);
+  color: #9c4728;
+}
+
+.app-icon[data-app='naming'] .app-icon-tile {
+  background: linear-gradient(160deg, #e6efeb 0%, #cfe0d6 100%);
+  color: #2f5c4c;
+}
+
+.app-icon[data-app='guide'] .app-icon-tile {
+  background: linear-gradient(160deg, #f8f0dc 0%, #eadfc0 100%);
+  color: #7e5f2c;
+}
+
+
+[data-theme='dark'] .app-icon[data-app='baby'] .app-icon-tile {
+  background: linear-gradient(160deg, #74c7ac 0%, #4f9f88 100%);
+  color: #143c34;
+}
+
+[data-theme='dark'] .app-icon[data-app='taekil'] .app-icon-tile {
+  background: linear-gradient(160deg, #724c3a 0%, #4f3126 100%);
+  color: #f6c1a6;
+}
+
+[data-theme='dark'] .app-icon[data-app='naming'] .app-icon-tile {
+  background: linear-gradient(160deg, #2a4c40 0%, #1d352d 100%);
+  color: #9fe0c9;
+}
+
+[data-theme='dark'] .app-icon[data-app='guide'] .app-icon-tile {
+  background: linear-gradient(160deg, #4b3e25 0%, #362c1a 100%);
+  color: #ebcb96;
+}
+
+[data-theme='dark'] .app-icon-tile {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+
+/* =========================================================
+   12. 다크 모드 — 원본에 남아 있던 블루 계열 하드코딩만 덮어쓴다
+   ========================================================= */
+[data-theme='dark'] .seg-item.is-on {
+  background: var(--card-2);
+}
+
+[data-theme='dark'] .nav-item[aria-current='page'] .nav-ico {
+  background: var(--brand-weak);
+  color: var(--brand);
+}
+
+[data-theme='dark'] .empty-mark {
+  background: var(--brand-weak);
+  color: var(--brand);
+}
+
+[data-theme='dark'] .hero-note {
+  background: var(--card-2);
+  border-color: var(--line);
+}
+
+[data-theme='dark'] .hero-stage {
+  background: var(--card);
+  border-color: var(--line);
+}
+
+[data-theme='dark'] .info-btn {
+  color: var(--text-weak);
+}
+
+[data-theme='dark'] .growth-hero {
+  background: linear-gradient(135deg, var(--brand-weak) 0%, var(--card) 78%);
+  border-color: var(--line);
+}
+
+[data-theme='dark'] .growth-role {
+  background: var(--card);
+  border-color: var(--line);
+}
+
+[data-theme='dark'] .growth-point {
+  color: var(--brand-deep);
+}
+
+[data-theme='dark'] .growth-role-list li i {
+  box-shadow: inset 0 0 0 1px rgba(116, 199, 172, 0.28);
+}
+
+[data-theme='dark'] .btn-more {
+  background: var(--card);
+}
+
+[data-theme='dark'] .cal-cell.is-selected .cal-day {
+  color: #12211d;
+}
+
+[data-theme='dark'] .hero-ring-face {
+  background: #fff;
+}
+
+[data-theme='dark'] .kid-chip.is-on {
+  color: #12211d;
+}
+
+[data-theme='dark'] .kid-chip.is-on .kid-order {
+  color: rgba(18, 33, 29, 0.62);
+}
+
+/* ---------- 13. 데스크톱 — 크림 캔버스 위에 앱 프레임 ---------- */
+@media (min-width: 560px) {
+  body {
+    background: var(--bg-2);
+  }
+
+  .shell {
+    box-shadow: inset 0 0 0 1px var(--line), 0 40px 80px -64px rgba(30, 83, 73, 0.55);
+  }
+}

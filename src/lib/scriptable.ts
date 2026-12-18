@@ -41,7 +41,7 @@ w.backgroundColor = new Color("#FFFFFF");
 
 const head = w.addText("가치육아 · " + DATA.nickname);
 head.font = Font.boldSystemFont(11);
-head.textColor = new Color("#3182F6");
+head.textColor = new Color("#1E5349");
 
 if (!DATA.top3.length) {
   const empty = w.addText("오늘 할 일이 없어요");

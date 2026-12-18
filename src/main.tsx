@@ -2,6 +2,8 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
 import './styles/v3.css';
+// 베이비트렌드(baby.ktrend.info) 톤 — 맨 마지막에 덮어쓴다. 이 줄을 지우면 이전 블루 톤으로 돌아간다.
+import './styles/babytrend.css';
 import App from './App';
 import { initAnalytics } from './lib/analytics';
 

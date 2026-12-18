@@ -1,7 +1,7 @@
 import { X } from 'lucide-react';
 import type { ResolvedEvent } from '../types';
 import { formatKRW, formatRange } from '../lib/format';
-import { CAT_COLOR, ddayClass, ddayText } from './EventBits';
+import { ddayClass, ddayText } from './EventBits';
 import { useSheetLock } from '../lib/useSheetLock';
 import { useTrackOpen } from '../lib/useTrackOpen';
 
@@ -88,7 +88,7 @@ export default function SummarySheet({
                 }}
                 aria-label={`${e.title} 자세히 보기`}
               >
-                <span className="catdot" style={{ background: CAT_COLOR[e.cat] }} aria-hidden />
+                <span className={`catdot cat-${e.cat}`} aria-hidden />
                 <div className="row-main">
                   <div className="title">{e.title}</div>
                   <div className="sub">
