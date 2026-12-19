@@ -796,7 +796,7 @@
 }
 
 
-/* ===== 14. 공유·투표 링크로 들어온 가족(아이 프로필 없음)에게 시작 안내 ===== */
+/* ===== 14. 공유 링크로 들어온 가족(아이 프로필 없음)에게 시작 안내 ===== */
 .public-start {
   display: flex;
   align-items: center;
@@ -962,4 +962,29 @@
   margin-top: 0;
   color: var(--brand);
   font-size: 11px;
+}
+
+/* ===== 18. 공통 공지 한 줄 (관리자 운영 탭에서 작성) ===== */
+.app-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: calc(8px + env(safe-area-inset-top, 0px)) 16px 0;
+  padding: 8px 8px 8px 14px;
+  border-radius: 14px;
+  background: var(--accent-weak, #f6e7df);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.app-notice p {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.app-notice .icon-btn {
+  flex: none;
+  width: 32px;
+  height: 32px;
 }

@@ -5,7 +5,6 @@ import { cardText, reading, type FamilyFit } from '../../lib/naming/logic';
 
 /** 저장한 이름 — 이 기기·브라우저에만 보관 (가치작명소 'gachi-saved'와 같은 구조) */
 export const SAVED_KEY = KEYS.namingSaved;
-export const POLL_KEY = KEYS.namingPolls;
 const OLD_FAV_KEY = KEYS.namingFavLegacy;
 
 export type From = 'rec' | 'find' | 'mine';
@@ -25,12 +24,6 @@ export interface SavedName {
   share: string;
   savedAt: number;
 }
-export interface Poll {
-  id: string;
-  url: string;
-  names: string[];
-  at: number;
-}
 
 function read<T>(key: string): T[] {
   try {
@@ -49,7 +42,7 @@ function write(key: string, v: unknown) {
   }
 }
 
-/** 이름 카드 → 저장 항목 (점수는 이 순간의 사주 기준 · 가족 투표 때 같은 점수가 나오도록 필요한/많은 기운도 보관) */
+/** 이름 카드 → 저장 항목 (점수는 이 순간의 사주 기준 · 나중에 다시 풀이할 수 있게 필요한/많은 기운도 보관) */
 export function toSaved(sur: Surname, given: Given[], ev: Evaluation, sj: SajuLite | null, from: From, fam?: FamilyFit | null): SavedName {
   const ko = sur.ko + given.map((g) => g.ko).join('');
   const hz = sur.hanja + given.map((g) => g.ch).join('');
@@ -102,7 +95,6 @@ export function migrateOldFavs(surnames: Surname[]): SavedName[] {
 
 export function useSaved(surnames: Surname[]) {
   const [saved, setSaved] = useState<SavedName[]>(() => read<SavedName>(SAVED_KEY));
-  const [polls, setPolls] = useState<Poll[]>(() => read<Poll>(POLL_KEY));
 
   useEffect(() => {
     if (!surnames.length) return;
@@ -132,13 +124,6 @@ export function useSaved(surnames: Surname[]) {
       return next;
     });
   }, []);
-  const addPoll = useCallback((p: Poll) => {
-    setPolls((prev) => {
-      const next = [...prev, p].slice(-20);
-      write(POLL_KEY, next);
-      return next;
-    });
-  }, []);
-  return { saved, polls, toggle, remove, addPoll, has: (key: string) => saved.some((x) => x.key === key) };
+  return { saved, toggle, remove, has: (key: string) => saved.some((x) => x.key === key) };
 }
 export type SavedApi = ReturnType<typeof useSaved>;

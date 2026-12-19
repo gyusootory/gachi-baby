@@ -1,8 +1,6 @@
-import type { StatRow } from './stats';
-
 /**
- * 가치작명소 전용 관리 — 없는 한자 제보 판정 · 한자 추가(앱 공지) · 뜻 더하기.
- * 가치작명소 관리자(admin.html)의 규칙을 그대로 옮겼다. 계산 부분은 화면 없이 테스트한다.
+ * 작명 관리 — 앱 한자 목록(HanjaDb) · 한자 추가(앱 공지) · 뜻 더하기 · 관리자 전용 한자 사전.
+ * 제보 묶기(reportGroups)는 inbox.ts에 한 벌만 둔다. 계산 부분은 화면 없이 테스트한다.
  */
 
 /** [한자, 음, 훈, 원획, 자원오행, 부수, 풀이, 인명용(1/0)] */
@@ -11,7 +9,7 @@ export interface HanjaUpdate {
   date: string;
   chars: [string, string, string][];
 }
-/** 관리자 화면에서 추가한 한자(서버 hanja_extra 표) */
+/** 관리자 화면에서 추가한 한자(메인 프로젝트 hanja_extra 표) */
 export interface ExtraRow {
   id: number;
   created_at: string;
@@ -71,66 +69,6 @@ export class HanjaDb {
   }
 }
 
-export type ReportState = 'wait' | 'done' | 'reject' | 'added' | 'had';
-export interface ReportGroup {
-  key: string;
-  eum: string;
-  hanja: string;
-  hun: string[];
-  where: string[];
-  n: number;
-  last: string;
-  force: boolean;
-  state: ReportState;
-  /** 추가됨·원래 있음일 때 해당 한자 */
-  chars: string;
-  addedDate: string;
-}
-
-/**
- * 없는 한자 제보를 '소리|한자'로 묶어 상태를 정한다.
- *  - 한자가 모두 앱에 있으면 추가됨(추가 기록이 있을 때) / 원래 있음(목록에서 뺀다)
- *  - 소리+뜻만 적은 제보는 같은 소리·같은 뜻 한자가 있으면 추가된 것으로 본다('다른 글자예요'로 보낸 제보 제외)
- *  - 관리자가 고른 처리 완료(key) · 처리 불가('x:'+key)
- */
-export function reportGroups(rows: StatRow[], db: HanjaDb, done: Set<string>): ReportGroup[] {
-  const map = new Map<string, Omit<ReportGroup, 'state' | 'chars' | 'addedDate' | 'hun' | 'where'> & { hun: Set<string>; where: Set<string> }>();
-  for (const r of rows) {
-    if (r.event !== 'hanja_report') continue;
-    const m = r.meta ?? {};
-    const eum = String(m.eum ?? '');
-    const hanja = String(m.hanja ?? '');
-    const key = (eum || '?') + '|' + hanja;
-    const g = map.get(key) ?? { key, eum, hanja, hun: new Set<string>(), where: new Set<string>(), n: 0, last: r.created_at, force: false };
-    g.n++;
-    if (m.force) g.force = true;
-    if (m.hun) g.hun.add(String(m.hun));
-    if (m.where) g.where.add(String(m.where));
-    if (r.created_at > g.last) g.last = r.created_at;
-    map.set(key, g);
-  }
-  const ORDER: Record<ReportState, number> = { wait: 0, done: 1, reject: 1.5, added: 2, had: 3 };
-  const out: ReportGroup[] = [];
-  for (const g of map.values()) {
-    const k = g.eum + '|' + g.hanja;
-    const okOf = (cs: string): Pick<ReportGroup, 'state' | 'chars' | 'addedDate'> => {
-      const add = [...cs].filter((c) => db.addedAt[c]);
-      return add.length ? { state: 'added', chars: cs, addedDate: db.addedAt[add[0]] } : { state: 'had', chars: cs, addedDate: '' };
-    };
-    let st: Pick<ReportGroup, 'state' | 'chars' | 'addedDate'> | null = null;
-    if (g.hanja && [...g.hanja].every((c) => db.set.has(c))) st = okOf(g.hanja);
-    else if (!g.hanja && g.eum && g.hun.size && !g.force) {
-      const found = [...g.hun].map((w) => db.findByHun(g.eum, w));
-      if (found.every(Boolean)) st = okOf([...new Set(found)].join(''));
-    }
-    if (!st) st = done.has(k) ? { state: 'done', chars: '', addedDate: '' } : done.has('x:' + k) ? { state: 'reject', chars: '', addedDate: '' } : { state: 'wait', chars: '', addedDate: '' };
-    out.push({ ...g, hun: [...g.hun], where: [...g.where], ...st });
-  }
-  return out
-    .filter((g) => g.state !== 'had')
-    .sort((a, b) => ORDER[a.state] - ORDER[b.state] || b.n - a.n || (b.last > a.last ? 1 : -1));
-}
-
 /* ------------------------------------------------------------------ */
 /* 한자 사전(관리자 전용) — 글자 → 부수·원획·소리·인명용·사전 훈            */
 /* ------------------------------------------------------------------ */
@@ -179,63 +117,28 @@ export const isHanja = (c: string) => /[\u3400-\u9fff\uf900-\ufaff]/.test(c);
 export const firstHanja = (s: string) => [...s].find(isHanja) ?? '';
 
 /* ------------------------------------------------------------------ */
-/* 데이터 불러오기 — 가치작명소 최신 한자 목록을 먼저, 안 되면 함께 들어 있는 사본  */
+/* 데이터 불러오기 — 관리자 번들에 함께 넣은 한자 목록·사전(앱 번들에는 들어가지 않는다)   */
 /* ------------------------------------------------------------------ */
 
 export interface NamingData {
   db: HanjaDb;
   dict: HanjaDict;
-  /** 'live' = gachi-naming.web.app 최신본 · 'bundled' = 관리자에 함께 넣은 사본 */
-  source: 'live' | 'bundled';
 }
 
-const evalVars = <T,>(src: string, names: string[]): T =>
-  new Function(`${src}\n;return { ${names.join(', ')} };`)() as T;
-
-/** 다른 도메인의 스크립트는 fetch 대신 <script>로 읽고, 전역 const 는 Function 으로 꺼낸다 */
-function loadLiveData(timeoutMs = 4000): Promise<{ HANJA: HanjaRow[]; HANJA_UPDATES: HanjaUpdate[] } | null> {
-  return new Promise((resolve) => {
-    const read = () => {
-      try {
-        return new Function('return typeof HANJA !== "undefined" && typeof HANJA_UPDATES !== "undefined" ? { HANJA, HANJA_UPDATES } : null')() as {
-          HANJA: HanjaRow[];
-          HANJA_UPDATES: HanjaUpdate[];
-        } | null;
-      } catch {
-        return null;
-      }
-    };
-    const had = read();
-    if (had) return resolve(had);
-    const s = document.createElement('script');
-    const t = window.setTimeout(() => resolve(null), timeoutMs);
-    s.src = 'https://gachi-naming.web.app/hanja-data.js?v=' + new Date().toISOString().slice(0, 10);
-    s.onload = () => {
-      clearTimeout(t);
-      resolve(read());
-    };
-    s.onerror = () => {
-      clearTimeout(t);
-      resolve(null);
-    };
-    document.head.appendChild(s);
-  });
-}
+const evalVars = <T,>(src: string, names: string[]): T => new Function(`${src}\n;return { ${names.join(', ')} };`)() as T;
 
 let cache: Promise<NamingData> | null = null;
 export function loadNamingData(): Promise<NamingData> {
   cache ??= (async () => {
-    const [live, dictRaw] = await Promise.all([loadLiveData(), import('./vendor/hanja-dict.js?raw')]);
+    const [dictRaw, dataRaw] = await Promise.all([import('./vendor/hanja-dict.js?raw'), import('./vendor/hanja-data.js?raw')]);
     const dv = evalVars<{ HZ_DICT: string; HZ_ELEM_OVR: Record<string, string>; HZ_ELEM_BY_RAD: Record<string, string> }>(dictRaw.default, [
       'HZ_DICT',
       'HZ_ELEM_OVR',
       'HZ_ELEM_BY_RAD',
     ]);
     const dict = makeDict(dv.HZ_DICT, dv.HZ_ELEM_OVR, dv.HZ_ELEM_BY_RAD);
-    if (live && Array.isArray(live.HANJA) && live.HANJA.length > 100) return { db: new HanjaDb(live.HANJA, live.HANJA_UPDATES), dict, source: 'live' as const };
-    const dataRaw = await import('./vendor/hanja-data.js?raw');
     const d = evalVars<{ HANJA: HanjaRow[]; HANJA_UPDATES: HanjaUpdate[] }>(dataRaw.default, ['HANJA', 'HANJA_UPDATES']);
-    return { db: new HanjaDb(d.HANJA, d.HANJA_UPDATES), dict, source: 'bundled' as const };
+    return { db: new HanjaDb(d.HANJA, d.HANJA_UPDATES), dict };
   })();
   return cache;
 }

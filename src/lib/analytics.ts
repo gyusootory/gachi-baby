@@ -6,7 +6,8 @@
  * - 보내지 않는 것: 아이 이름·태명, 생년월일·예정일, 성별, 지역, 출생 순위 등 아이·가족을 알 수 있는 정보
  * - 실제 서비스 주소(https)에서만 보낸다. 내 컴퓨터·미리보기 주소·자동화 브라우저·관리자 제외 기기에서는 보내지 않는다.
  *
- * 저장소는 가치택일과 같은 Supabase 프로젝트(gachi-taekil)의 `baby_events` 표 (supabase/baby_events.sql).
+ * 저장소는 통합앱의 Supabase 프로젝트 하나(hpwcvfscxeuupkhgzxke)의 `baby_events` 표 (supabase/baby_events.sql).
+ * 작명 제보·의견·추가 한자·공지도 같은 프로젝트의 다른 표를 쓴다 (supabase/naming.sql).
  * 공개 키(publishable)는 브라우저에 노출돼도 되는 키이고, 표는 '기록만 가능 · 조회는 관리자만'으로 잠겨 있다.
  */
 
@@ -36,8 +37,7 @@ export const EVENT_LABEL = {
   widget_open: '위젯 안내 열기',
   install: '홈 화면 설치',
   module_use: '길일·작명 사용',
-  hanja_report: '없는 한자 제보',
-  feedback: '의견 남기기',
+  client_error: '오류 신호',
 } as const;
 export type TrackEvent = keyof typeof EVENT_LABEL;
 
@@ -51,7 +51,6 @@ export const PAGE_LABEL: Record<string, string> = {
   '/about': '정보(예전)',
   '/lucky-day': '길일찾기',
   '/naming': '아기 작명',
-  '/guide': '육아 가이드(예전)',
 };
 
 export type Meta = Record<string, string | number | boolean | Record<string, string>>;
@@ -232,31 +231,4 @@ export function initAnalytics() {
 /** 기능 사용 한 번 기록 */
 export function track(event: TrackEvent, meta?: Meta) {
   send(event, meta);
-}
-
-/**
- * 사용자가 직접 보내는 글(없는 한자 제보·의견) — 통계 끄기와 상관없이 보내고, 성공했는지 돌려준다.
- * 이름·생년월일은 담지 않는다. 실서비스(https)가 아니면 보내지 않고 false.
- */
-export async function sendMessage(event: 'hanja_report' | 'feedback', meta: Meta): Promise<boolean> {
-  if (typeof window === 'undefined' || !isTrackableUrl(location.href)) return false;
-  const body = JSON.stringify({
-    event,
-    visitor: ctx?.visitor ?? storageGet('local', VISITOR_KEY) ?? 'anon',
-    session: ctx?.session ?? storageGet('session', SESSION_KEY) ?? 'anon',
-    device: ctx?.device ?? (/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'mobile' : 'desktop'),
-    app_mode: ctx?.appMode ?? 'web',
-    referrer: null,
-    meta,
-  });
-  try {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/${EVENTS_TABLE}`, {
-      method: 'POST',
-      body,
-      headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-    });
-    return r.ok;
-  } catch {
-    return false;
-  }
 }

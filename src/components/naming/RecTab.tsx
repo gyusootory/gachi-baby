@@ -21,8 +21,11 @@ import {
   type Item,
 } from '../../lib/naming/logic';
 import { track } from '../../lib/analytics';
+import { KEYS } from '../../lib/storageKeys';
+import { addHintOff, saveHintMode } from '../../lib/naming/recUi';
+import { RotateCw } from 'lucide-react';
 import { NameCard } from './NameCard';
-import { BirthFields, Check, Pager, ParentFields, SajuBox, SurnameField, type ParentInput } from './parts';
+import { BirthFields, Check, Pager, ParentFields, SajuBox, SurnameField, emptyBirth, type ParentInput } from './parts';
 import type { CardActions } from './actions';
 
 const PAGE = 5;
@@ -48,7 +51,7 @@ export function RecTab({
   initBirth: BirthInput;
   act: CardActions;
   savedCount: number;
-  goSaved: (vote: boolean) => void;
+  goSaved: () => void;
   toast: (m: string) => void;
   /** '이름 비교'에서 '개명 후보 더 보기'로 넘어온 경우: 바로 추천 */
   autoRun?: boolean;
@@ -76,7 +79,25 @@ export function RecTab({
   const [showAll, setShowAll] = useState(false);
   const [errs, setErrs] = useState<{ form?: string; birth?: string; parent?: string }>({});
   const [busy, setBusy] = useState(false);
-  const [hint, setHint] = useState(true);
+  // 결과 위 저장 안내 — 닫은 모드(save/saved)는 이 기기에 기억
+  const [hintOff, setHintOff] = useState<string>(() => {
+    try {
+      return localStorage.getItem(KEYS.namingSaveHintOff) || '';
+    } catch {
+      return '';
+    }
+  });
+  const hintMode = saveHintMode(savedCount, hintOff);
+  const closeHint = () => {
+    if (!hintMode) return;
+    const v = addHintOff(hintOff, hintMode);
+    setHintOff(v);
+    try {
+      localStorage.setItem(KEYS.namingSaveHintOff, v);
+    } catch {
+      /* 못 저장해도 이번엔 닫힌다 */
+    }
+  };
 
   const surname = surnames.find((s) => `${s.ko}|${s.hanja}` === sur) ?? null;
   const b = useMemo(() => readBirth(birth), [birth]);
@@ -120,6 +141,28 @@ export function RecTab({
       track('module_use', { name: 'naming', mode: 'rec' });
       requestAnimationFrame(() => document.getElementById('nm-rec-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     }, 30);
+  };
+
+  /** 입력값 초기화 — 폼만 비운다(가족 정보는 그대로) */
+  const resetForm = () => {
+    setSur('');
+    setGender('');
+    setBirth(emptyBirth(''));
+    setUseHang(false);
+    setHangEum('');
+    setHangCh('');
+    setHangPos(0);
+    setAllowOne(false);
+    setUseParent(false);
+    setCond({ first: '', last: '', style: 'pop', feels: [] });
+    setCondOpen(false);
+    setErrs({});
+    setPool(null);
+    setNote('');
+    setShowAll(false);
+    setPage(0);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    toast('입력값을 초기화했어요');
   };
 
   const ran = useRef(false);
@@ -296,6 +339,9 @@ export function RecTab({
           <div className="nm-sechead">
             <span className="nm-cap">Name Report</span>
             <h3>사주 맞춤 추천 이름</h3>
+            <button type="button" className="btn btn-secondary btn-sm nm-reset" onClick={resetForm}>
+              <RotateCw size={15} aria-hidden="true" /> 초기화
+            </button>
             {pool.length > 0 && (
               <p>
                 {showAll ? `전체 후보 ${pool.length}개 · ${from + 1}~${from + list.length}위` : `점수 상위 ${view.length}개만 골랐어요 · ${from + 1}~${from + list.length}위`}
@@ -308,13 +354,22 @@ export function RecTab({
               조건에 맞는 이름이 없어요.{note ? ` (${note.replace(/^ · /, '')})` : ''} 원하는 이름 조건이나 항렬자를 바꿔 보세요.
             </p>
           )}
-          {pool.length > 0 && hint && savedCount === 0 && (
-            <p className="nm-savehint">
-              <span aria-hidden="true">♡</span>
-              <span>
-                마음에 드는 이름은 <b>저장</b>해 두세요 · 2개 이상 모으면 <b>가족 투표</b>를 만들 수 있어요
-              </span>
-              <button type="button" aria-label="안내 닫기" onClick={() => setHint(false)}>
+          {pool.length > 0 && hintMode && (
+            <p className="nm-savehint" data-mode={hintMode}>
+              <span aria-hidden="true">{hintMode === 'saved' ? '♥' : '♡'}</span>
+              {hintMode === 'saved' ? (
+                <span>
+                  저장한 이름 <b>{savedCount}개</b> ·{' '}
+                  <button type="button" className="nm-linkbtn" onClick={goSaved}>
+                    저장한 이름 보기 ›
+                  </button>
+                </span>
+              ) : (
+                <span>
+                  마음에 드는 이름은 <b>저장</b>해 두세요
+                </span>
+              )}
+              <button type="button" aria-label="안내 닫기" onClick={closeHint}>
                 ✕
               </button>
             </p>
@@ -330,22 +385,16 @@ export function RecTab({
               <div>
                 <b>{showAll ? `후보 ${pool.length}개를 모두 봤어요` : `상위 ${Math.min(TOP, pool.length)}개를 모두 봤어요`}</b>
                 <p>
-                  {savedCount >= 2
-                    ? `저장한 이름이 ${savedCount}개 있어요. 링크 하나로 가족에게 투표를 받아 보세요.`
-                    : savedCount
-                      ? `저장한 이름이 ${savedCount}개 있어요. 2개 이상 모으면 가족 투표를 만들 수 있어요.`
-                      : '마음에 든 이름에 ♡ 저장을 눌러 두면, 모아 보고 가족 투표도 만들 수 있어요.'}
+                  {savedCount
+                    ? `저장한 이름이 ${savedCount}개 있어요. 저장 탭에서 모아 보고 공유할 수 있어요.`
+                    : '마음에 든 이름에 ♡ 저장을 눌러 두면 여기에 모여요'}
                 </p>
                 <div className="nm-ec-act">
-                  {savedCount >= 2 ? (
-                    <button type="button" className="nm-act" onClick={() => goSaved(true)}>
-                      가족 투표 만들기 ›
-                    </button>
-                  ) : savedCount ? (
-                    <button type="button" className="nm-act" onClick={() => goSaved(false)}>
+                  {savedCount > 0 && (
+                    <button type="button" className="nm-act" onClick={goSaved}>
                       저장한 이름 보기 ›
                     </button>
-                  ) : null}
+                  )}
                   {!showAll && pool.length > TOP && (
                     <button
                       type="button"

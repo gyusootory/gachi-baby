@@ -76,7 +76,7 @@ export function shareToastMessage(result: ShareResult): string | null {
   return null;
 }
 
-/** 글·링크 공유(작명 카드·가족 투표 등) — 공유 시트가 없으면 글+링크를 복사 */
+/** 글·링크 공유(작명 카드·저장한 이름 등) — 공유 시트가 없으면 글+링크를 복사 */
 export async function shareWith(
   p: { title: string; text: string; url?: string },
   opts?: { copy?: (text: string) => Promise<boolean> }

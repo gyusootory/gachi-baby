@@ -15,17 +15,17 @@ export const KEYS = {
   luckySaved: 'gachi-baby:lucky-day-saved',
   /** 길일찾기 옛 저장(본인·상대) — 처음 열 때 family로 한 번 옮긴다 */
   luckyLegacy: 'gachi-baby:lucky-day',
-  /** 작명: 입력(성씨) · 저장한 이름 · 내 투표 · 옛 즐겨찾기 · 관리자 추가 한자 캐시 · 공지 닫기 */
+  /** 작명: 입력(성씨) · 저장한 이름 · 옛 즐겨찾기 · 관리자 추가 한자 캐시 · 공지 닫기 · 저장 안내 닫기 */
   naming: 'gachi-baby:naming',
   namingSaved: 'gachi-baby:naming-saved',
-  namingPolls: 'gachi-baby:naming-polls',
   namingFavLegacy: 'gachi-baby:naming-fav',
   namingExtra: 'gachi-baby:naming-extra',
   namingNoticeOff: 'gachi-baby:naming-notice-off',
+  namingSaveHintOff: 'gachi-baby:naming-savehint-off',
 } as const;
 
-/** 이름 앞부분으로 여러 개가 생기는 키(가이드 글 캐시 등) */
-export const APP_DATA_PREFIXES = ['gachi-baby:guide-cache:', 'gachi-baby:naming-voted-', 'gachi-baby:prep:'] as const;
+/** 이름 앞부분으로 여러 개가 생기는 키 */
+export const APP_DATA_PREFIXES = ['gachi-baby:prep:'] as const;
 
 /** 익명 통계 키 — '모든 데이터 지우기'에서도 남긴다(기존 동작) */
 export const ANALYTICS_KEYS = ['gachi-baby:vid', 'gachi-baby:sid', 'gachi-baby:no-track'] as const;

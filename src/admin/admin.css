@@ -1,4 +1,12 @@
 /* 가치육아 관리자 — 앱과 같은 베이비트렌드 톤(웜 크림 · 딥 파인그린 #1E5349) · 라이트/다크 */
+/* 큰 제목은 앱과 같은 경기천년제목체(같은 파일 재사용) */
+@font-face {
+  font-family: 'Gyeonggi Title';
+  src: url('/fonts/GyeonggiTitle-Medium.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
 :root {
   --bg: #faf7f1;
   --surface: #ffffff;
@@ -35,6 +43,23 @@
     color-scheme: dark;
   }
 }
+
+:root[data-theme='dark'] {
+    --bg: #12211d;
+    --surface: #1a2b26;
+    --sunk: #0d1a17;
+    --ink: #f4f2ec;
+    --sub: #b2beb8;
+    --muted: #8d9a94;
+    --line: rgba(226, 240, 234, 0.14);
+    --brand: #74c7ac;
+    --brand-weak: #1c3a33;
+    --track: #213630;
+    --up: #74cf9f;
+    --down: #f0997f;
+    --shadow: none;
+    color-scheme: dark;
+  }
 
 * {
   box-sizing: border-box;
@@ -97,9 +122,10 @@ code {
   flex: none;
 }
 .brand h1 {
+  font-family: 'Gyeonggi Title', var(--font);
   font-size: 21px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 .brand p {
   margin: 0;
@@ -613,25 +639,189 @@ th {
 .muted {
   color: var(--muted);
 }
-.apps.seg {
-  display: flex;
-  width: 100%;
-  max-width: 520px;
-  padding: 4px;
-  border-radius: 14px;
+/* 6탭 탭바 — pill 세그먼트 · 좁은 화면은 가로로 밀어서 */
+.wrap > *,
+#vDash > *,
+#pStats > *,
+#pInbox > *,
+#pOps > *,
+#pOverview > * {
+  min-width: 0;
 }
-.apps.seg button {
-  flex: 1;
-  font-size: 15px;
-  font-weight: 700;
-  min-height: 42px;
-}
-.apps.seg button[aria-pressed='true'] {
-  color: var(--brand);
-}
-#dashBody {
+#vDash {
   display: grid;
   gap: 16px;
+}
+.tabwrap {
+  position: relative;
+  max-width: 100%;
+}
+/* 좁은 화면: 오른쪽 끝을 흐리게 — 옆으로 더 있다는 표시 */
+@media (max-width: 720px) {
+  .tabwrap::after {
+    content: '';
+    position: absolute;
+    top: 4px;
+    right: 0;
+    bottom: 4px;
+    width: 28px;
+    border-radius: 0 14px 14px 0;
+    background: linear-gradient(90deg, transparent, var(--track));
+    pointer-events: none;
+  }
+  .tabwrap.end::after {
+    display: none;
+  }
+}
+.tabbar {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--track);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.tabbar::-webkit-scrollbar {
+  display: none;
+}
+.tabbar [role='tab'] {
+  flex: 1 0 auto;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 700 14.5px var(--font);
+  min-height: 42px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tabbar [role='tab'][aria-selected='true'] {
+  background: var(--brand);
+  color: #fff;
+}
+:root[data-theme='dark'] .tabbar [role='tab'][aria-selected='true'] {
+  color: #12211d;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .tabbar [role='tab'][aria-selected='true'] {
+    color: #12211d;
+  }
+}
+.tabbar [role='tab']:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.tbadge {
+  display: inline-block;
+  min-width: 20px;
+  margin-left: 4px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--down);
+  color: #fff;
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+}
+#pStats,
+#pInbox,
+#pOps,
+#pOverview {
+  display: grid;
+  gap: 16px;
+}
+#pStats[hidden],
+#pInbox[hidden],
+#pOps[hidden],
+#pOverview[hidden] {
+  display: none;
+}
+.grid2 > .wide {
+  grid-column: 1 / -1;
+}
+/* 개요 카드 */
+.ovcards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 900px) {
+  .ovcards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  .ovcards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.ovcard.alert {
+  box-shadow: inset 0 0 0 1.5px var(--down), var(--shadow);
+}
+.ovlist {
+  list-style: none;
+  margin: 10px 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.ovlist li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--sub);
+}
+.ovlist b {
+  color: var(--ink);
+  font-size: 16px;
+}
+.chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--brand-weak);
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 700;
+}
+details.sql {
+  margin: 8px 0;
+}
+details.sql pre {
+  max-height: 280px;
+  overflow: auto;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--sunk);
+  font-size: 12px;
+  white-space: pre;
+}
+.mods {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+.mods legend {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sub);
+  margin-bottom: 4px;
+}
+.addgrid textarea {
+  width: 100%;
+  font: 16px var(--font);
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 11px;
 }
 .kpi.alert {
   box-shadow: inset 0 0 0 1.5px var(--down), var(--shadow);

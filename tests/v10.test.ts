@@ -10,6 +10,20 @@ import luckySrc from '../src/pages/LuckyDay.tsx?raw';
 import namingSrc from '../src/pages/Naming.tsx?raw';
 import timelineSrc from '../src/pages/Timeline.tsx?raw';
 import calendarSrc from '../src/pages/CalendarPage.tsx?raw';
+// v10.7 새 파일도 옛 파란색 0 · '택일' 0 검사 범위에 넣는다
+import v107_0 from '../src/lib/naming/supabase.ts?raw';
+import v107_1 from '../src/lib/naming/reportInput.ts?raw';
+import v107_2 from '../src/lib/naming/recUi.ts?raw';
+import v107_3 from '../src/lib/meta.ts?raw';
+import v107_4 from '../src/lib/errorSignals.ts?raw';
+import v107_5 from '../src/lib/notices.ts?raw';
+import v107_6 from '../src/components/AppNoticeBanner.tsx?raw';
+import v107_7 from '../src/admin/auth.ts?raw';
+import v107_8 from '../src/admin/api.ts?raw';
+import v107_9 from '../src/admin/inbox.ts?raw';
+import v107_10 from '../src/admin/ops.ts?raw';
+import v107_11 from '../src/admin/apps.ts?raw';
+import v107_12 from '../src/admin/main.ts?raw';
 
 const SRC: Record<string, string> = {
   'src/App.tsx': appSrc,
@@ -18,6 +32,19 @@ const SRC: Record<string, string> = {
   'src/pages/Naming.tsx': namingSrc,
   'src/pages/Timeline.tsx': timelineSrc,
   'src/pages/CalendarPage.tsx': calendarSrc,
+  'src/lib/naming/supabase.ts': v107_0,
+  'src/lib/naming/reportInput.ts': v107_1,
+  'src/lib/naming/recUi.ts': v107_2,
+  'src/lib/meta.ts': v107_3,
+  'src/lib/errorSignals.ts': v107_4,
+  'src/lib/notices.ts': v107_5,
+  'src/components/AppNoticeBanner.tsx': v107_6,
+  'src/admin/auth.ts': v107_7,
+  'src/admin/api.ts': v107_8,
+  'src/admin/inbox.ts': v107_9,
+  'src/admin/ops.ts': v107_10,
+  'src/admin/apps.ts': v107_11,
+  'src/admin/main.ts': v107_12,
 };
 import mainSrc from '../src/main.tsx?raw';
 import btCss from '../src/styles/babytrend.css?raw';
@@ -245,6 +272,6 @@ describe('v10 아이콘·공유 이미지', () => {
     for (const f of fs.readdirSync(PUBLIC).filter((x) => x.endsWith('.png'))) expect(refs, f).toContain(f);
   });
   it('서비스워커 캐시 키가 v10', () => {
-    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-v10(?:\.[1-6])?-2026-12-18';/);
+    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-(?:v10(?:\.[1-6])?-2026-12-18|v10\.7-2026-12-19)';/);
   });
 });

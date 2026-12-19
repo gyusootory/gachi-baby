@@ -13,7 +13,7 @@ import {
   type DayRes,
 } from '../src/lib/lucky-day/logic';
 import { fromNamingParent, migrateLegacyLucky, parseFamily, toNamingParent } from '../src/lib/familyProfile';
-import { ANALYTICS_KEYS, KEYS, clearAppData } from '../src/lib/storageKeys';
+import { ANALYTICS_KEYS, APP_DATA_PREFIXES, KEYS, clearAppData } from '../src/lib/storageKeys';
 import { mergeExtraInto, type HanjaRow } from '../src/lib/naming';
 import { noticeSig, noticeUpdates } from '../src/components/naming/NamingExtras';
 import { HANJA_UPDATES } from '../src/lib/naming/data/updates';
@@ -29,6 +29,8 @@ import logicSrc from '../src/lib/lucky-day/logic.ts?raw';
 import namingSrc from '../src/pages/Naming.tsx?raw';
 import extrasSrc from '../src/components/naming/NamingExtras.tsx?raw';
 import adminSrc from '../src/admin/main.ts?raw';
+import adminApiSrc from '../src/admin/api.ts?raw';
+import reportInputSrc from '../src/lib/naming/reportInput.ts?raw';
 import storeSrc from '../src/lib/store.tsx?raw';
 import sitemap from '../public/sitemap.xml?raw';
 import indexHtml from '../index.html?raw';
@@ -118,8 +120,8 @@ describe('v10.4 저장 키 · 초기화', () => {
       [KEYS.app, '1'],
       [KEYS.family, '1'],
       [KEYS.luckySaved, '1'],
-      ['gachi-baby:guide-cache:all', '1'],
-      ['gachi-baby:naming-voted-abc', '1'],
+      [KEYS.namingSaveHintOff, '1'],
+      ['gachi-baby:prep:hospital', '1'],
       ...ANALYTICS_KEYS.map((k) => [k, '1'] as [string, string]),
       ['other-app', '1'],
     ]);
@@ -132,6 +134,8 @@ describe('v10.4 저장 키 · 초기화', () => {
     };
     clearAppData(ls);
     expect([...m.keys()].sort()).toEqual([...ANALYTICS_KEYS, 'other-app'].sort());
+    // v10.7: 가이드·가족 투표 접두사는 없앴다(읽지도 않으므로 지울 필요도 없다)
+    expect([...APP_DATA_PREFIXES]).toEqual(['gachi-baby:prep:']);
   });
 
   it('앱 전체 초기화가 가족 정보도 함께 비운다', () => {
@@ -164,20 +168,27 @@ describe('v10.4 작명 — 관리자 추가 한자 · 제보 · 의견 · 공지
     expect(noticeSig(list[0])).toBe('2026-12-17:珢');
   });
 
-  it('제보·의견은 익명 이벤트로, 원본 안내 문구 그대로', () => {
-    expect(EVENT_LABEL.hanja_report).toBe('없는 한자 제보');
-    expect(EVENT_LABEL.feedback).toBe('의견 남기기');
+  it('제보·의견은 이벤트가 아니라 전용 테이블로, 원본 안내 문구 그대로', () => {
+    expect('hanja_report' in EVENT_LABEL).toBe(false);
+    expect('feedback' in EVENT_LABEL).toBe(false);
+    expect(EVENT_LABEL.client_error).toBe('오류 신호');
+    expect(extrasSrc).toContain('postNamingReport');
+    expect(extrasSrc).toContain('postNamingFeedback');
+    expect(reportInputSrc).toContain('소리(음)나 한자 중 하나는 입력해 주세요');
     expect(extrasSrc).toContain('이미 앱에 있는 한자예요 🙂');
     expect(extrasSrc).toContain('찾는 글자가 아니에요 · 그래도 제보하기');
-    expect(extrasSrc).toContain('지금은 보낼 수 없어요. 인터넷 연결을 확인하고 다시 시도해 주세요');
+    expect(extrasSrc).toContain('인터넷 연결을 확인하고 다시 시도해 주세요');
     expect(extrasSrc).toContain('maxLength={500}');
     expect(namingSrc).toMatch(/fetchExtra\(\)/);
     expect(namingSrc).toContain('<NamingNotice');
   });
 
-  it('관리자 화면이 가치육아에서 온 제보·의견도 함께 읽는다', () => {
-    expect(adminSrc).toContain('event=in.(hanja_report,feedback)');
-    expect(adminSrc).toContain('fetchBabyNamingRows');
+  it('관리자 화면은 제보·의견을 전용 테이블에서 읽는다(이벤트 조회 없음)', () => {
+    expect(adminSrc).not.toContain('hanja_report');
+    expect(adminSrc).not.toMatch(/event=in\.\([^)]*feedback/);
+    expect(adminSrc).not.toContain('fetchBabyNamingRows');
+    expect(adminApiSrc).toContain('naming_reports');
+    expect(adminApiSrc).toContain('naming_feedback');
   });
 });
 
@@ -200,6 +211,6 @@ describe('v10.4 P1 — 검색·캘린더·탭 힌트·캐시', () => {
   });
 
   it('서비스워커 캐시 키 v10.4', () => {
-    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-v10\.[4-6]-2026-12-18';/);
+    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-(?:v10\.[4-6]-2026-12-18|v10\.7-2026-12-19)';/);
   });
 });

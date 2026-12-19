@@ -17,12 +17,14 @@ import { NamingGuide } from '../components/naming/NamingGuide';
 import { makeActions } from '../components/naming/actions';
 import { useSaved } from '../components/naming/saved';
 import { emptyBirth } from '../components/naming/parts';
+import { track } from '../lib/analytics';
+import { prefillGender } from '../lib/naming/recUi';
 import '../styles/modules.css';
 import '../styles/naming.css';
 
 /**
  * 아기 작명 — 가치작명소(최신본) 기능을 그대로 옮긴 화면.
- * 이름 추천 · 한자 찾기 · 이름 비교 · 저장(가족 투표) 4개 탭.
+ * 이름 추천 · 한자 찾기 · 이름 비교 · 저장 4개 탭.
  * 아이 프로필(성별·생일)은 읽기만 하고, 입력값·저장한 이름은 이 기기에만 둔다.
  */
 const INPUT_KEY = KEYS.naming;
@@ -75,6 +77,7 @@ export default function Naming() {
       url: `${SHARE_URL}/naming?utm_source=share`,
     });
     if (out === 'copied') toast('링크를 복사했어요 · 카톡에 붙여넣기 하세요');
+    if (out === 'shared' || out === 'copied') track('module_use', { name: 'naming', mode: 'share_app' });
   };
 
   const [tab, setTab] = useState<Tab>('rec');
@@ -89,7 +92,6 @@ export default function Naming() {
   };
   const api = useSaved(surnames);
   const act = useMemo(() => makeActions(api, toast), [api, toast]);
-  const [votePreset, setVotePreset] = useState(0);
   const [recSeed, setRecSeed] = useState<{ n: number; gender: Gender | ''; birth: BirthInput | null; auto: boolean }>({
     n: 0,
     gender: '',
@@ -97,7 +99,8 @@ export default function Naming() {
     auto: false,
   });
 
-  const childGender: Gender | '' = child?.gender === 'girl' ? 'F' : child?.gender === 'boy' ? 'M' : '';
+  // 아이 성별 '아직 몰라요'·프로필 없음 → 무관(U)
+  const childGender: Gender = prefillGender(child?.gender);
   const childBirth = emptyBirth(child?.birthDate ?? '');
   const born = Boolean(child && child.birthDate <= today);
 
@@ -174,10 +177,7 @@ export default function Naming() {
                 autoRun={recSeed.auto}
                 act={act}
                 savedCount={api.saved.length}
-                goSaved={(vote) => {
-                  if (vote) setVotePreset((v) => v + 1);
-                  go('saved');
-                }}
+                goSaved={() => go('saved')}
                 toast={toast}
               />
             </div>
@@ -196,7 +196,7 @@ export default function Naming() {
                 }}
               />
             )}
-            {tab === 'saved' && <SavedTab api={api} act={act} preset={votePreset} toast={toast} />}
+            {tab === 'saved' && <SavedTab api={api} act={act} toast={toast} />}
 
             <NamingGuide />
             <p className="mod-note" style={{ textAlign: 'center' }}>

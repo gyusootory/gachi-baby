@@ -9,6 +9,8 @@ import Home from './pages/Home';
 import Timeline from './pages/Timeline';
 import CalendarPage from './pages/CalendarPage';
 import Settings from './pages/Settings';
+import { applyRouteMeta } from './lib/meta';
+import { AppNoticeBanner } from './components/AppNoticeBanner';
 
 // 길일찾기·아기 작명 — 들어갈 때만 내려받는다(홈 첫 화면 용량에 섞이지 않게)
 const LuckyDay = lazy(() => import('./pages/LuckyDay'));
@@ -57,7 +59,7 @@ function BottomNav() {
 }
 
 /**
- * 길일찾기·작명은 가족 공유 링크(/lucky-day?r=…)·투표 링크로 아이 프로필이 없는 휴대폰에서도 열린다.
+ * 길일찾기·작명은 가족 공유 링크(/lucky-day?r=…)·작명 공유 링크로 아이 프로필이 없는 휴대폰에서도 열린다.
  * 저장소를 읽을 때까지만 기다리고, 프로필이 없으면 위에 '시작하기' 안내만 붙인다.
  */
 function PublicModule({ children }: { children: React.ReactNode }) {
@@ -113,9 +115,11 @@ function Layout() {
   // 화면별 이용 통계 — 알려진 화면 주소만 기록한다
   useEffect(() => {
     if (PAGE_LABEL[location.pathname]) track('page', { page: location.pathname });
+    applyRouteMeta(location.pathname);
   }, [location.pathname]);
   return (
     <div className="shell">
+      {!hideNav && <AppNoticeBanner pathname={location.pathname} />}
       <Routes>
         <Route path="/" element={<Root />} />
         <Route
