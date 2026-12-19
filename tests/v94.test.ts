@@ -3,7 +3,6 @@ import indexHtml from '../index.html?raw';
 import manifestSrc from '../public/manifest.webmanifest?raw';
 import swSrc from '../public/sw.js?raw';
 import onboardingSrc from '../src/pages/Onboarding.tsx?raw';
-import aboutSrc from '../src/pages/About.tsx?raw';
 
 /**
  * v9.4 · 앱 아이콘·파비콘·공유 이미지를 3D 클레이 캐릭터로 교체
@@ -79,15 +78,11 @@ describe('v9.4 · 참조 경로', () => {
     expect(onboardingSrc).toContain('src="/icon-192-v7.png"');
     expect(onboardingSrc).not.toContain('BabyFace');
   });
-
-  it('앱 정보 탭 최근 변경에 v9.4 한 줄이 있다', () => {
-    expect(aboutSrc).toContain('3D 클레이 아기 캐릭터로 새로 만들었어요');
-  });
 });
 
 describe('v9.4 · 서비스워커', () => {
   it('캐시 키를 v9.4로 올려 옛 플랫 아이콘이 남지 않게 한다', () => {
-    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-(?:v9\.(4|5|6|7|7\.1|7\.2|7\.3)-2026-12-01|v10(?:\.[1-5])?-2026-12-18)'/);
+    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-(?:v9\.(4|5|6|7|7\.1|7\.2|7\.3)-2026-12-01|v10(?:\.[1-6])?-2026-12-18)'/);
     expect(swSrc).not.toContain("'gachi-baby-v9.3-2026-12-01'");
     expect(swSrc).toContain("'/icon-192-v7.png'");
     expect(swSrc).not.toMatch(/-v5\.(png|svg)/);

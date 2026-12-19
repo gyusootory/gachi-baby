@@ -35,7 +35,7 @@ export const EVENT_LABEL = {
   share_app: '앱 공유',
   widget_open: '위젯 안내 열기',
   install: '홈 화면 설치',
-  module_use: '길일·작명·가이드 사용',
+  module_use: '길일·작명 사용',
   hanja_report: '없는 한자 제보',
   feedback: '의견 남기기',
 } as const;
@@ -48,10 +48,10 @@ export const PAGE_LABEL: Record<string, string> = {
   '/timeline': '타임라인',
   '/calendar': '캘린더',
   '/settings': '설정',
-  '/about': '정보',
+  '/about': '정보(예전)',
   '/lucky-day': '길일찾기',
   '/naming': '아기 작명',
-  '/guide': '육아 가이드',
+  '/guide': '육아 가이드(예전)',
 };
 
 export type Meta = Record<string, string | number | boolean | Record<string, string>>;

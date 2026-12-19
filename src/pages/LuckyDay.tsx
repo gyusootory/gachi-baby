@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { setSaved, useLuckySaved } from '../lib/luckySaved';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { RotateCcw, Share2, Sparkles } from 'lucide-react';
 import { useApp } from '../lib/store';
@@ -27,7 +28,6 @@ import {
   nDays,
   openShared,
   parseIso,
-  parseSaved,
   prefNote,
   rangeError,
   rangeOf,
@@ -107,13 +107,13 @@ export default function LuckyDay() {
   const regionNote = child?.region === '그 외 지역' ? '거주 지역이 목록에 없으면 태어날 병원과 가까운 지역을 골라 주세요.' : '';
 
   const [store, setStore] = useState<Store>(loadStore);
-  const [view, setView] = useState<'find' | 'my'>('find');
+  const [view, setView] = useState<'find' | 'my'>(() => (params.get('view') === 'saved' ? 'my' : 'find'));
   const [tab, setTab] = useState<Purpose>(store.last);
   const [res, setRes] = useState<Partial<Record<Purpose, Res>>>({});
   const [sel, setSel] = useState<Partial<Record<Purpose, string>>>({});
   const [miss, setMiss] = useState<Set<string>>(new Set());
   const [collapsed, setCollapsed] = useState(false);
-  const [saved, setSaved] = useState<SavedItem[]>(() => parseSaved(localStorage.getItem(KEYS.luckySaved)));
+  const saved = useLuckySaved();
   const [arm, setArm] = useState(false);
   const armT = useRef<ReturnType<typeof setTimeout>>();
 
@@ -229,10 +229,7 @@ export default function LuckyDay() {
   };
 
   // ---------- 저장(♥) ----------
-  const keepSaved = (next: SavedItem[]) => {
-    setSaved(next);
-    keepJSON(KEYS.luckySaved, next);
-  };
+  const keepSaved = (next: SavedItem[]) => setSaved(next);
   const isSaved = useCallback((id: string) => saved.some((s) => s.id === id), [saved]);
   const toggle = (item: SavedItem) => {
     if (saved.some((s) => s.id === item.id)) {
@@ -240,7 +237,7 @@ export default function LuckyDay() {
       toast('저장을 취소했어요');
     } else {
       keepSaved([...saved, item]);
-      toast(`${CAT[item.cat].ko} 일정으로 저장했어요 · ‘내 일정’에서 모아 볼 수 있어요`);
+      toast(child ? `${CAT[item.cat].ko} 길일로 저장했어요 · 캘린더에서도 보여요` : `${CAT[item.cat].ko} 길일로 저장했어요 · ‘저장한 길일’에서 모아 볼 수 있어요`);
       track('module_use', { name: 'lucky_day', purpose: item.cat, action: 'save' });
     }
   };
@@ -339,12 +336,12 @@ export default function LuckyDay() {
         </div>
       </header>
       <main className="page" style={{ paddingTop: 0 }}>
-        <div className="ld-views" role="group" aria-label="길일 찾기와 내 일정">
+        <div className="ld-views" role="group" aria-label="길일 찾기와 저장한 길일">
           <button type="button" aria-pressed={view === 'find'} onClick={() => setView('find')}>
             <Sparkles size={15} /> 길일 찾기
           </button>
           <button type="button" aria-pressed={view === 'my'} onClick={() => setView('my')}>
-            내 일정 {savedCount > 0 && <span className="ld-badge">{savedCount}</span>}
+            저장한 길일 {savedCount > 0 && <span className="ld-badge">{savedCount}</span>}
           </button>
         </div>
 
@@ -360,6 +357,7 @@ export default function LuckyDay() {
               if (out === 'copied') toast('복사했어요 · 카톡에 붙여넣기 하세요');
             }}
             onGoFind={() => setView('find')}
+            onGoCalendar={child ? () => navigate('/calendar?lucky=1') : undefined}
           />
         ) : (
           <>

@@ -81,7 +81,7 @@ describe('v9.7 검색 노출(SEO·GEO)', () => {
   });
 
   it('서비스워커는 가이드·robots·sitemap을 가로채지 않고, 캐시 키는 v9.7', () => {
-    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-(?:v9\.7\.(1|2|3)-2026-12-01|v10(?:\.[1-5])?-2026-12-18)'/);
+    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-(?:v9\.7\.(1|2|3)-2026-12-01|v10(?:\.[1-6])?-2026-12-18)'/);
     const skip = /\.(html|xml|txt|css)$/;
     for (const p of ['/guide.html', '/faq.html', '/robots.txt', '/sitemap.xml', '/guide.css']) expect(skip.test(p)).toBe(true);
     expect(swSrc).toContain("/\\.(html|xml|txt|css)$/.test(url.pathname) && url.pathname !== '/index.html'");

@@ -11,7 +11,7 @@ export const KEYS = {
   family: 'gachi-baby:family',
   /** 길일찾기: 탭별 조건·다른 사람(동업자·가족) 입력 */
   luckyDay: 'gachi-baby:lucky-day-v2',
-  /** 길일찾기: ♥ 저장한 날(내 일정) */
+  /** 길일찾기: ♥ 저장한 길일 — 캘린더에도 함께 보인다 */
   luckySaved: 'gachi-baby:lucky-day-saved',
   /** 길일찾기 옛 저장(본인·상대) — 처음 열 때 family로 한 번 옮긴다 */
   luckyLegacy: 'gachi-baby:lucky-day',

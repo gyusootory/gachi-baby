@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
-import BackHome from '../components/BackHome';
-import { CalendarPlus } from 'lucide-react';
+import { CalendarPlus, CalendarArrowDown } from 'lucide-react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { LUCKY_CAT_KO, luckyOn, useLuckySaved } from '../lib/luckySaved';
+import { downloadDayICS } from '../lib/moduleIcs';
 import { useTimeline } from '../lib/useTimeline';
 import { useApp } from '../lib/store';
 import { useToggleCheck } from '../lib/useToggleCheck';
@@ -17,6 +19,7 @@ import RegisterOptionsSheet from '../components/RegisterOptionsSheet';
 import { calendarTargets, registerCalendar } from '../lib/register';
 
 type StatusKey = 'all' | Phase;
+type CatKey = 'ALL' | Cat | 'LUCKY';
 
 const STATUS_FILTERS: { key: StatusKey; label: string }[] = [
   { key: 'all', label: '전체' },
@@ -35,13 +38,18 @@ export default function CalendarPage() {
   const { prefs } = useApp();
   const toast = useToast();
   const toggle = useToggleCheck();
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const lucky = useLuckySaved();
   const initial = todayParts(today);
-  const [cursor, setCursor] = useState(initial);
-  const [selected, setSelected] = useState(today);
+  // 길일찾기 '캘린더에서 보기'로 들어오면 다가오는 첫 길일이 있는 달을 연다
+  const firstLucky = params.get('lucky') ? (lucky.filter((s) => s.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0] ?? null) : null;
+  const [cursor, setCursor] = useState(() => (firstLucky ? todayParts(firstLucky.date) : initial));
+  const [selected, setSelected] = useState(firstLucky?.date ?? today);
   const [detail, setDetail] = useState<string | null>(null);
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [status, setStatus] = useState<StatusKey>('all');
-  const [cat, setCat] = useState<'ALL' | Cat>('ALL');
+  const [cat, setCat] = useState<CatKey>(firstLucky ? 'LUCKY' : 'ALL');
 
   const targets = useMemo(() => (child ? calendarTargets(events, prefs) : []), [events, prefs, child]);
   const alarms = prefs.icsMoms ?? ['D-7', 'D-1'];
@@ -49,11 +57,21 @@ export default function CalendarPage() {
 
   /** 상태·카테고리 두 필터를 함께 적용한 일정 — 달력 점과 날짜별 목록에 같이 쓴다 */
   const filtered = useMemo(() => {
+    if (cat === 'LUCKY') return [];
     const inCat = cat === 'ALL' ? events : events.filter((e) => e.cat === cat);
     return filterByPhase(inCat, status);
   }, [events, cat, status]);
 
+  /** 길일은 '할 일'이 아니라서 상태 필터(예정·놓침·완료)와 무관 — 전체·길일 칩에서만 보인다 */
+  const showLucky = lucky.length > 0 && (cat === 'LUCKY' || (cat === 'ALL' && status === 'all'));
+  const luckyMap = useMemo(() => {
+    if (!showLucky) return undefined;
+    const m = new Map<string, number>();
+    for (const s of lucky) m.set(s.date, (m.get(s.date) ?? 0) + 1);
+    return m;
+  }, [lucky, showLucky]);
   const items = useMemo(() => dayItems(filtered, selected), [filtered, selected]);
+  const luckyItems = showLucky ? luckyOn(lucky, selected) : [];
 
   const statusCount = (key: StatusKey) => (key === 'all' ? events.length : counts[key]);
 
@@ -81,12 +99,13 @@ export default function CalendarPage() {
   };
 
   const event = events.find((e) => e.id === detail) ?? null;
+  const catFilters: { key: CatKey; label: string }[] = lucky.length ? [...CAT_FILTERS, { key: 'LUCKY', label: `길일 ${lucky.length}` }] : CAT_FILTERS;
+  const total = items.length + luckyItems.length;
 
   return (
     <>
       <header className="appbar">
         <div>
-          <BackHome />
           <p className="eyebrow">한 번 넣으면 알아서 알려드려요</p>
           <h1>캘린더</h1>
         </div>
@@ -128,7 +147,7 @@ export default function CalendarPage() {
             ))}
           </div>
           <div className="filters" role="tablist" aria-label="카테고리 필터">
-            {CAT_FILTERS.map((f) => (
+            {catFilters.map((f) => (
               <button
                 key={f.key}
                 type="button"
@@ -153,6 +172,7 @@ export default function CalendarPage() {
           onSelect={setSelected}
           onShift={shift}
           onToday={goToday}
+          lucky={luckyMap}
         />
 
         <div className="cal-legend" aria-hidden>
@@ -162,6 +182,12 @@ export default function CalendarPage() {
               {CAT_LABEL[c]}
             </span>
           ))}
+          {showLucky && (
+            <span>
+              <i className="legend-dot cat-LUCKY" />
+              길일
+            </span>
+          )}
         </div>
 
         <section className="day-panel">
@@ -172,10 +198,39 @@ export default function CalendarPage() {
               </h2>
               {selected === today && <span className="badge badge-open">오늘</span>}
             </div>
-            <span className="meta num">{items.length}개</span>
+            <span className="meta num">{total}개</span>
           </div>
 
-          {items.length === 0 ? (
+          {luckyItems.length > 0 && (
+            <div className="card list-card" style={{ padding: '2px 16px', marginBottom: 10 }} aria-label="저장한 길일">
+              {luckyItems.map((s) => (
+                <div key={s.id} className="lucky-row">
+                  <button type="button" className="lucky-main" onClick={() => navigate('/lucky-day?view=saved')}>
+                    <b>
+                      <span className="lucky-tag">{LUCKY_CAT_KO[s.cat]} 길일</span>
+                      {s.when}
+                    </b>
+                    <span>
+                      {s.total}점 {s.grade} · {s.line}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    aria-label={`${s.when} 기기 캘린더에 추가`}
+                    onClick={() => {
+                      downloadDayICS(s.date, `${LUCKY_CAT_KO[s.cat]} 길일`, `${s.when} · ${s.total}점(${s.grade})\n${s.line}`, s.id.replace(/\|/g, '-'));
+                      toast('캘린더 파일을 받았어요 · 열면 기기 캘린더에 추가돼요');
+                    }}
+                  >
+                    <CalendarArrowDown size={18} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {total === 0 ? (
             <div className="card empty-card">
               <p className="muted" style={{ margin: 0 }}>
                 이 날은 {status === 'all' && cat === 'ALL' ? '할 일이 없어요.' : '선택한 조건에 맞는 일정이 없어요.'}
@@ -183,6 +238,7 @@ export default function CalendarPage() {
               <p className="tiny mt-1">달력에서 다른 날짜를 눌러 보세요.</p>
             </div>
           ) : (
+            items.length > 0 && (
             <div className="card list-card" style={{ padding: '2px 16px' }}>
               {items.map(({ event: e, kind }) => (
                 <EventRow
@@ -194,6 +250,7 @@ export default function CalendarPage() {
                 />
               ))}
             </div>
+            )
           )}
         </section>
 

@@ -15,6 +15,7 @@ export default function MonthGrid({
   onSelect,
   onShift,
   onToday,
+  lucky,
 }: {
   year: number;
   month0: number;
@@ -24,6 +25,8 @@ export default function MonthGrid({
   onSelect: (iso: string) => void;
   onShift: (delta: number) => void;
   onToday: () => void;
+  /** 길일찾기에서 저장한 날 → 그날 저장한 개수 */
+  lucky?: Map<string, number>;
 }) {
   const cells = useMemo(() => monthGrid(year, month0), [year, month0]);
   const marks = useMemo(() => {
@@ -31,11 +34,17 @@ export default function MonthGrid({
     for (const c of cells) {
       const items = dayItems(events, c.iso);
       const cats = dayDots(items);
-      if (items.length) map.set(c.iso, { cats, count: items.length });
+      const n = lucky?.get(c.iso) ?? 0;
+      if (items.length || n) map.set(c.iso, { cats, count: items.length + n });
     }
     return map;
-  }, [cells, events]);
-  const busy = useMemo(() => busyDays(events, year, month0), [events, year, month0]);
+  }, [cells, events, lucky]);
+  const busy = useMemo(() => {
+    let n = busyDays(events, year, month0);
+    if (lucky)
+      for (const c of cells) if (c.inMonth && lucky.has(c.iso) && !dayItems(events, c.iso).length) n += 1;
+    return n;
+  }, [events, year, month0, lucky, cells]);
   const isThisMonth = today.startsWith(`${year}-${String(month0 + 1).padStart(2, '0')}`);
 
   return (
@@ -90,6 +99,7 @@ export default function MonthGrid({
                 {dots.map((cat) => (
                   <i key={cat} className={`cat-${cat}`} />
                 ))}
+                {lucky?.has(c.iso) && <i className="cal-lucky" />}
               </span>
             </button>
           );
