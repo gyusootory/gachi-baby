@@ -97,7 +97,7 @@ export const TABS = ['overview', 'baby', 'luckyday', 'naming', 'inbox', 'ops'] a
 export type TabId = (typeof TABS)[number];
 export const TAB_LABEL: Record<TabId, string> = {
   overview: '개요',
-  baby: '가치육아',
+  baby: '가치육아 전체',
   luckyday: '길일찾기',
   naming: '작명',
   inbox: '인박스',

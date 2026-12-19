@@ -15,7 +15,7 @@
 // v9.2: 시기별 상세 시트에 '이 시기 부모의 역할' 카드를 더했다.
 // v9.1: 홈 동그란 아기 아이콘을 누르면 아이 정보 수정 시트가 열린다.
 // v9: 시기별 3D 클레이 캐릭터 83종(public/characters) — 한 번 본 캐릭터는 오프라인에서도 그대로 보인다.
-const CACHE = 'gachi-baby-v10.7-2026-12-19';
+const CACHE = 'gachi-baby-v10.7.1-2026-12-19';
 const SHELL = [
   '/',
   '/index.html',

@@ -65,7 +65,7 @@
         <div class="tabwrap">
           <div class="tabbar" role="tablist" aria-label="관리 메뉴" id="tabBar">
             <button type="button" role="tab" id="tab-overview" data-tab="overview" aria-controls="pOverview" aria-selected="true">개요</button>
-            <button type="button" role="tab" id="tab-baby" data-tab="baby" aria-controls="pStats" aria-selected="false">가치육아</button>
+            <button type="button" role="tab" id="tab-baby" data-tab="baby" aria-controls="pStats" aria-selected="false">가치육아 전체</button>
             <button type="button" role="tab" id="tab-luckyday" data-tab="luckyday" aria-controls="pStats" aria-selected="false">길일찾기</button>
             <button type="button" role="tab" id="tab-naming" data-tab="naming" aria-controls="pStats" aria-selected="false">작명</button>
             <button type="button" role="tab" id="tab-inbox" data-tab="inbox" aria-controls="pInbox" aria-selected="false">인박스 <span class="tbadge" id="inboxBadge" hidden></span></button>
@@ -168,15 +168,20 @@
               <div class="chart" id="weekChart"></div>
             </section>
 
-            <!-- 가치육아 -->
+            <!-- 가치육아 전체 -->
+            <section class="card wide" data-only="baby">
+              <h2>기능별 이용자</h2>
+              <p class="sub" id="featUsersNote">전체 순방문자 기준</p>
+              <ul class="hbars" id="featUsers"></ul>
+            </section>
             <section class="card" data-only="baby">
               <h2>화면별 이용</h2>
               <p class="sub">들어가 본 사람 수 / 화면 이동 횟수</p>
               <ul class="hbars" id="pages"></ul>
             </section>
             <section class="card" data-only="baby">
-              <h2>길일찾기 · 작명</h2>
-              <p class="sub">가치육아 안에서 쓴 부가 기능 · 사용자 수 / 횟수</p>
+              <h2>길일찾기 · 작명 세부</h2>
+              <p class="sub">목적·기능별 · 사용자 수 / 횟수</p>
               <ul class="hbars" id="modules"></ul>
             </section>
             <section class="card" data-only="baby">
