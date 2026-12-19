@@ -25,7 +25,7 @@
           <img class="logo" src="/icon-192-v7.png" width="44" height="44" alt="" />
           <div>
             <h1>가치 통합 관리자</h1>
-            <p>가치육아 · 길일찾기 · 작명 운영 · 모든 시각은 한국 시간 · 개인정보는 모으지 않아요</p>
+            <p>가치육아 · 작명 · 길일찾기 운영 · 모든 시각은 한국 시간 · 개인정보는 모으지 않아요</p>
           </div>
         </div>
         <div class="top-actions">
@@ -49,7 +49,7 @@
       <!-- 로그인 (메인 프로젝트 한 번) -->
       <form class="card narrow" id="vLogin" hidden novalidate>
         <h2>관리자 로그인</h2>
-        <p class="sub">메인 프로젝트의 관리자 계정 하나로 가치육아 · 길일찾기 · 작명 · 인박스 · 공지를 모두 봐요.</p>
+        <p class="sub">메인 프로젝트의 관리자 계정 하나로 가치육아 · 작명 · 길일찾기 · 인박스 · 공지를 모두 봐요.</p>
         <div class="field"><label for="email">이메일</label><input type="email" id="email" autocomplete="username" required /></div>
         <div class="field"><label for="pw">비밀번호</label><input type="password" id="pw" autocomplete="current-password" required /></div>
         <p class="err" id="loginErr" role="alert" hidden></p>
@@ -66,8 +66,8 @@
           <div class="tabbar" role="tablist" aria-label="관리 메뉴" id="tabBar">
             <button type="button" role="tab" id="tab-overview" data-tab="overview" aria-controls="pOverview" aria-selected="true">개요</button>
             <button type="button" role="tab" id="tab-baby" data-tab="baby" aria-controls="pStats" aria-selected="false">가치육아 전체</button>
-            <button type="button" role="tab" id="tab-luckyday" data-tab="luckyday" aria-controls="pStats" aria-selected="false">길일찾기</button>
             <button type="button" role="tab" id="tab-naming" data-tab="naming" aria-controls="pStats" aria-selected="false">작명</button>
+            <button type="button" role="tab" id="tab-luckyday" data-tab="luckyday" aria-controls="pStats" aria-selected="false">길일찾기</button>
             <button type="button" role="tab" id="tab-inbox" data-tab="inbox" aria-controls="pInbox" aria-selected="false">인박스 <span class="tbadge" id="inboxBadge" hidden></span></button>
             <button type="button" role="tab" id="tab-ops" data-tab="ops" aria-controls="pOps" aria-selected="false">공지·운영</button>
           </div>
@@ -100,7 +100,7 @@
           <div class="ovcards" id="ovCards"></div>
         </section>
 
-        <!-- 가치육아 · 길일찾기 · 작명: 같은 틀 -->
+        <!-- 가치육아 · 작명 · 길일찾기: 같은 틀 -->
         <section id="pStats" role="tabpanel" data-panel="baby luckyday naming" hidden>
           <div class="kpis" id="kpis"></div>
 
@@ -180,7 +180,7 @@
               <ul class="hbars" id="pages"></ul>
             </section>
             <section class="card" data-only="baby">
-              <h2>길일찾기 · 작명 세부</h2>
+              <h2>작명 · 길일찾기 세부</h2>
               <p class="sub">목적·기능별 · 사용자 수 / 횟수</p>
               <ul class="hbars" id="modules"></ul>
             </section>
@@ -282,7 +282,7 @@
         <section id="pOps" role="tabpanel" aria-labelledby="tab-ops" data-panel="ops" hidden>
           <section class="card" id="noticeCard">
             <h2>공통 공지</h2>
-            <p class="sub">가치육아·길일찾기·작명 화면 위에 한 줄로 보여요 · 사용자가 닫으면 그 탭(세션) 동안 숨겨요</p>
+            <p class="sub">가치육아·작명·길일찾기 화면 위에 한 줄로 보여요 · 사용자가 닫으면 그 탭(세션) 동안 숨겨요</p>
             <p class="setup-note" id="noticeSetup" hidden></p>
             <form id="noticeForm" class="addgrid" novalidate autocomplete="off">
               <div class="field wide"><label for="nTitle">제목 <span class="muted">(1~80자)</span></label><input id="nTitle" maxlength="80" placeholder="예: 12월 31일 새벽 점검이 있어요" /></div>

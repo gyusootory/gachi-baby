@@ -28,7 +28,7 @@ const row = (r: Partial<StatRow>): StatRow => ({
 
 describe('v10.3 → v10.7 · 통합 관리자 구조(DB 하나 · 탭 6개)', () => {
   it('모듈 3개를 같은 틀로 — 모두 메인 DB의 baby_events 한 곳에서 읽는다', () => {
-    expect(MODULE_ORDER).toEqual(['baby', 'luckyday', 'naming']);
+    expect(MODULE_ORDER).toEqual(['baby', 'naming', 'luckyday']);
     for (const id of MODULE_ORDER) expect(APPS[id].id).toBe(id);
     expect(MAIN_PROJECT.url).toBe('https://hpwcvfscxeuupkhgzxke.supabase.co');
     expect(SESSION_KEY).toBe('gachi-admin-session');

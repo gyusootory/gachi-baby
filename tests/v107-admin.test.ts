@@ -160,7 +160,7 @@ describe('A. 인증 · 세션 하나', () => {
     expect(st.m.has(SESSION_KEY)).toBe(false);
   });
   it('A06 탭 주소 — ?tab= 6개 · 모르는 값·없음 → 개요 · 옛 해시', () => {
-    expect([...TABS]).toEqual(['overview', 'baby', 'luckyday', 'naming', 'inbox', 'ops']);
+    expect([...TABS]).toEqual(['overview', 'baby', 'naming', 'luckyday', 'inbox', 'ops']);
     for (const t of TABS) expect(parseTab(`?tab=${t}`)).toBe(t);
     expect(parseTab('')).toBe('overview');
     expect(parseTab('?tab=xxx')).toBe('overview');
@@ -278,7 +278,7 @@ describe('B. 데이터 원천 · 집계', () => {
     expect(card('기능별 이용자')).toEqual({ '육아 일정': '1명 · 33%', 길일찾기: '2명 · 67%', 작명: '2명 · 67%', '2개 이상 기능 이용': '0명' });
     expect(card('인박스')).toEqual({ '대기 제보': '2종', 의견: '3건', '오류 신호': '2건', 연결: 'OK 5/5' });
     expect(cards.find((c) => c.title === '인박스')?.alert).toBe(true);
-    expect(cards.find((c) => c.title === '기능별 이용자')?.links).toEqual(['luckyday', 'naming']);
+    expect(cards.find((c) => c.title === '기능별 이용자')?.links).toEqual(['naming', 'luckyday']);
   });
   it('B05-2 기능별 이용자 — 순방문자 하나 · 공유 링크 열람은 이용 아님 · 여러 기능 · 둘러보기만', () => {
     const rows = [

@@ -159,9 +159,9 @@ export function unifiedView(rows: StatRow[], mod: ModuleId): StatRow[] {
 const BABY_FEATURE = new Set(['check', 'uncheck', 'event_open', 'growth_open', 'summary_open', 'calendar_add', 'child_edit_open', 'widget_open']);
 export const FEATURE_GROUPS: { id: ModuleId; label: string; match: (r: StatRow) => boolean }[] = [
   { id: 'baby', label: '육아 일정', match: (r) => BABY_FEATURE.has(r.event) },
+  { id: 'naming', label: '작명', match: (r) => r.event === 'module_use' && r.meta?.name === 'naming' },
   // 공유 링크로 결과만 본 것은 이용으로 치지 않는다
   { id: 'luckyday', label: '길일찾기', match: (r) => r.event === 'module_use' && r.meta?.name === 'lucky_day' && r.meta?.action !== 'shared_open' },
-  { id: 'naming', label: '작명', match: (r) => r.event === 'module_use' && r.meta?.name === 'naming' },
 ];
 export interface FeatureUser {
   id: ModuleId;
@@ -291,7 +291,7 @@ export function overviewSummary(o: OverviewInput): OverviewCard[] {
     },
     {
       title: '기능별 이용자',
-      links: ['luckyday', 'naming'],
+      links: ['naming', 'luckyday'],
       items: [
         ...f.groups.map((g): [string, string] => [g.label, `${fmt(g.users)}명 · ${pctText(g.share)}`]),
         ['2개 이상 기능 이용', `${fmt(f.multi)}명`],
@@ -465,7 +465,7 @@ const NAMING: AppDef = {
 };
 
 export const APPS: Record<ModuleId, AppDef> = { baby: BABY, luckyday: LUCKYDAY, naming: NAMING };
-export const MODULE_ORDER: ModuleId[] = ['baby', 'luckyday', 'naming'];
+export const MODULE_ORDER: ModuleId[] = ['baby', 'naming', 'luckyday'];
 
 /** 작명 탭 '탭별 이용' — rec·find·mine·save 사용자 수/횟수 */
 export const NAMING_TAB: Record<string, string> = { rec: '이름 추천', find: '한자 찾기', mine: '이름 비교', save: '저장' };

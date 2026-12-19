@@ -93,7 +93,7 @@ export function logout(d?: AuthDeps) {
 }
 
 /* ---------- 탭 ---------- */
-export const TABS = ['overview', 'baby', 'luckyday', 'naming', 'inbox', 'ops'] as const;
+export const TABS = ['overview', 'baby', 'naming', 'luckyday', 'inbox', 'ops'] as const;
 export type TabId = (typeof TABS)[number];
 export const TAB_LABEL: Record<TabId, string> = {
   overview: '개요',

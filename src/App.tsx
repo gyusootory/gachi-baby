@@ -33,8 +33,8 @@ function ModuleFallback() {
 
 export const NAV_ITEMS = [
   { to: '/home', label: '홈', icon: House },
-  { to: '/lucky-day', label: '길일찾기', icon: Sparkles },
   { to: '/naming', label: '작명', icon: PenLine },
+  { to: '/lucky-day', label: '길일찾기', icon: Sparkles },
   { to: '/calendar', label: '캘린더', icon: CalendarDays },
 ];
 
