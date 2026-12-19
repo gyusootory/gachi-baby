@@ -162,11 +162,11 @@ describe('v6 · 앱 공유하기 (요구 1)', () => {
     expect(SHARE_URL).toBe('https://gachi-baby.web.app');
     expect(SHARE_TEXT).toContain('임신부터 7세까지');
     expect(SHARE_TEXT).toContain('지원금 신청, 건강/접종');
-    expect(sharePayload()).toEqual({ title: SHARE_TITLE, text: SHARE_TEXT, url: SHARE_URL });
+    expect(sharePayload()).toEqual({ url: SHARE_URL });
   });
 
-  it('클립보드로 넘길 때는 문구와 주소를 함께 담는다', () => {
-    expect(shareClipboardText()).toBe(`${SHARE_TEXT}\n${SHARE_URL}`);
+  it('클립보드로 넘길 때도 링크만 담는다', () => {
+    expect(shareClipboardText()).toBe(SHARE_URL);
   });
 
   it('네이티브 공유가 없으면 복사로 대신하고 false면 실패로 알린다', async () => {
