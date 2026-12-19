@@ -1,3 +1,4 @@
+import { AppbarActions } from '../components/AppbarActions';
 import { useMemo, useState } from 'react';
 import { CalendarPlus, CalendarArrowDown } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -109,6 +110,7 @@ export default function CalendarPage() {
           <p className="eyebrow">한 번 넣으면 알아서 알려드려요</p>
           <h1>캘린더</h1>
         </div>
+        <AppbarActions />
       </header>
 
       <main className="page" style={{ paddingTop: 4 }}>

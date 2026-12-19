@@ -1,12 +1,12 @@
 import { KEYS } from '../lib/storageKeys';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { MessageSquare, RotateCw, Share2 } from 'lucide-react';
+import { RotateCw } from 'lucide-react';
 import { useApp } from '../lib/store';
 import { useToast } from '../lib/toast';
 import { formatDate } from '../lib/format';
 import { todayISO } from '../lib/date';
 import { fetchExtra, loadCore, type Surname } from '../lib/naming';
-import { shareWith, SHARE_URL } from '../lib/share';
+import { AppbarActions } from '../components/AppbarActions';
 import { FeedbackModal, NamingNotice, ReportModal, useReportOpener, type ReportSeed } from '../components/naming/NamingExtras';
 import type { BirthInput, Gender } from '../lib/naming/logic';
 import { RecTab } from '../components/naming/RecTab';
@@ -17,7 +17,6 @@ import { NamingGuide } from '../components/naming/NamingGuide';
 import { makeActions } from '../components/naming/actions';
 import { useSaved } from '../components/naming/saved';
 import { emptyBirth } from '../components/naming/parts';
-import { track } from '../lib/analytics';
 import { prefillGender } from '../lib/naming/recUi';
 import '../styles/modules.css';
 import '../styles/naming.css';
@@ -70,15 +69,6 @@ export default function Naming() {
   const [report, setReport] = useState<ReportSeed | null>(null);
   const [feedback, setFeedback] = useState(false);
   useReportOpener(setReport);
-  const shareApp = async () => {
-    const out = await shareWith({
-      title: '가치육아 아기 작명',
-      text: '사주·오행·수리까지 따져 아기 이름을 추천하고 비교해 주는 가치육아 작명 기능이에요.',
-      url: `${SHARE_URL}/naming?utm_source=share`,
-    });
-    if (out === 'copied') toast('링크를 복사했어요 · 카톡에 붙여넣기 하세요');
-    if (out === 'shared' || out === 'copied') track('module_use', { name: 'naming', mode: 'share_app' });
-  };
 
   const [tab, setTab] = useState<Tab>('rec');
   const [sur, setSurRaw] = useState(readSur);
@@ -116,14 +106,7 @@ export default function Naming() {
           <p className="eyebrow">가치작명소</p>
           <h1>아기 작명</h1>
         </div>
-        <div className="appbar-actions nm-headbtns">
-          <button type="button" className="icon-btn" aria-label="의견 남기기" onClick={() => setFeedback(true)}>
-            <MessageSquare size={20} />
-          </button>
-          <button type="button" className="icon-btn" aria-label="아기 작명 공유하기" onClick={shareApp}>
-            <Share2 size={20} />
-          </button>
-        </div>
+        <AppbarActions />
       </header>
       <main className="page nm-page" style={{ paddingTop: 0 }}>
         {load === 'loading' && (
@@ -203,6 +186,10 @@ export default function Naming() {
               찾는 한자가 없나요?{' '}
               <button type="button" className="nm-linkbtn" onClick={() => setReport({ where: tab })}>
                 없는 한자 제보하기
+              </button>
+              {' · '}
+              <button type="button" className="nm-linkbtn" onClick={() => setFeedback(true)}>
+                의견 남기기
               </button>
             </p>
           </>

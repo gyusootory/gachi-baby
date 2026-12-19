@@ -1450,11 +1450,6 @@ td .nm-gpill {
     animation: fade-in 0.25s ease-out;
   }
 }
-.nm-headbtns {
-  display: flex;
-  gap: 6px;
-}
-
 /* 이름 추천 결과 머리 — 초기화 버튼 */
 .nm-results .nm-sechead .nm-reset {
   min-height: 44px;
