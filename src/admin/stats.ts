@@ -482,7 +482,7 @@ export function demoRows(from: string, to: string, eventIds: string[]): StatRow[
   const refs: (string | null)[] = [
     null, null, null, 'kakaotalk', 'kakaotalk', 'kakaotalk', 'm.search.naver.com', 'm.search.naver.com',
     'search.naver.com', 'm.blog.naver.com', 'm.cafe.naver.com', 'cafe.naver.com', 'instagram_app',
-    'www.google.com', 'gachi-naming.web.app', 'naver_app',
+    'www.google.com', 'naver_app',
   ];
   const KW = ['가치육아', '출산 지원금 신청', '아기 예방접종 일정', '첫만남이용권 기한', '부모급여 신청', '육아 일정 앱'];
   const URLS: Record<string, string[]> = {
@@ -490,7 +490,7 @@ export function demoRows(from: string, to: string, eventIds: string[]): StatRow[
     'm.cafe.naver.com': ['m.cafe.naver.com/ca-fe/web/cafes/10094499/articles/9012345'],
     'cafe.naver.com': ['cafe.naver.com/imsanbu/9988776'],
   };
-  const pages = ['/home', '/home', '/home', '/timeline', '/timeline', '/calendar', '/settings', '/about', '/lucky-day', '/naming', '/guide'];
+  const pages = ['/home', '/home', '/home', '/timeline', '/timeline', '/calendar', '/settings', '/lucky-day', '/naming', '/naming'];
   const visitors = Array.from({ length: 320 }, (_, i) => 'v' + i);
   const seen = new Set<string>();
   const out: StatRow[] = [];
@@ -548,21 +548,23 @@ export function demoRows(from: string, to: string, eventIds: string[]): StatRow[
         else if (x < 0.72) push('share_app', { result: 'shared' });
         else if (x < 0.75) push('child_edit_open');
         else if (x < 0.77) push('uncheck', { id: pick(eventIds.slice(0, 24)) });
-        else if (x < 0.84)
-          push(
-            'module_use',
-            pick<Record<string, unknown>>([
-              { name: 'lucky_day', purpose: 'birth' },
-              { name: 'lucky_day', purpose: 'move' },
-              { name: 'naming', mode: 'rec' },
-              { name: 'naming', mode: 'rec' },
-              { name: 'naming', mode: 'find' },
-              { name: 'naming', mode: 'mine' },
-              { name: 'naming', mode: 'vote' },
-              { name: 'guide', action: 'read' },
-              { name: 'guide', action: 'read' },
-            ])
-          );
+        else if (x < 0.8) {
+          // 길일찾기: 화면 → 조회 → (저장 · 가족 공유)
+          const purpose = pick(['birth', 'birth', 'wed', 'move', 'open', 'contract']);
+          push('page', { page: '/lucky-day' });
+          if (rnd() < 0.06) push('module_use', { name: 'lucky_day', purpose, action: 'shared_open' });
+          push('module_use', { name: 'lucky_day', purpose, days: purpose === 'birth' ? 12 : 92, people: rnd() < 0.5 ? 2 : 1, check: rnd() < 0.2 });
+          if (rnd() < 0.4) push('module_use', { name: 'lucky_day', purpose, action: 'save' });
+          if (rnd() < 0.15) push('module_use', { name: 'lucky_day', purpose, action: 'share' });
+        } else if (x < 0.88) {
+          // 작명: 화면 → 추천·찾기·비교 → (저장 · 공유·복사)
+          push('page', { page: '/naming' });
+          push('module_use', { name: 'naming', mode: pick(['rec', 'rec', 'rec', 'find', 'find', 'mine']) });
+          if (rnd() < 0.35) push('module_use', { name: 'naming', mode: 'save' });
+          if (rnd() < 0.06) push('module_use', { name: 'naming', mode: 'unsave' });
+          if (rnd() < 0.15) push('module_use', { name: 'naming', mode: pick(['share', 'share', 'copy']) });
+          if (rnd() < 0.03) push('module_use', { name: 'naming', mode: 'share_app' });
+        } else if (x < 0.885) push('client_error', { kind: pick(['chunk_load', 'unhandled']), route: pick(['/naming', '/lucky-day', '/home']) });
         else push('page', { page: pick(pages) });
       }
       if (rnd() < 0.02) push('child_add');
@@ -571,4 +573,14 @@ export function demoRows(from: string, to: string, eventIds: string[]): StatRow[
     }
   }
   return out.sort((a, b) => (a.created_at < b.created_at ? -1 : 1));
+}
+
+/** CSV(엑셀용) — BOM · 한국 시각 · 쉼표/따옴표 이스케이프 */
+export function csvText(appName: string, rows: StatRow[], labels: Record<string, string>): string {
+  const q = (v: unknown) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const t = (d: string) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul', dateStyle: 'short', timeStyle: 'medium' }).format(new Date(d));
+  const lines = [['앱', '시각(한국)', '기록', '기기', '실행 방식', '유입', '방문자ID', '세션', '상세'].map(q).join(',')].concat(
+    rows.map((r) => [appName, t(r.created_at), labels[r.event] ?? r.event, r.device, r.app_mode, r.referrer, r.visitor, r.session, JSON.stringify(r.meta ?? {})].map(q).join(','))
+  );
+  return '\ufeff' + lines.join('\n');
 }

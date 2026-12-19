@@ -1,84 +1,53 @@
-import { NAMING_SUPABASE_KEY, NAMING_SUPABASE_URL } from '../lib/naming/remote';
 import eventsData from '../../data/events.json';
-import { EVENTS_TABLE, EVENT_LABEL, PAGE_LABEL, SUPABASE_KEY, SUPABASE_URL } from '../lib/analytics';
+import { EVENT_LABEL, PAGE_LABEL } from '../lib/analytics';
 import {
   BABY_FUNNEL,
   addDays,
-  demoRows as babyDemo,
+  demoRows as rawDemo,
   isAction,
   kstStartIso,
-  spanDays,
-  weekdayOf,
+  summarize,
   type FunnelStep,
   type StatRow,
+  type Summary,
 } from './stats';
+import type { FeedbackRow, ReportRow } from './inbox';
 
 /**
- * 가치 통합 관리자 — 앱 3개(가치육아·가치택일·가치작명소)의 차이를 한곳에 모은 설정.
- * 화면 틀·계산은 모두 같고, 여기 적힌 이름표·이용 흐름·요약 숫자·예시 데이터만 앱마다 다르다.
- *
- * 저장소(Supabase 프로젝트)
- *  - gachi-taekil: 가치육아(baby_events) + 가치택일(taekil_events) — 로그인 한 번으로 둘 다 본다
- *  - gachi-naming: 가치작명소(events · hanja_extra · report_done) — 따로 로그인
- * 여기 있는 키는 모두 브라우저용 공개 키(publishable)다. 비밀 키는 절대 넣지 않는다.
+ * 가치 통합 관리자 — 모듈 3개(가치육아·길일찾기·작명)의 차이를 한곳에 모은 설정.
+ * 데이터는 메인 프로젝트의 baby_events 하나. 길일찾기·작명은 그중 자기 모듈 기록만 골라(moduleRows)
+ * '가상 기록'으로 바꿔(moduleView) 가치육아와 같은 화면 틀·계산을 그대로 쓴다.
+ * 여기 있는 키는 없다 — 주소·공개 키는 analytics.ts 한 곳(auth.ts의 MAIN_PROJECT)만 쓴다.
  */
 
-export type ProjectId = 'taekil' | 'naming';
-export interface Project {
-  id: ProjectId;
-  name: string;
-  url: string;
-  key: string;
-  /** 로그인 정보를 담는 sessionStorage 이름(탭을 닫으면 로그아웃) */
-  ssKey: string;
-}
-export const PROJECTS: Record<ProjectId, Project> = {
-  taekil: { id: 'taekil', name: '가치육아·가치택일 저장소', url: SUPABASE_URL, key: SUPABASE_KEY, ssKey: 'gachi-baby-admin' },
-  naming: {
-    id: 'naming',
-    name: '가치작명소 저장소',
-    url: NAMING_SUPABASE_URL,
-    key: NAMING_SUPABASE_KEY,
-    ssKey: 'gachi-baby-admin-naming',
-  },
-};
-
-export type AppId = 'baby' | 'taekil' | 'naming';
+export type ModuleId = 'baby' | 'luckyday' | 'naming';
 
 export interface KpiDef {
   label: string;
   unit: string;
   value: (rows: StatRow[]) => number;
   note: (rows: StatRow[]) => string;
-  /** 빨간 테두리로 눈에 띄게(예: 처리할 제보) */
+  /** 빨간 테두리로 눈에 띄게 */
   alert?: (rows: StatRow[]) => boolean;
 }
 
 export interface AppDef {
-  id: AppId;
+  id: ModuleId;
   name: string;
   /** 앱 주소(헤더 '앱으로 가기') */
   url: string;
-  project: ProjectId;
-  table: string;
-  sqlFile: string;
   labels: Record<string, string>;
-  /** 기능 사용으로 치지 않는 기록(방문·화면 이동·안내 확인 등) */
+  /** 기능 사용으로 치지 않는 기록(방문·화면 이동·오류 신호 등) */
   passive: string[];
   funnel: FunnelStep[];
   funnelNote: string;
   kpis: KpiDef[];
   /** 최근 이용 기록 한 줄 요약에 쓰는 짧은 이름 */
   short: Record<string, string>;
-  /** 빨갛게 보여 줄 기록(의견·제보) */
-  hot: string[];
   /** 기록 한 줄의 상세 설명 */
   info: (r: StatRow) => string;
-  /** 유입 경로가 사이트 이름만 있는 앱 */
-  hostOnly: boolean;
-  /** 이 앱의 '본인 기기 빼기' 지원 여부 */
+  /** 이 모듈의 '본인 기기 빼기' 안내 */
   optOut: boolean;
-  demo: (from: string, to: string) => StatRow[];
 }
 
 const fmt = (n: number) => n.toLocaleString('ko-KR');
@@ -86,55 +55,235 @@ const count = (rows: StatRow[], ev: string | string[]) => {
   const e = Array.isArray(ev) ? ev : [ev];
   return rows.filter((r) => e.includes(r.event)).length;
 };
-const people = (rows: StatRow[], ev: string) => new Set(rows.filter((r) => r.event === ev).map((r) => r.visitor)).size;
+const people = (rows: StatRow[], ev: string | string[]) => {
+  const e = Array.isArray(ev) ? ev : [ev];
+  return new Set(rows.filter((r) => e.includes(r.event)).map((r) => r.visitor)).size;
+};
 const str = (v: unknown) => (v == null ? '' : String(v));
 export const actOf = (app: AppDef) => (e: string) => isAction(e) && !app.passive.includes(e);
 
 /* ------------------------------------------------------------------ */
-/* 가치육아                                                             */
+/* 라벨                                                                 */
 /* ------------------------------------------------------------------ */
 
 const TITLE = new Map((eventsData as { id: string; title: string }[]).map((e) => [e.id, e.title]));
 export const titleOf = (id: string) => TITLE.get(id) ?? id;
 
+export const PURPOSE: Record<string, string> = { birth: '출산', wed: '결혼', move: '이사', open: '개업', contract: '계약' };
 export const MODULE_LABEL: Record<string, string> = {
   'naming:rec': '작명 · 이름 추천',
   'naming:find': '작명 · 한자 찾기',
   'naming:mine': '작명 · 이름 비교',
-  'naming:vote': '작명 · 가족 투표 링크',
-  'guide:read': '육아 가이드 · 글 읽기',
+  'naming:save': '작명 · 이름 저장',
+  'naming:unsave': '작명 · 저장 해제',
+  'naming:share': '작명 · 이름 공유',
+  'naming:copy': '작명 · 이름 복사',
+  'naming:share_app': '작명 · 앱 공유',
 };
-const PURPOSE: Record<string, string> = { birth: '출산', wed: '결혼', move: '이사', contract: '계약', open: '개업' };
-/** module_use 기록 → '길일찾기 · 출산' 같은 이름 */
+/** module_use 기록 → '길일찾기 · 출산' · '작명 · 이름 추천' 같은 이름 (모르는 값은 원문 키) */
 export function moduleKey(meta: Record<string, unknown> | null): string {
   const m = meta ?? {};
   const name = str(m.name);
-  if (name === 'lucky_day') return `길일찾기 · ${PURPOSE[str(m.purpose)] ?? (str(m.purpose) || '기타')}`;
+  if (name === 'lucky_day') return `길일찾기 · ${PURPOSE[str(m.purpose)] ?? '기타'}`;
   const k = `${name}:${str(m.mode || m.action)}`;
   return MODULE_LABEL[k] ?? k;
 }
+
+/* ------------------------------------------------------------------ */
+/* 모듈 행 고르기 · 가상 기록                                             */
+/* ------------------------------------------------------------------ */
+
+const MOD_NAME: Record<Exclude<ModuleId, 'baby'>, { name: string; page: string }> = {
+  luckyday: { name: 'lucky_day', page: '/lucky-day' },
+  naming: { name: 'naming', page: '/naming' },
+};
+/** 그 모듈의 baby_events 행 — module_use(이름) · page(화면) · client_error(화면). baby는 전체 */
+export function moduleRows(rows: StatRow[], mod: ModuleId): StatRow[] {
+  if (mod === 'baby') return rows;
+  const { name, page } = MOD_NAME[mod];
+  return rows.filter(
+    (r) =>
+      (r.event === 'module_use' && r.meta?.name === name) ||
+      (r.event === 'page' && r.meta?.page === page) ||
+      (r.event === 'client_error' && r.meta?.route === page)
+  );
+}
+
+/** module_use 한 줄 → 모듈 화면에서 쓰는 기록 이름 */
+export function moduleEvent(r: StatRow): string {
+  if (r.event !== 'module_use') return r.event;
+  const m = r.meta ?? {};
+  if (m.name === 'lucky_day') return m.action ? str(m.action) : 'search';
+  if (m.name === 'naming') return str(m.mode || m.action) || 'use';
+  return 'module_use';
+}
+
+/**
+ * 모듈 화면용 가상 기록 — 모듈을 쓴 세션마다 방문(visit) 한 줄(앱의 실제 방문 기록이 있으면 그대로, 없으면 첫 사용 시각으로)
+ * + 모듈 기록(module_use → search/save/rec … 로 이름을 바꿈). 같은 함수가 모듈 탭·개요 숫자를 함께 만든다.
+ */
+export function moduleView(rows: StatRow[], mod: ModuleId): StatRow[] {
+  if (mod === 'baby') return rows;
+  const mine = moduleRows(rows, mod);
+  const sessions = new Set(mine.map((r) => r.session));
+  const visit = new Map<string | null, StatRow>();
+  rows.forEach((r) => {
+    if (r.event === 'visit' && sessions.has(r.session) && !visit.has(r.session)) visit.set(r.session, r);
+  });
+  const out: StatRow[] = mine.map((r) => ({ ...r, event: moduleEvent(r) }));
+  for (const s of sessions) {
+    if (visit.has(s)) out.push(visit.get(s)!);
+    else {
+      const first = mine.find((r) => r.session === s)!;
+      out.push({ ...first, event: 'visit', meta: { new_visitor: false } });
+    }
+  }
+  return out.sort((a, b) => (a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : a.event === 'visit' ? -1 : 1));
+}
+
+/* ------------------------------------------------------------------ */
+/* 요약 숫자 — 탭 KPI와 개요 카드가 같은 함수를 쓴다                        */
+/* ------------------------------------------------------------------ */
+
+export interface LuckySummary {
+  visitors: number;
+  visits: number;
+  search: number;
+  save: number;
+  saveUsers: number;
+  share: number;
+  sharedOpen: number;
+  shareApp: number;
+}
+export function luckySummary(view: StatRow[]): LuckySummary {
+  const s = summarize(view, actOf(LUCKYDAY));
+  return {
+    visitors: s.visitors,
+    visits: s.visits,
+    search: count(view, 'search'),
+    save: count(view, 'save'),
+    saveUsers: people(view, 'save'),
+    share: count(view, 'share'),
+    sharedOpen: count(view, 'shared_open'),
+    shareApp: count(view, 'share_app'),
+  };
+}
+export interface NamingSummary {
+  visitors: number;
+  visits: number;
+  rec: number;
+  find: number;
+  mine: number;
+  save: number;
+  unsave: number;
+  share: number;
+  copy: number;
+  shareApp: number;
+}
+export function namingSummary(view: StatRow[]): NamingSummary {
+  const s = summarize(view, actOf(NAMING));
+  return {
+    visitors: s.visitors,
+    visits: s.visits,
+    rec: count(view, 'rec'),
+    find: count(view, 'find'),
+    mine: count(view, 'mine'),
+    save: count(view, 'save'),
+    unsave: count(view, 'unsave'),
+    share: count(view, 'share'),
+    copy: count(view, 'copy'),
+    shareApp: count(view, 'share_app'),
+  };
+}
+export interface BabySummary extends Summary {
+  checks: number;
+}
+export function babySummary(rows: StatRow[]): BabySummary {
+  return { ...summarize(rows, actOf(BABY)), checks: count(rows, 'check') };
+}
+
+export interface OverviewInput {
+  rows: StatRow[];
+  waitGroups: number;
+  feedback: number;
+  errors: number;
+  probeOk: number | null;
+}
+export interface OverviewCard {
+  tab: ModuleId | 'inbox';
+  title: string;
+  items: [string, string][];
+  alert?: boolean;
+}
+/** 개요 카드 4개 — 각 탭과 같은 함수로 계산해 숫자가 반드시 같다 */
+export function overviewSummary(o: OverviewInput): OverviewCard[] {
+  const b = babySummary(o.rows);
+  const l = luckySummary(moduleView(o.rows, 'luckyday'));
+  const n = namingSummary(moduleView(o.rows, 'naming'));
+  return [
+    {
+      tab: 'baby',
+      title: '가치육아',
+      items: [
+        ['순 방문자', `${fmt(b.visitors)}명`],
+        ['기능 사용률', `${Math.round(b.activeRate * 100)}%`],
+        ['일정 완료 체크', `${fmt(b.checks)}회`],
+      ],
+    },
+    {
+      tab: 'luckyday',
+      title: '길일찾기',
+      items: [
+        ['순 방문자', `${fmt(l.visitors)}명`],
+        ['길일 조회', `${fmt(l.search)}회`],
+        ['날짜 저장', `${fmt(l.save)}회`],
+      ],
+    },
+    {
+      tab: 'naming',
+      title: '작명',
+      items: [
+        ['순 방문자', `${fmt(n.visitors)}명`],
+        ['이름 추천', `${fmt(n.rec)}회`],
+        ['이름 저장', `${fmt(n.save)}회`],
+      ],
+    },
+    {
+      tab: 'inbox',
+      title: '인박스',
+      alert: o.waitGroups > 0,
+      items: [
+        ['대기 제보', `${fmt(o.waitGroups)}종`],
+        ['의견', `${fmt(o.feedback)}건`],
+        ['오류 신호', `${fmt(o.errors)}건`],
+        ['연결', o.probeOk == null ? '—' : `OK ${o.probeOk}/5`],
+      ],
+    },
+  ];
+}
+
+/* ------------------------------------------------------------------ */
+/* 모듈 정의                                                            */
+/* ------------------------------------------------------------------ */
 
 const BABY: AppDef = {
   id: 'baby',
   name: '가치육아',
   url: '/home',
-  project: 'taekil',
-  table: EVENTS_TABLE,
-  sqlFile: 'supabase/baby_events.sql',
   labels: EVENT_LABEL,
-  passive: [],
+  passive: ['client_error'],
   funnel: BABY_FUNNEL,
   funnelNote: '방문(세션) 중 다음 단계까지 이어진 비율',
   kpis: [
     { label: '일정 완료 체크', unit: '회', value: (r) => count(r, 'check'), note: (r) => `체크한 사람 ${fmt(people(r, 'check'))}명` },
     { label: '캘린더 등록', unit: '회', value: (r) => count(r, 'calendar_add'), note: (r) => `앱 공유 ${fmt(count(r, 'share_app'))}회` },
     {
-      label: '길일·작명·가이드',
+      label: '길일·작명',
       unit: '회',
       value: (r) => count(r, 'module_use'),
       note: (r) => {
         const by = (n: string) => r.filter((x) => x.event === 'module_use' && x.meta?.name === n).length;
-        return `길일 ${fmt(by('lucky_day'))} · 작명 ${fmt(by('naming'))} · 가이드 ${fmt(by('guide'))}`;
+        return `길일 ${fmt(by('lucky_day'))} · 작명 ${fmt(by('naming'))}`;
       },
     },
     { label: '첫 등록 완료', unit: '명', value: (r) => count(r, 'onboard_done'), note: (r) => `아이 추가 ${fmt(count(r, 'child_add'))}회` },
@@ -149,10 +298,10 @@ const BABY: AppDef = {
     summary_open: '요약',
     calendar_add: '캘린더',
     share_app: '앱공유',
-    module_use: '부가기능',
+    module_use: '길일·작명',
     install: '설치',
+    client_error: '오류',
   },
-  hot: [],
   info: (r) => {
     const m = r.meta ?? {};
     if (r.event === 'visit') return m.new_visitor ? '첫 방문' : '다시 방문';
@@ -162,287 +311,173 @@ const BABY: AppDef = {
     if (r.event === 'summary_open') return ({ closing: '이번 주 마감', money: '받을 돈', missed: '놓친 마감' } as Record<string, string>)[str(m.kind)] ?? str(m.kind);
     if (r.event === 'module_use') return moduleKey(m);
     if (r.event === 'calendar_add') return `${fmt(Number(m.count) || 0)}개 · 알림 ${str(m.alarms) || '없음'}`;
+    if (r.event === 'client_error') return `${str(m.kind)} · ${PAGE_LABEL[str(m.route)] ?? str(m.route)}`;
     return '';
   },
-  hostOnly: false,
   optOut: true,
-  demo: (from, to) => babyDemo(addDays(from, 45), to, [...TITLE.keys()]).filter((r) => r.created_at >= kstStartIso(from)),
 };
 
-/* ------------------------------------------------------------------ */
-/* 가치택일                                                             */
-/* ------------------------------------------------------------------ */
-
-export const TAEKIL_CAT: Record<string, string> = { wed: '결혼', move: '이사', birth: '출산', contract: '계약', open: '개업' };
-const TAEKIL: AppDef = {
-  id: 'taekil',
-  name: '가치택일',
-  url: 'https://gachi-taekil.web.app/',
-  project: 'taekil',
-  table: 'taekil_events',
-  sqlFile: '가치택일 저장소의 supabase/taekil.sql',
+const LUCKYDAY: AppDef = {
+  id: 'luckyday',
+  name: '길일찾기',
+  url: '/lucky-day',
   labels: {
     visit: '방문',
-    cat: '일 종류 고르기',
-    search: '좋은 날 찾기(조회)',
+    page: '길일찾기 화면',
+    search: '길일 조회',
     save: '날짜 저장',
-    unsave: '저장 취소',
     share: '가족 공유',
     shared_open: '공유 링크로 들어옴',
     share_app: '앱 공유',
-    reset: '초기화',
-    view_my: '내 일정 보기',
+    client_error: '오류 신호',
   },
-  passive: ['shared_open'],
+  passive: ['shared_open', 'client_error'],
   funnel: [
     ['길일 조회', ['search']],
     ['날짜 저장', ['save']],
     ['가족 공유', ['share']],
   ],
-  funnelNote: '방문(세션) 중 조회 → 저장 → 가족 공유까지 이어진 비율',
+  funnelNote: '길일찾기를 연 방문(세션) 중 조회 → 저장 → 가족 공유까지 이어진 비율',
   kpis: [
     {
       label: '길일 조회',
       unit: '회',
       value: (r) => count(r, 'search'),
       note: (r) => {
-        const v = new Set(r.filter((x) => x.event === 'visit').map((x) => x.visitor)).size;
+        const v = people(r, 'visit');
         return v ? `방문자 1명당 ${(count(r, 'search') / v).toFixed(1)}회` : '—';
       },
     },
     { label: '날짜 저장', unit: '회', value: (r) => count(r, 'save'), note: (r) => `저장한 사람 ${fmt(people(r, 'save'))}명` },
-    { label: '가족 공유', unit: '회', value: (r) => count(r, 'share'), note: (r) => `공유 링크로 온 방문 ${fmt(count(r, 'shared_open'))}번` },
-    { label: '앱 공유', unit: '회', value: (r) => count(r, 'share_app'), note: (r) => `내 일정 보기 ${fmt(count(r, 'view_my'))}회` },
+    { label: '가족 공유', unit: '회', value: (r) => count(r, 'share'), note: (r) => `공유 링크로 들어옴 ${fmt(count(r, 'shared_open'))}번` },
+    { label: '앱 공유', unit: '회', value: (r) => count(r, 'share_app'), note: () => '길일찾기 화면에서 앱을 공유한 횟수' },
   ],
-  short: { cat: '종류', search: '조회', save: '저장', unsave: '저장취소', share: '가족공유', shared_open: '공유로옴', share_app: '앱공유', reset: '초기화', view_my: '내일정' },
-  hot: [],
+  short: { search: '조회', save: '저장', share: '가족공유', shared_open: '공유로옴', share_app: '앱공유', client_error: '오류' },
   info: (r) => {
     const m = r.meta ?? {};
-    const cat = TAEKIL_CAT[str(m.cat)] ?? '';
-    if (r.event === 'visit') return (m.new_visitor ? '첫 방문' : '다시 방문') + (m.shared ? ' · 공유 링크' : '');
+    const cat = PURPOSE[str(m.purpose)] ?? '';
+    if (r.event === 'visit') return m.new_visitor ? '첫 방문' : '다시 방문';
+    if (r.event === 'page') return '길일찾기';
     if (r.event === 'search')
       return [cat, m.days ? `${m.days}일 범위` : '', m.people ? `${m.people}명` : '', m.check ? '생각해 둔 날짜 포함' : '', Number(m.unk) > 0 ? '시각 모름 포함' : '']
         .filter(Boolean)
         .join(' · ');
-    if (r.event === 'save' && m.grade) return `${cat} · ${str(m.grade)}`;
-    if (r.event === 'view_my') return `저장 ${str(m.n)}개`;
+    if (r.event === 'client_error') return str(m.kind);
     return cat;
   },
-  hostOnly: true,
   optOut: false,
-  demo: taekilDemo,
 };
 
-/* ------------------------------------------------------------------ */
-/* 가치작명소                                                           */
-/* ------------------------------------------------------------------ */
-
-export const NAMING_TAB: Record<string, string> = { rec: '이름 추천', find: '한자 찾기', mine: '이름 비교', saved: '저장' };
 const NAMING: AppDef = {
   id: 'naming',
-  name: '가치작명소',
-  url: 'https://gachi-naming.web.app/',
-  project: 'naming',
-  table: 'events',
-  sqlFile: '가치작명소 저장소의 supabase/setup.sql',
+  name: '작명',
+  url: '/naming',
   labels: {
     visit: '방문',
-    recommend: '이름 추천 받기',
-    more: '다음 페이지 보기',
+    page: '작명 화면',
+    rec: '이름 추천',
     find: '한자 찾기',
-    share_app: '앱 공유',
-    share_name: '이름 공유',
-    copy_name: '이름 복사',
-    detail_open: '상세 감명 열기',
-    info_open: '도움말(ⓘ) 열기',
-    save_name: '이름 저장',
     mine: '이름 비교',
-    rename_go: '개명 후보 보기',
-    hanja_report: '없는 한자 제보',
-    show_all: '21위 이하 더 보기',
-    upd_seen: '새 한자 안내 확인',
-    hanja_report_exist: '제보 전 이미 있는 한자 안내',
-    notice_more: '공지 펼쳐 보기',
-    feedback: '의견 남기기',
-    feedback_open: '의견 창 열기',
-    tab: '탭 이동',
-    install: '홈 화면 설치',
+    save: '이름 저장',
+    unsave: '저장 해제',
+    share: '이름 공유',
+    copy: '이름 복사',
+    share_app: '앱 공유',
+    client_error: '오류 신호',
   },
-  passive: ['tab', 'upd_seen', 'notice_more', 'info_open', 'feedback_open', 'hanja_report_exist'],
+  passive: ['client_error'],
   funnel: [
-    ['기능 사용(추천·찾기·비교)', ['recommend', 'find', 'mine']],
-    ['이름 저장', ['save_name']],
-    ['공유·복사', ['share_app', 'share_name', 'copy_name']],
+    ['기능 사용(추천·찾기·비교)', ['rec', 'find', 'mine']],
+    ['이름 저장', ['save']],
+    ['공유·복사', ['share', 'copy', 'share_app']],
   ],
-  funnelNote: '방문(세션) 중 기능을 써 보고, 저장·공유까지 한 비율',
+  funnelNote: '작명을 연 방문(세션) 중 기능을 써 보고, 저장·공유까지 한 비율',
   kpis: [
-    { label: '이름 추천', unit: '회', value: (r) => count(r, 'recommend'), note: (r) => `다음 페이지 ${fmt(count(r, 'more'))}회` },
-    { label: '한자 찾기', unit: '회', value: (r) => count(r, 'find'), note: (r) => `상세 감명 ${fmt(count(r, 'detail_open'))}회` },
-    {
-      label: '이름 비교',
-      unit: '회',
-      value: (r) => count(r, 'mine'),
-      note: (r) => `개명할 이름까지 비교 ${fmt(r.filter((x) => x.event === 'mine' && x.meta?.cand).length)}회`,
-    },
-    { label: '이름 저장', unit: '회', value: (r) => count(r, 'save_name'), note: (r) => `저장한 사람 ${fmt(people(r, 'save_name'))}명` },
+    { label: '이름 추천', unit: '회', value: (r) => count(r, 'rec'), note: (r) => `쓴 사람 ${fmt(people(r, 'rec'))}명` },
+    { label: '한자 찾기', unit: '회', value: (r) => count(r, 'find'), note: (r) => `쓴 사람 ${fmt(people(r, 'find'))}명` },
+    { label: '이름 비교', unit: '회', value: (r) => count(r, 'mine'), note: (r) => `쓴 사람 ${fmt(people(r, 'mine'))}명` },
+    { label: '이름 저장', unit: '회', value: (r) => count(r, 'save'), note: (r) => `저장 해제 ${fmt(count(r, 'unsave'))}회` },
     {
       label: '공유',
       unit: '회',
-      value: (r) => count(r, ['share_app', 'share_name']),
-      note: (r) => `앱 ${fmt(count(r, 'share_app'))} · 이름 ${fmt(count(r, 'share_name'))}`,
-    },
-    {
-      label: '없는 한자 제보',
-      unit: '건',
-      value: (r) => count(r, 'hanja_report'),
-      note: (r) => (count(r, 'hanja_report') ? '아래 ‘없는 한자 제보’에서 확인' : '아직 없음'),
-      alert: (r) => count(r, 'hanja_report') > 0,
+      value: (r) => count(r, ['share', 'copy', 'share_app']),
+      note: (r) => `공유 ${fmt(count(r, ['share', 'share_app']))} · 복사 ${fmt(count(r, 'copy'))}`,
     },
   ],
-  short: {
-    recommend: '추천',
-    more: '다음',
-    find: '한자찾기',
-    mine: '비교',
-    save_name: '저장',
-    share_name: '이름공유',
-    share_app: '앱공유',
-    copy_name: '복사',
-    detail_open: '감명',
-    hanja_report: '제보',
-    feedback: '의견',
-    rename_go: '개명후보',
-  },
-  hot: ['feedback', 'hanja_report'],
+  short: { rec: '추천', find: '한자찾기', mine: '비교', save: '저장', unsave: '저장해제', share: '이름공유', copy: '복사', share_app: '앱공유', client_error: '오류' },
   info: (r) => {
     const m = r.meta ?? {};
-    const msg = str(m.msg);
-    if (r.event === 'feedback') return `“${msg.slice(0, 60)}${msg.length > 60 ? '…' : ''}”`;
-    if (r.event === 'hanja_report') return `${str(m.eum)} ${str(m.hanja)} ${str(m.hun)}`.trim();
-    if (r.event === 'mine') return `지금 이름 ${str(m.score)}점${m.cand ? ' · 개명할 이름 비교' : ''}`;
-    if (r.event === 'recommend')
-      return [m.gender === 'M' ? '남자' : m.gender === 'F' ? '여자' : '', m.lunar ? '음력' : '', m.has_time ? '시간 입력' : '시간 모름', m.hangyeol ? '항렬자' : '']
-        .filter(Boolean)
-        .join(' · ');
-    if (r.event === 'more' && m.page) return `${str(m.page)}페이지`;
-    if (m.name) return `이름: ${str(m.name)}${m.saju ? ' (사주 반영)' : ''}`;
-    if (m.tab) return NAMING_TAB[str(m.tab)] ?? str(m.tab);
     if (r.event === 'visit') return m.new_visitor ? '첫 방문' : '다시 방문';
+    if (r.event === 'page') return '작명';
+    if (r.event === 'client_error') return str(m.kind);
     return '';
   },
-  hostOnly: false,
   optOut: false,
-  demo: namingDemo,
 };
 
-export const APPS: Record<AppId, AppDef> = { baby: BABY, taekil: TAEKIL, naming: NAMING };
-export const APP_ORDER: AppId[] = ['baby', 'taekil', 'naming'];
+export const APPS: Record<ModuleId, AppDef> = { baby: BABY, luckyday: LUCKYDAY, naming: NAMING };
+export const MODULE_ORDER: ModuleId[] = ['baby', 'luckyday', 'naming'];
+
+/** 작명 탭 '탭별 이용' — rec·find·mine·save 사용자 수/횟수 */
+export const NAMING_TAB: Record<string, string> = { rec: '이름 추천', find: '한자 찾기', mine: '이름 비교', save: '저장' };
+
+/** 길일찾기 '조회 조건' — 값이 없는 항목은 '—' (거짓 0 금지) */
+export function luckyConditions(view: StatRow[]): [string, string][] {
+  const S = view.filter((r) => r.event === 'search');
+  if (!S.length) return [];
+  const pct = (n: number, t: number) => (t ? Math.round((n / t) * 100) : 0) + '%';
+  const has = (k: string) => S.filter((r) => r.meta?.[k] != null);
+  const days = has('days');
+  const ppl = has('people');
+  const chk = has('check');
+  const unk = has('unk');
+  return [
+    ['평균 조회 기간', days.length ? `${Math.round(days.reduce((n, r) => n + (Number(r.meta?.days) || 0), 0) / days.length)}일` : '—'],
+    ['2명 이상 함께 조회', ppl.length ? pct(ppl.filter((r) => Number(r.meta?.people) >= 2).length, ppl.length) : '—'],
+    ['생각해 둔 날 포함', chk.length ? pct(chk.filter((r) => r.meta?.check === true).length, chk.length) : '—'],
+    ['시각 모름 포함', unk.length ? pct(unk.filter((r) => Number(r.meta?.unk) > 0).length, unk.length) : '—'],
+  ];
+}
 
 /* ------------------------------------------------------------------ */
-/* 예시 데이터 (가치택일·가치작명소) — 원래 관리자 화면의 예시와 같은 모양   */
+/* 예시 데이터 — 로그인 없이 화면 미리보기                                 */
 /* ------------------------------------------------------------------ */
 
-function rng(seed: number) {
-  let s = seed;
-  return () => (s = (s * 9301 + 49297) % 233280) / 233280;
-}
-function eachDay(from: string, to: string, fn: (day: string, i: number) => void) {
-  const n = spanDays(from, to);
-  for (let i = 0; i < n; i++) fn(addDays(from, i), i);
-}
+/** 가치육아 예시 baby_events — 길일찾기·작명 기록도 함께 들어 있다(탭마다 같은 원천을 나눠 본다) */
+export const babyDemo = (from: string, to: string): StatRow[] =>
+  rawDemo(addDays(from, 45), to, [...TITLE.keys()]).filter((r) => r.created_at >= kstStartIso(from));
+export const luckydayDemo = (from: string, to: string) => moduleRows(babyDemo(from, to), 'luckyday');
+export const namingDemo = (from: string, to: string) => moduleRows(babyDemo(from, to), 'naming');
 
-function taekilDemo(from: string, to: string): StatRow[] {
-  const rnd = rng(7);
-  const refs = ['', '', 'search.naver.com', 'm.search.naver.com', 'www.google.com', 'blog.naver.com', 'cafe.naver.com', 'utm:instagram', 'gachi-naming.web.app', 'kakaotalk'];
-  const cats = ['wed', 'wed', 'wed', 'move', 'move', 'birth', 'birth', 'contract', 'open'];
-  const out: StatRow[] = [];
-  const seen = new Set<string>();
-  const now = Date.now();
-  eachDay(from, to, (d, i) => {
-    const n = Math.round(8 + 10 * rnd() + i * 0.12 + (weekdayOf(d) >= 5 ? 5 : 0));
-    const start = Date.parse(kstStartIso(d));
-    for (let k = 0; k < n; k++) {
-      const t = start + (7 + rnd() * 16) * 3600000;
-      if (t > now) continue;
-      const v = 'v' + Math.floor(rnd() * 700);
-      const base = { visitor: v, session: `s${d}-${k}`, device: (rnd() < 0.78 ? 'mobile' : 'desktop') as StatRow['device'], app_mode: (rnd() < 0.1 ? 'app' : 'web') as StatRow['app_mode'], referrer: refs[Math.floor(rnd() * refs.length)] || null };
-      let tt = t;
-      const push = (event: string, meta: Record<string, unknown> = {}) => out.push({ ...base, created_at: new Date((tt += 20000 + rnd() * 60000)).toISOString(), event, meta });
-      const shared = rnd() < 0.06;
-      push('visit', { new_visitor: !seen.has(v), shared });
-      seen.add(v);
-      if (shared) push('shared_open', { cat: 'wed' });
-      if (rnd() < 0.72) {
-        const c = cats[Math.floor(rnd() * cats.length)];
-        if (rnd() < 0.5) push('cat', { cat: c });
-        push('search', { cat: c, days: c === 'birth' ? 12 : 92, people: rnd() < 0.55 ? 2 : 1, check: rnd() < 0.2, unk: rnd() < 0.3 ? 1 : 0 });
-        if (rnd() < 0.4) push('save', { cat: c, grade: rnd() < 0.5 ? '대길' : '길' });
-        if (rnd() < 0.15) push('share', { cat: c, shared: false });
-        if (rnd() < 0.05) push('reset', { cat: c });
-        if (rnd() < 0.08) push('view_my', { n: 1 + Math.floor(rnd() * 3) });
-      }
-      if (rnd() < 0.03) push('share_app');
-    }
-  });
-  return out.sort((a, b) => (a.created_at < b.created_at ? -1 : 1));
+/** 예시 제보 — 인박스 미리보기 */
+export function demoReports(now = Date.now()): ReportRow[] {
+  const at = (h: number) => new Date(now - h * 3600000).toISOString();
+  const R: [string, string, string, string, boolean, ReportRow['status']][] = [
+    ['규', '珪', '홀 규', 'find', false, 'open'],
+    ['규', '珪', '', 'compare', false, 'open'],
+    ['자', '', '', 'find', false, 'open'],
+    ['현', '玹', '옥돌 현', 'find', false, 'open'],
+    ['총', '聰', '총명할', 'compare', false, 'done'],
+    ['윤', '', '햇빛', 'find', true, 'open'],
+    ['솔', '', '', 'find', false, 'impossible'],
+  ];
+  return R.map(([eum, hanja, hun, src, forced, status], i) => ({
+    id: i + 1,
+    created_at: at(5 + i * 17),
+    eum,
+    hanja,
+    hun,
+    src,
+    forced,
+    status,
+    handled_at: status === 'open' ? null : at(2),
+  }));
 }
-
-function namingDemo(from: string, to: string): StatRow[] {
-  const rnd = rng(7);
-  const names = ['서윤', '하준', '지안', '도윤', '서아', '이준', '하윤', '시우', '지우', '은우', '수아', '유준'];
-  const refs: (string | null)[] = [null, null, null, 'kakaotalk', 'kakaotalk', 'share', 'm.search.naver.com', 'm.search.naver.com', 'search.naver.com', 'm.blog.naver.com', 'cafe.naver.com', 'm.cafe.naver.com', 'in.naver.com', 'kin.naver.com', 'instagram.com', 'www.google.com', 'm.search.daum.net', 'www.threads.net', 'mom-community.example.com'];
-  const URLS: Record<string, string[]> = {
-    'm.blog.naver.com': ['m.blog.naver.com/sweetmom_diary/223456789012', 'm.blog.naver.com/babyname_lab/223401112233'],
-    'cafe.naver.com': ['cafe.naver.com/imsanbu/9876543'],
-    'm.cafe.naver.com': ['m.cafe.naver.com/ca-fe/web/cafes/10094499/articles/8765432'],
-  };
-  const KW = ['가치작명소', '아기이름 한자', '무료한자이름풀이', '무료 이름 사주', '무료아기이름짓기', '아기 이름 추천'];
-  const FB = ['쌍둥이 이름도 같이 추천해 주면 좋겠어요', '한자 뜻 풀이가 자세해서 좋아요! 와이프랑 같이 보고 있어요', '돌림자를 두 글자로 넣을 수 있으면 좋겠습니다', '광고 없이 무료라 너무 좋네요 감사합니다'];
-  const REP: [string, string, string][] = [['규', '珪', '홀 규'], ['자', '', ''], ['현', '玹', '옥돌 현'], ['총', '聰', '총명할'], ['현', '', '옥돌 현'], ['윤', '昀', '햇빛']];
-  const out: StatRow[] = [];
-  const seen = new Set<string>();
-  const now = Date.now();
-  eachDay(from, to, (d) => {
-    const n = 8 + Math.floor(rnd() * 22 + (weekdayOf(d) >= 5 ? 10 : 0));
-    const start = Date.parse(kstStartIso(d));
-    for (let i = 0; i < n; i++) {
-      const v = 'v' + Math.floor(rnd() * 260);
-      const t0 = start + rnd() * 80000000;
-      if (t0 > now) continue;
-      const ref = refs[Math.floor(rnd() * refs.length)];
-      const base = { visitor: v, session: `${v}-${d}-${i}`, device: (rnd() < 0.78 ? 'mobile' : 'desktop') as StatRow['device'], app_mode: (rnd() < 0.15 ? 'app' : 'web') as StatRow['app_mode'], referrer: ref };
-      let t = t0;
-      const push = (event: string, meta: Record<string, unknown> = {}) => out.push({ ...base, created_at: new Date((t += 8000 + rnd() * 50000)).toISOString(), event, meta });
-      const meta: Record<string, unknown> = { new_visitor: !seen.has(v) };
-      if (ref && /search/.test(ref)) meta.ref_kw = KW[Math.floor(rnd() * rnd() * KW.length)];
-      if (ref && URLS[ref]) meta.ref_url = URLS[ref][Math.floor(rnd() * URLS[ref].length)];
-      if (rnd() < 0.05) {
-        base.referrer = 'naver_cafe';
-        meta.utm = { source: 'naver_cafe', medium: 'post', content: '맘카페 공지글' };
-      }
-      push('visit', meta);
-      seen.add(v);
-      if (rnd() < 0.62) {
-        push('recommend', { gender: rnd() < 0.5 ? 'M' : 'F', has_time: rnd() < 0.6, lunar: rnd() < 0.1, hangyeol: rnd() < 0.15 });
-        const pg = 1 + Math.floor(rnd() * rnd() * 7);
-        for (let k = 2; k <= pg; k++) push('more', { page: k });
-      }
-      if (rnd() < 0.3) push('tab', { tab: ['find', 'mine', 'saved', 'rec'][Math.floor(rnd() * 4)] });
-      if (rnd() < 0.15) {
-        push('mine', { score: Math.round(50 + rnd() * 45), cand: rnd() < 0.4 });
-        if (rnd() < 0.3) push('rename_go');
-      }
-      if (rnd() < 0.35) push('find', { name: names[Math.floor(rnd() * rnd() * names.length)], saju: rnd() < 0.3 });
-      if (rnd() < 0.2) push('detail_open');
-      if (rnd() < 0.18) push('save_name');
-      if (rnd() < 0.12) push(rnd() < 0.5 ? 'share_name' : 'share_app');
-      if (rnd() < 0.06) push('copy_name');
-      if (rnd() < 0.02) push('feedback', { msg: FB[Math.floor(rnd() * FB.length)], tab: rnd() < 0.5 ? 'rec' : 'find' });
-      if (rnd() < 0.03) {
-        const R = REP[Math.floor(rnd() * REP.length)];
-        push('hanja_report', { eum: R[0], hanja: R[1], hun: R[2], where: rnd() < 0.5 ? 'compare' : 'find' });
-      }
-    }
-  });
-  return out.sort((a, b) => (a.created_at < b.created_at ? -1 : 1));
+export function demoFeedback(now = Date.now()): FeedbackRow[] {
+  const msgs: [string, string, FeedbackRow['device']][] = [
+    ['쌍둥이 이름도 같이 추천해 주면 좋겠어요', 'rec', 'mobile'],
+    ['한자 뜻 풀이가 자세해서 좋아요! 와이프랑 같이 보고 있어요', 'find', 'mobile'],
+    ['돌림자를 두 글자로 넣을 수 있으면 좋겠습니다', 'rec', 'pc'],
+  ];
+  return msgs.map(([msg, tab, device], i) => ({ id: i + 1, created_at: new Date(now - (8 + i * 40) * 3600000).toISOString(), msg, tab, device }));
 }

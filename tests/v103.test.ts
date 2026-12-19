@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { APPS, APP_ORDER, PROJECTS, actOf, moduleKey } from '../src/admin/apps';
-import { HanjaDb, makeDict, reportGroups, firstHanja, type HanjaRow } from '../src/admin/naming';
+import { APPS, MODULE_LABEL, MODULE_ORDER, actOf, babyDemo, luckydayDemo, moduleKey, moduleView, namingDemo } from '../src/admin/apps';
+import { MAIN_PROJECT, SESSION_KEY, TABS } from '../src/admin/auth';
+import { reportGroups, type ReportRow } from '../src/admin/inbox';
+import { HanjaDb, makeDict, firstHanja, type HanjaRow } from '../src/admin/naming';
 import { durationText, funnel, inRange, referrerGroups, sessionGroups, summarize, type StatRow } from '../src/admin/stats';
 import adminHtml from '../admin.html?raw';
 import mainSrc from '../src/admin/main.ts?raw';
@@ -24,44 +26,46 @@ const row = (r: Partial<StatRow>): StatRow => ({
   ...r,
 });
 
-describe('v10.3 · 통합 관리자 구조', () => {
-  it('앱 3개를 같은 틀로 — 가치육아·가치택일은 같은 저장소, 가치작명소는 따로', () => {
-    expect(APP_ORDER).toEqual(['baby', 'taekil', 'naming']);
-    expect(APPS.baby.project).toBe('taekil');
-    expect(APPS.taekil.project).toBe('taekil');
-    expect(APPS.naming.project).toBe('naming');
-    expect([APPS.baby.table, APPS.taekil.table, APPS.naming.table]).toEqual(['baby_events', 'taekil_events', 'events']);
-    for (const id of APP_ORDER) expect(adminHtml).toContain(`data-app="${id}"`);
+describe('v10.3 → v10.7 · 통합 관리자 구조(DB 하나 · 탭 6개)', () => {
+  it('모듈 3개를 같은 틀로 — 모두 메인 DB의 baby_events 한 곳에서 읽는다', () => {
+    expect(MODULE_ORDER).toEqual(['baby', 'luckyday', 'naming']);
+    for (const id of MODULE_ORDER) expect(APPS[id].id).toBe(id);
+    expect(MAIN_PROJECT.url).toBe('https://hpwcvfscxeuupkhgzxke.supabase.co');
+    expect(SESSION_KEY).toBe('gachi-admin-session');
+    for (const id of TABS) expect(adminHtml).toContain(`data-tab="${id}"`);
     expect(adminHtml).toContain('가치 통합 관리자');
+    expect(appsSrc).not.toMatch(/PROJECTS|taekil_events|xwlmclwozhhyoomhmwza/);
   });
   it('저장소 키는 공개 키만 — 비밀 키·관리자 이메일은 코드에 없다', () => {
-    for (const p of Object.values(PROJECTS)) {
-      expect(p.key.startsWith('sb_publishable_')).toBe(true);
-      expect(p.url).toMatch(/^https:\/\/[a-z0-9]+\.supabase\.co$/);
-    }
-    expect(PROJECTS.taekil.ssKey).not.toBe(PROJECTS.naming.ssKey);
+    expect(MAIN_PROJECT.key.startsWith('sb_publishable_')).toBe(true);
+    expect(MAIN_PROJECT.url).toMatch(/^https:\/\/[a-z0-9]+\.supabase\.co$/);
     for (const src of [adminHtml, mainSrc, appsSrc, namingSrc]) {
       expect(src).not.toMatch(/sb_secret_|service_role/);
       expect(src).not.toMatch(/[\w.+-]+@gmail\.com/);
     }
   });
-  it('세 앱 모두 공통 카드(요약·추이·기능·유입·흐름·기기·시간대·요일·최근 기록·CSV)를 쓴다', () => {
+  it('세 모듈 모두 공통 카드(요약·추이·기능·유입·흐름·기기·시간대·요일·최근 기록·CSV)를 쓴다', () => {
     for (const id of ['kpis', 'trendChart', 'features', 'refs', 'funnel', 'devices', 'hourChart', 'weekChart', 'recent', 'csv'])
       expect(adminHtml).toContain(`id="${id}"`);
-    // 앱별 카드
     for (const [app, ids] of Object.entries({
       baby: ['pages', 'modules', 'topChecked', 'stages'],
-      taekil: ['byCat', 'cond'],
-      naming: ['addForm', 'reports', 'fbList', 'tabs', 'depth', 'mineStat', 'topNames'],
+      luckyday: ['byCat', 'cond'],
+      naming: ['tabs'],
     }))
       for (const id of ids) expect(adminHtml, `${app}:${id}`).toMatch(new RegExp(`data-only="${app}"[\\s\\S]*?id="${id}"`));
+    // 제보·의견은 인박스 탭으로 옮겼다
+    expect(adminHtml).toMatch(/id="pInbox"[\s\S]*id="reports"[\s\S]*id="fbList"/);
+    for (const gone of ['id="depth"', 'id="mineStat"', 'id="topNames"', 'id="appSeg"', 'id="nmLogin"']) expect(adminHtml).not.toContain(gone);
   });
-  it('각 앱의 예시 데이터가 같은 계산으로 그려진다', () => {
-    for (const id of APP_ORDER) {
+  it('각 모듈의 예시 데이터가 같은 계산으로 그려진다', () => {
+    const DEMO = { baby: babyDemo, luckyday: luckydayDemo, naming: namingDemo };
+    const all = babyDemo('2026-11-01', '2026-11-30');
+    for (const id of MODULE_ORDER) {
       const a = APPS[id];
-      const rows = inRange(a.demo('2026-11-01', '2026-11-30'), '2026-11-15', '2026-11-30');
+      expect(DEMO[id]('2026-11-01', '2026-11-30').length, id).toBeGreaterThan(0);
+      const rows = inRange(moduleView(all, id), '2026-11-15', '2026-11-30');
       const s = summarize(rows, actOf(a));
-      expect(s.visitors, id).toBeGreaterThan(20);
+      expect(s.visitors, id).toBeGreaterThan(5);
       expect(s.activeRate, id).toBeGreaterThan(0);
       for (const k of a.kpis) expect(Number.isFinite(k.value(rows)), `${id}:${k.label}`).toBe(true);
       const f = funnel(rows, a.funnel, actOf(a));
@@ -70,34 +74,40 @@ describe('v10.3 · 통합 관리자 구조', () => {
       for (let i = 1; i < f.length; i++) expect(f[i][1]).toBeLessThanOrEqual(f[0][1]);
     }
   });
-  it('가치택일 이용 흐름은 조회 → 저장 → 가족 공유', () => {
+  it('길일찾기 이용 흐름은 조회 → 저장 → 가족 공유 (가치육아 안의 module_use 기록에서)', () => {
+    const lucky = (session: string, action: string | undefined, visitor = 'a') =>
+      row({ session, visitor, event: 'module_use', meta: { name: 'lucky_day', purpose: 'wed', ...(action ? { action } : {}) } });
     const rows = [
       row({ session: 's1' }),
-      row({ session: 's1', event: 'search', meta: { cat: 'wed' } }),
-      row({ session: 's1', event: 'save', meta: { cat: 'wed' } }),
+      lucky('s1', undefined),
+      lucky('s1', 'save'),
       row({ session: 's2', visitor: 'b' }),
-      row({ session: 's2', visitor: 'b', event: 'shared_open' }),
+      lucky('s2', 'shared_open', 'b'),
+      row({ session: 's3', visitor: 'c' }), // 길일찾기를 안 쓴 방문은 빠진다
     ];
-    expect(funnel(rows, APPS.taekil.funnel, actOf(APPS.taekil))).toEqual([
+    const view = moduleView(rows, 'luckyday');
+    expect(funnel(view, APPS.luckyday.funnel, actOf(APPS.luckyday))).toEqual([
       ['방문', 2],
       ['길일 조회', 1],
       ['날짜 저장', 1],
       ['가족 공유', 0],
     ]);
     // 공유 링크로 들어온 것만으로는 기능 사용이 아니다
-    expect(summarize(rows, actOf(APPS.taekil)).activeRate).toBe(0.5);
-    expect(APPS.taekil.info(rows[1])).toBe('결혼');
+    expect(summarize(view, actOf(APPS.luckyday)).activeRate).toBe(0.5);
+    expect(APPS.luckyday.info(view.find((r) => r.event === 'search')!)).toBe('결혼');
   });
-  it('가치작명소의 탭 이동·안내 확인은 기능 사용으로 치지 않는다', () => {
+  it('작명의 화면 이동·오류 신호는 기능 사용으로 치지 않는다', () => {
     const act = actOf(APPS.naming);
-    expect(act('tab')).toBe(false);
-    expect(act('upd_seen')).toBe(false);
-    expect(act('recommend')).toBe(true);
+    expect(act('page')).toBe(false);
+    expect(act('client_error')).toBe(false);
+    expect(act('rec')).toBe(true);
   });
-  it('가치육아 안의 길일·작명·가이드 사용을 나눠 센다', () => {
+  it('가치육아 안의 길일·작명 사용을 나눠 센다 (가족 투표·가이드 없음)', () => {
     expect(moduleKey({ name: 'lucky_day', purpose: 'birth' })).toBe('길일찾기 · 출산');
-    expect(moduleKey({ name: 'naming', mode: 'vote' })).toBe('작명 · 가족 투표 링크');
-    expect(moduleKey({ name: 'guide', action: 'read' })).toBe('육아 가이드 · 글 읽기');
+    expect(moduleKey({ name: 'naming', mode: 'rec' })).toBe('작명 · 이름 추천');
+    expect(moduleKey({ name: 'naming', mode: 'save' })).toBe('작명 · 이름 저장');
+    expect(moduleKey({ name: 'naming', mode: 'share_app' })).toBe('작명 · 앱 공유');
+    expect(Object.keys(MODULE_LABEL).some((k) => k.includes('vote') || k.startsWith('guide'))).toBe(false);
   });
 });
 
@@ -132,7 +142,19 @@ describe('v10.3 · 가치작명소 관리(없는 한자 제보 · 한자 추가)
     ['羅', '나', '새그물', 20, '木', 122, '그물', 1],
   ];
   const db = () => new HanjaDb(HANJA, [{ date: '2026-11-14', chars: [['玹', '현', '옥돌']] }]);
-  const rep = (meta: Record<string, unknown>, at = '2026-12-10T01:00:00Z') => row({ event: 'hanja_report', created_at: at, meta });
+  let nid = 0;
+  const rep = (r: Partial<ReportRow>, at = '2026-12-10T01:00:00Z'): ReportRow => ({
+    id: ++nid,
+    created_at: at,
+    eum: '',
+    hanja: '',
+    hun: '',
+    src: 'find',
+    forced: false,
+    status: 'open',
+    handled_at: null,
+    ...r,
+  });
 
   it('소리+뜻으로 앱 한자를 찾는다 ("옥돌 현"·"옥돌")', () => {
     expect(db().findByHun('현', '옥돌 현')).toBe('玹');
@@ -146,10 +168,10 @@ describe('v10.3 · 가치작명소 관리(없는 한자 제보 · 한자 추가)
       rep({ eum: '현', hanja: '賢' }),
       rep({ eum: '규', hanja: '珪', hun: '홀' }),
       rep({ eum: '규', hanja: '珪', hun: '홀' }, '2026-12-11T01:00:00Z'),
-      rep({ eum: '자', hanja: '' }),
-      rep({ eum: '윤', hanja: '昀' }),
+      rep({ eum: '자', hanja: '', status: 'done' }),
+      rep({ eum: '윤', hanja: '昀', status: 'impossible' }),
     ];
-    const g = reportGroups(rows, db(), new Set(['자|', 'x:윤|昀']));
+    const g = reportGroups(rows, db());
     const by = Object.fromEntries(g.map((x) => [x.key, x.state]));
     expect(by['현|玹']).toBe('added');
     expect(by['현|']).toBe('added'); // 뜻으로 찾음
@@ -158,9 +180,10 @@ describe('v10.3 · 가치작명소 관리(없는 한자 제보 · 한자 추가)
     expect(by['자|']).toBe('done');
     expect(by['윤|昀']).toBe('reject');
     expect(g[0]).toMatchObject({ key: '규|珪', n: 2, state: 'wait' }); // 대기가 맨 위
+    expect(g[0].ids).toHaveLength(2); // 처리 상태를 한꺼번에 바꿀 행 id
   });
   it("'다른 글자예요'(force)로 보낸 제보는 뜻이 같아도 대기", () => {
-    const g = reportGroups([rep({ eum: '현', hanja: '', hun: '옥돌', force: true })], db(), new Set());
+    const g = reportGroups([rep({ eum: '현', hanja: '', hun: '옥돌', forced: true })], db());
     expect(g[0].state).toBe('wait');
   });
   it('서버에 추가한 한자를 합치면 새 글자는 추가됨, 같은 글자는 뜻 더하기', () => {
@@ -173,7 +196,7 @@ describe('v10.3 · 가치작명소 관리(없는 한자 제보 · 한자 추가)
     expect(d.addedAt['珪']).toBe('2026-12-01');
     expect(d.find('羅', '나')?.[2]).toBe('새그물·비단');
     expect(d.baseKeys.has('羅나')).toBe(true);
-    expect(reportGroups([rep({ eum: '규', hanja: '珪' })], d, new Set())[0].state).toBe('added');
+    expect(reportGroups([rep({ eum: '규', hanja: '珪' })], d)[0].state).toBe('added');
   });
   it('관리자 한자 사전: 부수·원획·소리·인명용·자원오행 자동 채움', () => {
     const v = new Function(`${dictSrc}\n;return { HZ_DICT, HZ_ELEM_OVR, HZ_ELEM_BY_RAD };`)() as {
@@ -192,14 +215,14 @@ describe('v10.3 · 가치작명소 관리(없는 한자 제보 · 한자 추가)
     expect(firstHanja('例 羅')).toBe('例');
     expect(firstHanja('abc')).toBe('');
   });
-  it('가치작명소 최신 한자 목록을 먼저 읽고, 안 되면 함께 넣은 사본으로', () => {
-    expect(namingSrc).toContain('https://gachi-naming.web.app/hanja-data.js');
+  it('한자 목록은 함께 넣은 사본만 읽는다(다른 사이트에서 코드를 받아 실행하지 않음)', () => {
+    expect(namingSrc).not.toContain('gachi-naming.web.app');
     expect(namingSrc).toContain("import('./vendor/hanja-data.js?raw')");
   });
   it('사용자가 쓴 글(의견·제보)은 화면에 넣기 전에 모두 이스케이프한다', () => {
     expect(mainSrc).toMatch(/const esc = /);
-    expect(mainSrc).toContain('esc(r.meta?.msg)');
+    expect(mainSrc).toContain('esc(x.msg)');
     expect(mainSrc).toContain("esc(g.hun.join(', '))");
-    expect(mainSrc).not.toMatch(/\$\{r\.meta\?\.msg\}/);
+    expect(mainSrc).not.toMatch(/\$\{x\.msg\}/);
   });
 });

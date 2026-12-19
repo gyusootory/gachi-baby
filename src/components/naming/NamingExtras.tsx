@@ -3,12 +3,13 @@ import { X } from 'lucide-react';
 import { Naming as N, extraList } from '../../lib/naming';
 import { HANJA_UPDATES } from '../../lib/naming/data/updates';
 import { KEYS } from '../../lib/storageKeys';
-import { sendMessage } from '../../lib/analytics';
+import { deviceKind, postNamingFeedback, postNamingReport } from '../../lib/naming/supabase';
+import { findExisting, validateReport, type HanjaLike } from '../../lib/naming/reportInput';
 import { useSheetLock } from '../../lib/useSheetLock';
 
 /**
  * 가치작명소 원본의 '없는 한자 제보 · 의견 남기기 · 새 한자 공지'.
- * 제보/의견은 익명 이벤트(baby_events)로만 보내고, 아이 정보는 담지 않는다.
+ * 제보는 naming_reports, 의견은 naming_feedback 테이블에 익명 INSERT 하고, 아이 정보는 담지 않는다.
  */
 
 // ---------- 어디서든 제보 창 열기 ----------
@@ -64,44 +65,51 @@ export function ReportModal({ seed, onClose, toast }: { seed: ReportSeed; onClos
   const [hanja, setHanja] = useState('');
   const [hun, setHun] = useState('');
   const [err, setErr] = useState('');
-  const [exists, setExists] = useState<string | null>(null);
+  const [exists, setExists] = useState<{ found: HanjaLike[]; canForce: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
+  const reset = () => (setExists(null), setErr(''));
 
   const send = async (force: boolean) => {
     setErr('');
-    const e = eum.trim();
-    const h = hanja.replace(/[^\u3400-\u9fff\uf900-\ufaff]/g, '').slice(0, 2);
-    const t = hun.trim().slice(0, 12);
-    if (!/^[가-힣]$/.test(e)) return setErr('한글 음을 한 글자로 적어 주세요');
-    if (!h && !t) return setErr('한자나 뜻 중 하나는 적어 주세요');
+    const chk = validateReport(eum, hanja, hun);
+    if (!chk.ok) {
+      setErr(chk.error);
+      toast(chk.error);
+      return;
+    }
+    const v = chk.value;
     if (!force) {
-      const found = h
-        ? h.split('').map((c) => N.byChar(c)).find((x) => x && x.eum === e)
-        : N.candidates(e, true).find((x) => t && x.hun.includes(t));
-      if (found) return setExists(`${found.ch} (${found.hun} ${found.eum})`);
+      const ex = findExisting(v, (c) => N.byChar(c), (e) => N.candidates(e));
+      if (ex.found.length) return setExists(ex);
     }
     setBusy(true);
-    await sendMessage('hanja_report', { eum: e, hanja: h, hun: t, where: seed.where, ...(force ? { force: true } : {}) });
+    const ok = await postNamingReport({ eum: v.eum, hanja: v.hanja, hun: v.hun, src: seed.where || '', forced: force });
     setBusy(false);
+    if (!ok) {
+      const m = '제보를 보내지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요';
+      setErr(m);
+      toast(m);
+      return;
+    }
     toast('제보해 주셔서 고마워요! 확인 후 추가할게요');
     onClose();
   };
 
   return (
     <Sheet title="없는 한자 제보하기" sub="찾는 한자가 없나요?" onClose={onClose}>
-      <p className="mod-note">알려 주시면 확인 후 사전에 추가할게요. 이름·생일 같은 정보는 보내지 않아요.</p>
+      <p className="mod-note">이름 전체나 개인정보는 보내지 않고, 위 글자 정보만 익명으로 전달돼요.</p>
       <div className="nm-form mt-3">
         <label className="field">
-          <span>한글 음 (1글자)</span>
-          <input className="input" value={eum} maxLength={1} placeholder="예: 윤" onChange={(e) => (setEum(e.target.value), setExists(null))} />
+          <span>소리 (음)</span>
+          <input className="input" value={eum} maxLength={1} placeholder="예: 윤" onChange={(e) => (setEum(e.target.value), reset())} />
         </label>
         <label className="field">
-          <span>한자 (모르면 비워 두세요)</span>
-          <input className="input" value={hanja} maxLength={2} placeholder="예: 玧" onChange={(e) => (setHanja(e.target.value), setExists(null))} />
+          <span>한자 · 아는 경우</span>
+          <input className="input" value={hanja} maxLength={2} placeholder="예: 玧" onChange={(e) => (setHanja(e.target.value), reset())} />
         </label>
         <label className="field">
-          <span>뜻 (훈)</span>
-          <input className="input" value={hun} maxLength={12} placeholder="예: 귀막이 구슬" onChange={(e) => (setHun(e.target.value), setExists(null))} />
+          <span>뜻 · 선택</span>
+          <input className="input" value={hun} maxLength={12} placeholder="예: 귀막이 구슬" onChange={(e) => (setHun(e.target.value), reset())} />
         </label>
       </div>
       {err && (
@@ -112,14 +120,23 @@ export function ReportModal({ seed, onClose, toast }: { seed: ReportSeed; onClos
       {exists ? (
         <div className="notice mt-3">
           <p className="notice-title">이미 앱에 있는 한자예요 🙂</p>
-          <p className="tiny">{exists} — ‘한자 찾기’에서 이 음으로 찾아보세요.</p>
-          <button type="button" className="btn btn-secondary btn-sm mt-3" disabled={busy} onClick={() => send(true)}>
-            찾는 글자가 아니에요 · 그래도 제보하기
-          </button>
+          <ul className="tiny">
+            {exists.found.map((h) => (
+              <li key={h.ch}>
+                <b>{h.ch}</b> {h.hun} {h.eum} · {h.strokes}획
+              </li>
+            ))}
+          </ul>
+          <p className="tiny">‘{exists.found[0].eum}’ 소리의 한자 목록에서 고를 수 있어요.</p>
+          {exists.canForce && (
+            <button type="button" className="btn btn-secondary btn-sm mt-3" disabled={busy} onClick={() => send(true)}>
+              찾는 글자가 아니에요 · 그래도 제보하기
+            </button>
+          )}
         </div>
       ) : (
         <button type="button" className="btn btn-primary mt-4" disabled={busy} onClick={() => send(false)}>
-          {busy ? '보내는 중…' : '제보하기'}
+          {busy ? '보내는 중…' : '제보 보내기'}
         </button>
       )}
     </Sheet>
@@ -136,7 +153,8 @@ export function FeedbackModal({ tab, onClose, toast }: { tab: string; onClose: (
     if (m.length < 2) return setErr('의견을 적어 주세요');
     setErr('');
     setBusy(true);
-    const ok = await sendMessage('feedback', { msg: m.slice(0, 500), tab });
+    const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+    const ok = await postNamingFeedback({ msg: m.slice(0, 500), tab, device: deviceKind(coarse, navigator.userAgent) });
     setBusy(false);
     if (!ok) return setErr('지금은 보낼 수 없어요. 인터넷 연결을 확인하고 다시 시도해 주세요');
     toast('소중한 의견 고마워요! 꼭 읽어 볼게요');

@@ -1,9 +1,46 @@
 import './admin.css';
+import namingSql from '../../supabase/naming.sql?raw';
 import { OPT_OUT_KEY } from '../lib/analytics';
-import { APPS, APP_ORDER, NAMING_TAB, PROJECTS, TAEKIL_CAT, actOf, moduleKey, titleOf, type AppDef, type AppId, type Project, type ProjectId } from './apps';
+import { AuthError, TAB_LABEL, TABS, login, logout, readSession, ensureToken, tabFromLocation, type TabId } from './auth';
+import {
+  PROBE_LABEL,
+  PROBE_TABLES,
+  PermissionError,
+  TableMissingError,
+  addHanjaExtra,
+  createNotice,
+  deleteHanjaExtra,
+  deleteNotice,
+  fetchBabyRows,
+  fetchHanjaExtra,
+  fetchNamingFeedback,
+  fetchNamingReports,
+  fetchNotices,
+  probeTables,
+  updateNotice,
+  updateReportStatus,
+  type ProbeState,
+} from './api';
+import {
+  APPS,
+  NAMING_TAB,
+  PURPOSE,
+  actOf,
+  babyDemo,
+  demoFeedback,
+  demoReports,
+  luckyConditions,
+  moduleKey,
+  moduleView,
+  overviewSummary,
+  titleOf,
+  type AppDef,
+  type ModuleId,
+} from './apps';
 import {
   addDays,
   change,
+  csvText,
   deviceSplit,
   durationText,
   featureUsage,
@@ -11,7 +48,6 @@ import {
   hourly,
   inRange,
   kstDay,
-  kstStartIso,
   metaUsage,
   pageUsage,
   previousRange,
@@ -28,12 +64,28 @@ import {
   type Unit,
   type UsageItem,
 } from './stats';
-import { firstHanja, loadNamingData, reportGroups, type ExtraRow, type NamingData } from './naming';
+import { firstHanja, loadNamingData, type ExtraRow, type NamingData } from './naming';
+import {
+  ERROR_EMPTY,
+  errorSignals,
+  feedbackList,
+  isNew,
+  kindLabel,
+  reportGroups,
+  reportSummary,
+  routeLabel,
+  srcLabel,
+  waitCount,
+  type FeedbackRow,
+  type ReportGroup,
+  type ReportRow,
+} from './inbox';
+import { DATA_BASIS, MODULE_KO, noticeBody, validateNotice, type NoticeRow } from './ops';
 
 /**
- * 가치 통합 관리자 (/admin) — 가치육아 · 가치택일 · 가치작명소를 한 화면에서.
- * 세 앱 모두 같은 틀(요약 숫자 → 추이 → 기능·유입·흐름 → 시간대·요일 → 앱별 카드 → 최근 이용 기록 → CSV)로 그린다.
- * 가치작명소는 저장소가 달라 로그인을 따로 들고, 한자 추가·제보 처리·의견도 여기서 한다.
+ * 가치 통합 관리자 (/admin) — 로그인 한 번(메인 프로젝트 하나) · 6탭
+ *  개요 · 가치육아 · 길일찾기 · 작명 · 인박스(한자 제보·의견·오류 신호) · 공지·운영
+ * 모든 분석은 baby_events 하나에서. 길일찾기·작명은 그중 자기 모듈 기록만 같은 틀로 그린다.
  */
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
@@ -43,161 +95,148 @@ const esc = (s: unknown) =>
 const fmt = (n: number) => n.toLocaleString('ko-KR');
 const pct = (n: number, total: number) => (total ? Math.round((n / total) * 100) : 0) + '%';
 const KST = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', ...o });
+const SETUP_NEED = 'naming.sql 설정 필요';
 
 type Metric = 'visitors' | 'visits' | 'newVisitors';
 const METRIC_LABEL: Record<Metric, string> = { visitors: '순 방문자', visits: '방문 수', newVisitors: '신규 방문자' };
 const UNIT_LABEL: Record<Unit, string> = { day: '일별', week: '주별', month: '월별' };
+type LoadState = 'ok' | 'missing' | 'forbidden' | 'error' | null;
 
 const state = {
-  app: 'baby' as AppId,
+  tab: 'overview' as TabId,
   demo: false,
   from: '',
   to: '',
   metric: 'visitors' as Metric,
   unit: 'day' as Unit,
+  /** 지금 기간 · 바로 앞 기간의 baby_events */
   rows: [] as StatRow[],
   prev: [] as StatRow[],
-  /** 불러오기 순서 번호 — 앱을 빨리 바꿔도 늦게 온 응답이 화면을 덮지 않게 */
+  reports: [] as ReportRow[],
+  reportsState: null as LoadState,
+  feedback: [] as FeedbackRow[],
+  feedbackState: null as LoadState,
+  notices: [] as NoticeRow[],
+  noticesState: null as LoadState,
+  probe: null as Record<string, ProbeState> | null,
+  loaded: false,
+  /** 불러오기 순서 번호 — 늦게 온 응답이 새 화면을 덮지 않게 */
   seq: 0,
 };
 const nm = {
   data: null as NamingData | null,
   extra: [] as ExtraRow[],
-  /** hanja_extra 표가 있으면 true, 없거나 권한이 없으면 false, 아직 모르면 null */
-  extraOk: null as boolean | null,
-  /** report_done 표의 처리 완료 목록 (표가 없으면 null → 이 브라우저에만 보관) */
-  serverDone: null as Set<string> | null,
+  extraState: null as LoadState,
 };
-const app = (): AppDef => APPS[state.app];
+const isModule = (t: TabId): t is ModuleId => t === 'baby' || t === 'luckyday' || t === 'naming';
+const mod = (): ModuleId => (isModule(state.tab) ? state.tab : 'baby');
+const app = (): AppDef => APPS[mod()];
+/** 지금 탭의 기록(가치육아는 전체, 길일찾기·작명은 모듈 가상 기록) */
+const cur = () => moduleView(state.rows, mod());
+const prevRows = () => moduleView(state.prev, mod());
+const stateOf = (e: unknown): LoadState =>
+  e instanceof TableMissingError ? 'missing' : e instanceof PermissionError ? 'forbidden' : 'error';
 
 /* ------------------------------------------------------------------ */
-/* 로그인 (Supabase Auth · 저장소마다 따로 · 탭을 닫으면 로그아웃)          */
-/* ------------------------------------------------------------------ */
-
-interface Sess {
-  access: string;
-  refresh: string;
-  exp: number;
-}
-const ss = {
-  get(p: Project): Sess | null {
-    try {
-      return JSON.parse(sessionStorage.getItem(p.ssKey) || 'null') as Sess | null;
-    } catch {
-      return null;
-    }
-  },
-  set(p: Project, v: Sess | null) {
-    try {
-      if (v) sessionStorage.setItem(p.ssKey, JSON.stringify(v));
-      else sessionStorage.removeItem(p.ssKey);
-    } catch {
-      /* 저장이 막혀도 이번 화면에서는 계속 쓴다 */
-    }
-  },
-};
-
-async function auth(p: Project, grant: 'password' | 'refresh_token', body: Record<string, string>): Promise<Sess> {
-  const r = await fetch(`${p.url}/auth/v1/token?grant_type=${grant}`, {
-    method: 'POST',
-    headers: { apikey: p.key, 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  const j = (await r.json().catch(() => ({}))) as Record<string, unknown>;
-  if (!r.ok) throw new Error(String(j.error_description || j.msg || j.message || '로그인에 실패했어요.'));
-  const s = { access: String(j.access_token), refresh: String(j.refresh_token), exp: Date.now() + (Number(j.expires_in) - 60) * 1000 };
-  ss.set(p, s);
-  return s;
-}
-
-async function token(p: Project): Promise<string | null> {
-  let s = ss.get(p);
-  if (!s) return null;
-  if (Date.now() > s.exp) {
-    try {
-      s = await auth(p, 'refresh_token', { refresh_token: s.refresh });
-    } catch {
-      ss.set(p, null);
-      return null;
-    }
-  }
-  return s.access;
-}
-
-class AuthError extends Error {
-  constructor(public project: ProjectId) {
-    super('auth');
-  }
-}
-
-/** 기간 기록을 1,000줄씩 나눠 가져온다 */
-async function fetchRows(a: AppDef, fromDay: string): Promise<StatRow[]> {
-  const p = PROJECTS[a.project];
-  const t = await token(p);
-  if (!t) throw new AuthError(p.id);
-  const rows: StatRow[] = [];
-  const page = 1000;
-  const since = encodeURIComponent(kstStartIso(fromDay));
-  for (let from = 0; from < 100000; from += page) {
-    const q = `${p.url}/rest/v1/${a.table}?select=created_at,event,visitor,session,device,app_mode,referrer,meta&created_at=gte.${since}&order=created_at.asc`;
-    const r = await fetch(q, { headers: { apikey: p.key, Authorization: 'Bearer ' + t, Range: `${from}-${from + page - 1}`, 'Range-Unit': 'items' } });
-    if (r.status === 401) throw new AuthError(p.id);
-    if (r.status === 404) throw new Error(`${a.name} 통계 표(${a.table})가 아직 없어요. ${a.sqlFile}를 먼저 실행해 주세요.`);
-    if (!r.ok) throw new Error(`${a.name} 데이터를 불러오지 못했어요 (${r.status}).`);
-    const part = (await r.json()) as StatRow[];
-    rows.push(...part);
-    if (part.length < page) break;
-  }
-  return rows;
-}
-
-/**
- * 가치육아 안의 '아기 작명'에서 보낸 없는 한자 제보·의견은 baby_events(가치택일 저장소)에 쌓인다.
- * 가치작명소 화면에서 함께 보이도록 그 두 종류만 더 읽어 온다. 로그인 전이면 조용히 건너뛴다.
- */
-async function fetchBabyNamingRows(fromDay: string): Promise<StatRow[]> {
-  const p = PROJECTS[APPS.baby.project];
-  const t = await token(p).catch(() => null);
-  if (!t) return [];
-  const since = encodeURIComponent(kstStartIso(fromDay));
-  const q = `${p.url}/rest/v1/${APPS.baby.table}?select=created_at,event,visitor,session,device,app_mode,referrer,meta&event=in.(hanja_report,feedback)&created_at=gte.${since}&order=created_at.asc&limit=5000`;
-  try {
-    const r = await fetch(q, { headers: { apikey: p.key, Authorization: 'Bearer ' + t } });
-    if (!r.ok) return [];
-    const rows = (await r.json()) as StatRow[];
-    return rows.map((x) => ({ ...x, meta: { ...(x.meta ?? {}), via: 'baby' } }));
-  } catch {
-    return [];
-  }
-}
-
-/** 가치작명소 저장소의 관리용 표(hanja_extra · report_done) 읽고 쓰기 */
-async function api<T = unknown>(path: string, opt: RequestInit = {}): Promise<T | null> {
-  const p = PROJECTS.naming;
-  const t = await token(p);
-  if (!t) throw new AuthError('naming');
-  const r = await fetch(`${p.url}/rest/v1/${path}`, {
-    ...opt,
-    headers: { apikey: p.key, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json', ...(opt.headers as Record<string, string> | undefined) },
-  });
-  if (r.status === 401) throw new AuthError('naming');
-  const j = r.status === 204 ? null : ((await r.json().catch(() => null)) as Record<string, unknown> | null);
-  if (!r.ok) {
-    const e = new Error(String((j && (j.message || j.hint)) || '오류 ' + r.status)) as Error & { status?: number };
-    e.status = r.status;
-    throw e;
-  }
-  return j as T | null;
-}
-
-/* ------------------------------------------------------------------ */
-/* 그리기 도구                                                          */
+/* 화면 전환 · 테마                                                      */
 /* ------------------------------------------------------------------ */
 
 function show(view: 'vSetup' | 'vLogin' | 'vDash') {
   (['vSetup', 'vLogin', 'vDash'] as const).forEach((id) => ($('#' + id).hidden = id !== view));
   $('#logout').hidden = view !== 'vDash' || state.demo;
 }
+
+const THEME_KEY = 'gachi-admin-theme';
+type Theme = 'system' | 'light' | 'dark';
+const THEME_KO: Record<Theme, string> = { system: '시스템', light: '라이트', dark: '다크' };
+function readTheme(): Theme {
+  try {
+    const v = localStorage.getItem(THEME_KEY);
+    return v === 'light' || v === 'dark' ? v : 'system';
+  } catch {
+    return 'system';
+  }
+}
+function applyTheme(t: Theme) {
+  if (t === 'system') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.dataset.theme = t;
+  $('#themeBtn').textContent = `테마: ${THEME_KO[t]}`;
+  $('#themeBtn2').textContent = `화면 테마: ${THEME_KO[t]} (누르면 바뀌어요)`;
+}
+function nextTheme() {
+  const order: Theme[] = ['system', 'light', 'dark'];
+  const t = order[(order.indexOf(readTheme()) + 1) % 3];
+  try {
+    if (t === 'system') localStorage.removeItem(THEME_KEY);
+    else localStorage.setItem(THEME_KEY, t);
+  } catch {
+    /* 저장 못 해도 이번 화면은 바뀐다 */
+  }
+  applyTheme(t);
+  if (state.loaded && isModule(state.tab)) renderStats();
+}
+$('#themeBtn').addEventListener('click', nextTheme);
+$('#themeBtn2').addEventListener('click', nextTheme);
+
+function setTab(t: TabId, push = true) {
+  state.tab = t;
+  $$<HTMLButtonElement>('#tabBar [role="tab"]').forEach((b) => {
+    const on = b.dataset.tab === t;
+    b.setAttribute('aria-selected', String(on));
+    b.tabIndex = on ? 0 : -1;
+  });
+  $$('[data-panel]').forEach((p) => (p.hidden = !(p.dataset.panel ?? '').split(' ').includes(t)));
+  if (isModule(t)) {
+    $('#pStats').setAttribute('aria-labelledby', `tab-${t}`);
+    $$('[data-only]').forEach((el) => (el.hidden = el.dataset.only !== t));
+  }
+  $('#toolbar').hidden = t === 'ops';
+  $('#period').hidden = t === 'ops';
+  const a = APPS[mod()];
+  const toApp = $<HTMLAnchorElement>('#toApp');
+  toApp.href = isModule(t) ? a.url : '/home';
+  toApp.textContent = isModule(t) ? `${a.name}로 가기` : '앱으로 가기';
+  if (push) {
+    try {
+      const u = new URL(location.href);
+      u.searchParams.set('tab', t);
+      u.hash = '';
+      history.replaceState(null, '', u.pathname + u.search);
+    } catch {
+      /* 주소를 못 바꿔도 화면은 바뀐다 */
+    }
+  }
+  $(`#tab-${t}`).scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  tabEnd();
+  if (state.loaded) renderTab();
+  if (t === 'ops' && !state.demo && state.noticesState === null) void loadNotices();
+}
+$('#tabBar').addEventListener('click', (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLElement>('[data-tab]');
+  if (b) setTab(b.dataset.tab as TabId);
+});
+// 탭바를 끝까지 밀면 오른쪽 흐림 표시를 끈다
+function tabEnd() {
+  const b = $('#tabBar');
+  $('.tabwrap').classList.toggle('end', b.scrollLeft + b.clientWidth >= b.scrollWidth - 4);
+}
+$('#tabBar').addEventListener('scroll', tabEnd, { passive: true });
+window.addEventListener('resize', tabEnd);
+$('#tabBar').addEventListener('keydown', (e) => {
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  const i = TABS.indexOf(state.tab);
+  const n = TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
+  setTab(n);
+  $(`#tab-${n}`).focus();
+});
+document.addEventListener('click', (e) => {
+  const g = (e.target as HTMLElement).closest<HTMLElement>('[data-goto]');
+  if (g) setTab(g.dataset.goto as TabId);
+});
+
+/* ------------------------------------------------------------------ */
+/* 그리기 도구                                                          */
+/* ------------------------------------------------------------------ */
 
 function kpi(label: string, value: string, cur: number, prev: number, note: string, alert = false) {
   const c = change(cur, prev);
@@ -290,11 +329,11 @@ const shareBars = (items: [string, number][], total: number) =>
   items.map(([label, n]) => ({ label, value: n, text: `${fmt(n)} · ${pct(n, total)}` }));
 
 /* ------------------------------------------------------------------ */
-/* 공통 화면                                                            */
+/* 통계 탭(가치육아 · 길일찾기 · 작명) — 같은 틀                            */
 /* ------------------------------------------------------------------ */
 
 function renderTrend() {
-  const series = timeSeries(state.rows, state.from, state.to, state.unit);
+  const series = timeSeries(cur(), state.from, state.to, state.unit);
   const m = state.metric;
   const tipOf = (b: Bucket) => `${b.from === b.to ? b.from : `${b.from} ~ ${b.to}`} · ${METRIC_LABEL[m]} ${fmt(b[m])}${m === 'visits' ? '회' : '명'}`;
   $('#trendTitle').textContent = `${app().name} · ${UNIT_LABEL[state.unit]} ${METRIC_LABEL[m]}`;
@@ -321,12 +360,11 @@ function renderTrend() {
 
 function renderRefs() {
   const a = app();
-  const groups = referrerGroups(state.rows, a.hostOnly);
+  const groups = referrerGroups(cur(), false);
   const total = groups.reduce((n, g) => n + g.n, 0);
   const el = $('#refs');
-  $('#refNote').textContent = a.hostOnly
-    ? '방문 기준 · 가치택일은 들어온 사이트 이름과 홍보 링크만 기록해요'
-    : '방문 기준 · 줄을 누르면 검색어·글 주소를 볼 수 있어요';
+  $('#refNote').textContent =
+    a.id === 'baby' ? '방문 기준 · 줄을 누르면 검색어·글 주소를 볼 수 있어요' : `${a.name}을 연 방문 기준 · 앱에 들어온 경로 · 줄을 누르면 검색어·글 주소`;
   if (!total) {
     el.innerHTML = '<p class="empty">아직 기록이 없어요</p>';
     return;
@@ -352,7 +390,7 @@ function renderRefs() {
 /** 최근 이용 기록: 방문(세션)마다 한 줄 · 펼치면 행동 순서 */
 function renderSessions() {
   const a = app();
-  const { list, total } = sessionGroups(state.rows, 100);
+  const { list, total } = sessionGroups(cur(), a.id === 'luckyday' ? 40 : 100);
   const fStart = KST({ month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
   const fStep = KST({ hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
   const label = (e: string) => a.labels[e] ?? e;
@@ -369,10 +407,10 @@ function renderSessions() {
         if (act(r.event)) cnt[r.event] = (cnt[r.event] ?? 0) + 1;
       });
       const entries = Object.entries(cnt);
-      const hot = entries.some(([e]) => a.hot.includes(e));
+      const hot = entries.some(([e]) => e === 'client_error');
       const brief = entries.map(([e, n]) => (a.short[e] ?? label(e)) + (n > 1 ? n : '')).join('·') || '둘러보기';
       const chips =
-        entries.map(([e, n]) => `<i class="sc${a.hot.includes(e) ? ' hot' : ''}">${esc(label(e))}${n > 1 ? ' ' + n : ''}</i>`).join('') ||
+        entries.map(([e, n]) => `<i class="sc${e === 'client_error' ? ' hot' : ''}">${esc(label(e))}${n > 1 ? ' ' + n : ''}</i>`).join('') ||
         '<i class="sc dim">둘러보기만</i>';
       const ref = g.referrer ? ({ kakaotalk: '카카오톡', share: '공유 링크' } as Record<string, string>)[g.referrer] ?? g.referrer : '';
       const dur = durationText(g.start, g.end);
@@ -394,49 +432,55 @@ function renderSessions() {
     .join('');
 }
 
-function render() {
+function renderStats() {
   const a = app();
   const act = actOf(a);
-  const cur = summarize(state.rows, act);
-  const prev = summarize(state.prev, act);
+  const R = cur();
+  const P = prevRows();
+  const c = summarize(R, act);
+  const p = summarize(P, act);
   const days = spanDays(state.from, state.to);
   $('#period').textContent = `${a.name} · ${state.from} ~ ${state.to} (${days}일) · 비교: 바로 앞 ${days}일`;
+  const extra = a.kpis.map((k) => kpi(k.label, `${fmt(k.value(R))}${k.unit}`, k.value(R), k.value(P), k.note(R), k.alert?.(R)));
+  if (a.id === 'naming') {
+    const groups = currentGroups();
+    const w = groups ? waitCount(groups) : 0;
+    const note =
+      state.reportsState === 'ok' || state.demo ? `대기 ${fmt(w)}건 · 인박스에서 확인` : state.reportsState === 'missing' ? SETUP_NEED : '불러오지 못했어요';
+    extra.push(kpi('없는 한자 제보', `${fmt(state.reports.length)}건`, state.reports.length, 0, note, w > 0));
+  }
   $('#kpis').innerHTML = [
-    kpi('순 방문자', `${fmt(cur.visitors)}명`, cur.visitors, prev.visitors, `신규 ${fmt(cur.newVisitors)} · 재방문 ${fmt(cur.returning)}`),
-    kpi('방문 수', `${fmt(cur.visits)}회`, cur.visits, prev.visits, `1인당 ${cur.perVisitor.toFixed(1)}회${a.id === 'baby' ? ` · 화면 이동 ${fmt(cur.pageviews)}회` : ''}`),
-    kpi('신규 방문자', `${fmt(cur.newVisitors)}명`, cur.newVisitors, prev.newVisitors, '처음 들어온 사람'),
-    kpi('기능 사용률', `${Math.round(cur.activeRate * 100)}%`, Math.round(cur.activeRate * 1000), Math.round(prev.activeRate * 1000), '방문 중 기능을 한 번이라도 쓴 비율'),
-    ...a.kpis.map((k) => kpi(k.label, `${fmt(k.value(state.rows))}${k.unit}`, k.value(state.rows), k.value(state.prev), k.note(state.rows), k.alert?.(state.rows))),
+    kpi('순 방문자', `${fmt(c.visitors)}명`, c.visitors, p.visitors, `신규 ${fmt(c.newVisitors)} · 재방문 ${fmt(c.returning)}`),
+    kpi('방문 수', `${fmt(c.visits)}회`, c.visits, p.visits, `1인당 ${c.perVisitor.toFixed(1)}회${a.id === 'baby' ? ` · 화면 이동 ${fmt(c.pageviews)}회` : ''}`),
+    kpi('신규 방문자', `${fmt(c.newVisitors)}명`, c.newVisitors, p.newVisitors, a.id === 'baby' ? '처음 들어온 사람' : '앱에 처음 들어온 사람'),
+    kpi('기능 사용률', `${Math.round(c.activeRate * 100)}%`, Math.round(c.activeRate * 1000), Math.round(p.activeRate * 1000), '방문 중 기능을 한 번이라도 쓴 비율'),
+    ...extra,
   ].join('');
 
   renderTrend();
-  hbars($('#features'), usageBars(featureUsage(state.rows, a.labels, act)));
+  hbars($('#features'), usageBars(featureUsage(R, a.labels, act)));
   renderRefs();
-  const fn = funnel(state.rows, a.funnel, act);
+  const fn = funnel(R, a.funnel, act);
   $('#funnelNote').textContent = a.funnelNote;
   hbars($('#funnel'), shareBars(fn, fn[0][1]), fn[0][1] || 1);
-  const vTotal = cur.visits || 1;
-  hbars($('#devices'), shareBars(deviceSplit(state.rows), vTotal), vTotal);
+  const vTotal = c.visits || 1;
+  hbars($('#devices'), shareBars(deviceSplit(R), vTotal), vTotal);
 
-  const hours = hourly(state.rows);
+  const hours = hourly(R);
   barChart($('#hourChart'), hours.map((v, h) => ({ label: `${h}시`, value: v, tip: `${h}시~${h + 1}시 · 방문 ${fmt(v)}회` })), '시간대별 방문 막대 차트', 3);
   const peak = hours.indexOf(Math.max(...hours));
   $('#hourNote').textContent = hours[peak] ? `한국 시간 기준 · 가장 붐비는 시간 ${peak}시~${peak + 1}시` : '한국 시간 기준';
   const WD = ['월', '화', '수', '목', '금', '토', '일'];
-  const wk = weekly(state.rows);
+  const wk = weekly(R);
   barChart($('#weekChart'), wk.map((v, i) => ({ label: WD[i], value: v, tip: `${WD[i]}요일 · 방문 ${fmt(v)}회` })), '요일별 방문 막대 차트', 1);
   const wpeak = wk.indexOf(Math.max(...wk));
   $('#weekNote').textContent = wk[wpeak] ? `가장 많이 들어오는 요일: ${WD[wpeak]}요일` : '월~일';
 
   if (a.id === 'baby') renderBaby();
-  if (a.id === 'taekil') renderTaekil();
+  if (a.id === 'luckyday') renderLucky();
   if (a.id === 'naming') renderNaming();
   renderSessions();
 }
-
-/* ------------------------------------------------------------------ */
-/* 앱별 카드                                                            */
-/* ------------------------------------------------------------------ */
 
 function renderBaby() {
   const R = state.rows;
@@ -459,160 +503,181 @@ function renderBaby() {
   hbars($('#stages'), shareBars(st, stTotal), stTotal || 1);
 }
 
-function renderTaekil() {
-  const S = state.rows.filter((r) => r.event === 'search');
-  const byCat = metaUsage(S, 'search', 'cat', (k) => TAEKIL_CAT[k] ?? k);
+function renderLucky() {
+  const V = cur();
+  const S = V.filter((r) => r.event === 'search');
+  const byCat = metaUsage(S, 'search', 'purpose', (k) => PURPOSE[k] ?? k);
   hbars(
     $('#byCat'),
-    Object.keys(TAEKIL_CAT)
-      .map((k) => byCat.find((x) => x.key === k) ?? { key: k, label: TAEKIL_CAT[k], count: 0, users: 0 })
+    Object.keys(PURPOSE)
+      .map((k) => byCat.find((x) => x.key === k) ?? { key: k, label: PURPOSE[k], count: 0, users: 0 })
       .sort((a, b) => b.count - a.count)
       .map((x) => ({ label: x.label, value: x.count, text: `${fmt(x.count)}회 · ${pct(x.count, S.length)}` }))
   );
-  const chk = S.filter((r) => r.meta?.check).length;
-  $('#catNote').textContent = S.length ? `조회 중 ‘생각해 둔 날짜’를 함께 넣은 비율 ${pct(chk, S.length)}` : '';
-  const avgDays = S.length ? Math.round(S.reduce((n, r) => n + (Number(r.meta?.days) || 0), 0) / S.length) : 0;
-  kv(
-    $('#cond'),
-    S.length
-      ? [
-          ['평균 조회 기간', `${avgDays}일`],
-          ['2명 이상 함께 조회', pct(S.filter((r) => Number(r.meta?.people) > 1).length, S.length)],
-          ['시각 모름 포함', pct(S.filter((r) => Number(r.meta?.unk) > 0).length, S.length)],
-          ['초기화 버튼 사용', `${fmt(state.rows.filter((r) => r.event === 'reset').length)}번`],
-          ['일 종류 탭 이동', `${fmt(state.rows.filter((r) => r.event === 'cat').length)}번`],
-        ]
-      : []
-  );
+  $('#catNote').textContent = S.length ? `조회 ${fmt(S.length)}회 기준` : '';
+  kv($('#cond'), luckyConditions(V));
 }
 
 function renderNaming() {
-  const R = state.rows;
-  const count = (e: string) => R.filter((r) => r.event === e).length;
-  // 탭별 이용
-  const tabs = metaUsage(R, 'tab', 'tab', (k) => NAMING_TAB[k] ?? k);
-  hbars($('#tabs'), tabs.map((x) => ({ label: x.label, value: x.count, text: `${fmt(x.count)}회 · ${fmt(x.users)}명` })));
-  // 추천 페이지 깊이
-  const recS = new Set(R.filter((r) => r.event === 'recommend').map((r) => r.session));
-  const deep: Record<string, number> = {};
-  R.filter((r) => r.event === 'more' && r.meta?.page).forEach((r) => {
-    const k = String(r.session);
-    deep[k] = Math.max(deep[k] ?? 1, Number(r.meta?.page));
+  const V = cur();
+  const tabs = ['rec', 'find', 'mine', 'save'].map((k) => {
+    const rs = V.filter((r) => r.event === k);
+    return { key: k, label: NAMING_TAB[k], count: rs.length, users: new Set(rs.map((r) => r.visitor)).size };
   });
-  const bk: Record<string, number> = { '1페이지만': 0, '2페이지': 0, '3페이지': 0, '4~5페이지': 0, '6페이지 이상': 0 };
-  recS.forEach((sid) => {
-    const d = deep[String(sid)] ?? 1;
-    bk[d === 1 ? '1페이지만' : d === 2 ? '2페이지' : d === 3 ? '3페이지' : d <= 5 ? '4~5페이지' : '6페이지 이상']++;
-  });
-  hbars($('#depth'), shareBars(Object.entries(bk).filter((x) => x[1]), recS.size), recS.size || 1);
-  // 이름 비교
-  const mines = R.filter((r) => r.event === 'mine');
-  const sc = mines.map((r) => r.meta?.score).filter((v): v is number => typeof v === 'number');
-  const avg = sc.length ? sc.reduce((a, b) => a + b, 0) / sc.length : 0;
-  $('#mineStat').innerHTML = `<div><b class="num">${fmt(mines.length)}</b><span>이름 비교</span></div><div><b class="num">${sc.length ? Math.round(avg) : '—'}</b><span>지금 이름 평균 점수</span></div><div><b class="num">${pct(count('rename_go'), mines.length)}</b><span>개명 후보 보기로 이어짐</span></div>`;
-  const sb: Record<string, number> = { '90점 이상': 0, '80~89점': 0, '70~79점': 0, '60~69점': 0, '60점 미만': 0 };
-  sc.forEach((v) => sb[v >= 90 ? '90점 이상' : v >= 80 ? '80~89점' : v >= 70 ? '70~79점' : v >= 60 ? '60~69점' : '60점 미만']++);
-  hbars($('#mineDist'), shareBars(Object.entries(sb).filter((x) => x[1]), sc.length), sc.length || 1);
-  // 많이 찾아본 이름
-  const names = metaUsage(R, 'find', 'name').sort((a, b) => b.count - a.count).slice(0, 10);
-  hbars($('#topNames'), names.map((x) => ({ label: x.label, value: x.count, text: `${fmt(x.count)}회` })));
-  renderFeedback();
-  renderReports();
+  hbars($('#tabs'), tabs.map((x) => ({ label: x.label, value: x.users, text: `${fmt(x.users)}명 · ${fmt(x.count)}회` })));
+  const groups = currentGroups();
+  const fb = state.feedback.length;
+  $('#nmInboxText').textContent =
+    state.reportsState === 'missing' && !state.demo
+      ? `${SETUP_NEED} · 공지·운영 탭의 SQL 안내를 실행하면 제보·의견이 여기에 모여요`
+      : `한자 제보 대기 ${fmt(groups ? waitCount(groups) : 0)} · 의견 ${fmt(fb)} → 인박스`;
   renderExtra();
 }
 
 /* ------------------------------------------------------------------ */
-/* 가치작명소 관리: 의견 · 제보 · 한자 추가                               */
+/* 개요                                                                 */
 /* ------------------------------------------------------------------ */
 
-const DONE_KEY = 'gachi-baby-admin:naming-done';
-const localDone = () => {
-  try {
-    return new Set<string>(JSON.parse(localStorage.getItem(DONE_KEY) || '[]') as string[]);
-  } catch {
-    return new Set<string>();
-  }
-};
-const localDoneSet = (s: Set<string>) => {
-  try {
-    localStorage.setItem(DONE_KEY, JSON.stringify([...s]));
-  } catch {
-    /* 저장소가 막힌 브라우저 */
-  }
-};
-const doneGet = () => new Set([...localDone(), ...(nm.serverDone ?? [])]);
+function currentGroups(): ReportGroup[] | null {
+  return nm.data ? reportGroups(state.reports, nm.data.db) : null;
+}
+function renderOverview() {
+  const groups = currentGroups();
+  const probeOk = state.probe ? Object.values(state.probe).filter((s) => s === 'ok').length : null;
+  const cards = overviewSummary({
+    rows: state.rows,
+    waitGroups: groups ? waitCount(groups) : 0,
+    feedback: state.feedback.length,
+    errors: errorSignals(state.rows).total,
+    probeOk,
+  });
+  $('#period').textContent = `전체 요약 · ${state.from} ~ ${state.to} (${spanDays(state.from, state.to)}일)`;
+  $('#ovCards').innerHTML = cards
+    .map(
+      (c) => `<section class="card ovcard${c.alert ? ' alert' : ''}"><h2>${esc(c.title)}</h2><ul class="ovlist">${c.items
+        .map(([k, v]) => `<li><span>${esc(k)}</span><b class="num">${esc(v)}</b></li>`)
+        .join('')}</ul><button type="button" class="btn ghost small" data-goto="${c.tab}">${esc(TAB_LABEL[c.tab])} 탭에서 자세히 ›</button></section>`
+    )
+    .join('');
+}
 
-function renderFeedback() {
-  const fbs = state.rows.filter((r) => r.event === 'feedback' && r.meta?.msg).reverse();
-  const recent3 = Date.now() - 3 * 86400000;
-  const f = KST({ month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
-  $('#fbNum').textContent = fbs.length ? `${fbs.length}건` : '';
-  $('#fbList').innerHTML = fbs.length
-    ? fbs
-        .map(
-          (r) => `<div class="fb-item"><div class="fb-meta"><span class="num">${esc(f.format(new Date(r.created_at)))}</span><span>${r.device === 'mobile' ? '휴대폰' : 'PC'}</span>${
-            r.meta?.tab ? `<span>${esc(NAMING_TAB[String(r.meta.tab)] ?? r.meta.tab)} 화면에서</span>` : ''
-          }${r.meta?.via === 'baby' ? '<span>가치육아 앱</span>' : ''}${Date.parse(r.created_at) > recent3 ? '<span class="badge-new">NEW</span>' : ''}</div><p class="fb-msg">${esc(r.meta?.msg)}</p></div>`
-        )
-        .join('')
-    : '<p class="empty">이 기간에 들어온 의견이 없어요.</p>';
+/* ------------------------------------------------------------------ */
+/* 인박스 — 한자 제보 · 의견 · 오류 신호                                   */
+/* ------------------------------------------------------------------ */
+
+function renderBadge() {
+  const g = currentGroups();
+  const w = g ? waitCount(g) : 0;
+  const b = $('#inboxBadge');
+  b.hidden = !w;
+  b.textContent = String(w);
+  b.setAttribute('aria-label', `대기 제보 ${w}건`);
 }
 
 function renderReports() {
   const el = $('#reports');
-  if (!nm.data) {
+  if (!state.demo && state.reportsState === 'missing') {
+    $('#repSummary').textContent = '';
+    el.innerHTML = `<p class="setup-note">${SETUP_NEED} · naming_reports 표가 아직 없어요. 공지·운영 탭의 SQL 안내대로 실행해 주세요.</p>`;
+    return;
+  }
+  if (!state.demo && state.reportsState && state.reportsState !== 'ok') {
+    el.innerHTML = `<p class="empty">${state.reportsState === 'forbidden' ? '읽을 권한이 없어요. SQL의 관리자 이메일을 확인해 주세요.' : '제보를 불러오지 못했어요.'}</p>`;
+    return;
+  }
+  const groups = currentGroups();
+  if (!groups) {
     el.innerHTML = '<p class="empty">한자 목록을 불러오는 중이에요…</p>';
     return;
   }
-  const groups = reportGroups(state.rows, nm.data.db, doneGet());
-  const W: Record<string, string> = { find: '한자 찾기', compare: '이름 비교' };
-  const recent3 = Date.now() - 3 * 86400000;
   const day = KST({ month: 'numeric', day: 'numeric' });
-  const n = (s: string) => groups.filter((g) => g.state === s).length;
-  $('#repSummary').textContent = groups.length ? ` · 대기 ${n('wait')}종 · 추가됨 ${n('added')}종 · 처리 완료 ${n('done')}종 · 처리 불가 ${n('reject')}종` : '';
-  // 요약 숫자의 '없는 한자 제보'는 대기 종류 수로 알려 준다
-  const k = $$('.kpi').find((x) => x.querySelector('.k')?.textContent === '없는 한자 제보');
-  if (k && groups.length) {
-    k.classList.toggle('alert', n('wait') > 0);
-    const small = k.querySelector('small');
-    if (small) small.textContent = `대기 ${n('wait')}종 · 아래에서 확인`;
-  }
+  $('#repSummary').textContent = groups.length ? ' · ' + reportSummary(groups) : '';
+  const dis = state.demo ? ' disabled title="예시 데이터 모드에서는 바꾸지 않아요"' : '';
   el.innerHTML = groups.length
-    ? `<table class="rep"><thead><tr><th>상태</th><th>소리</th><th>한자</th><th>뜻(사용자 입력)</th><th class="r">횟수</th><th>어디서</th><th>마지막 제보</th></tr></thead><tbody>${groups
+    ? `${state.demo ? '<p class="setup-note">예시 데이터 모드에서는 처리 상태를 바꾸지 않아요.</p>' : ''}<table class="rep"><thead><tr><th>상태</th><th>소리</th><th>한자</th><th>뜻(사용자 입력)</th><th class="r">횟수</th><th>어디서</th><th>마지막 제보</th></tr></thead><tbody>${groups
         .map((g) => {
-          const k2 = g.eum + '|' + g.hanja;
+          const ids = esc(g.ids.join(','));
           const st =
             g.state === 'added'
               ? `<span class="st ok">✅ 추가됨 ${esc(g.chars)} · ${esc(g.addedDate.slice(5).replace('-', '.'))}</span>`
               : g.state === 'done'
-                ? `<span class="st ok">✔ 처리 완료</span> <button type="button" class="mini" data-undone="${esc(k2)}">되돌리기</button>`
+                ? `<span class="st ok">✔ 처리 완료</span> <button type="button" class="mini" data-status="open" data-ids="${ids}"${dis}>되돌리기</button>`
                 : g.state === 'reject'
-                  ? `<span class="st no">✕ 처리 불가</span> <button type="button" class="mini" data-undone="${esc('x:' + k2)}">되돌리기</button>`
-                  : `<span class="st wait">대기</span> <button type="button" class="mini add" data-add="${esc(g.eum + '|' + g.hanja + '|' + (g.hun[0] ?? ''))}">한자 추가</button> <button type="button" class="mini" data-done="${esc(k2)}">처리 완료</button> <button type="button" class="mini no" data-done="${esc('x:' + k2)}" title="소리만 있고 한자·뜻이 없어 확인할 수 없는 제보 등">처리 불가</button>`;
+                  ? `<span class="st no">✕ 처리 불가</span> <button type="button" class="mini" data-status="open" data-ids="${ids}"${dis}>되돌리기</button>`
+                  : `<span class="st wait">대기</span> <button type="button" class="mini add" data-add="${esc(g.eum + '|' + g.hanja + '|' + (g.hun[0] ?? ''))}">한자 추가</button> <button type="button" class="mini" data-status="done" data-ids="${ids}"${dis}>처리 완료</button> <button type="button" class="mini no" data-status="impossible" data-ids="${ids}"${dis} title="소리만 있고 한자·뜻이 없어 확인할 수 없는 제보 등">처리 불가</button>`;
           const hunNote =
             (g.state === 'wait' && !g.hanja && !g.hun.length ? '<br><small class="muted">한자·뜻이 없어 어떤 글자인지 알 수 없어요 · 처리 불가 권장</small>' : '') +
             (g.force && g.state === 'wait' ? '<br><small class="muted">같은 뜻 글자가 있다고 안내했지만 다른 글자라고 함</small>' : '');
-          return `<tr class="${g.state}"><td>${st}</td><td>${esc(g.eum)}${g.hanja ? '' : `<br><small class="muted">현재 ${nm.data?.db.eumCount[g.eum] ?? 0}자</small>`}</td><td class="h">${
+          return `<tr class="${g.state}"><td>${st}</td><td>${esc(g.eum) || '<span class="muted">모름</span>'}${g.hanja || !g.eum ? '' : `<br><small class="muted">현재 ${nm.data?.db.eumCount[g.eum] ?? 0}자</small>`}</td><td class="h">${
             esc(g.hanja) || '<span class="muted">모름</span>'
-          }</td><td>${esc(g.hun.join(', ')) || '—'}${hunNote}</td><td class="r num">${fmt(g.n)}</td><td>${esc(g.where.map((w) => W[w] ?? w).join(', ')) || '—'}</td><td class="num">${esc(
+          }</td><td>${esc(g.hun.join(', ')) || '—'}${hunNote}</td><td class="r num">${fmt(g.n)}</td><td>${esc(g.where.map(srcLabel).join(', ')) || '—'}</td><td class="num">${esc(
             day.format(new Date(g.last))
-          )}${Date.parse(g.last) > recent3 ? '<span class="badge-new">NEW</span>' : ''}</td></tr>`;
+          )}${isNew(g.last) ? '<span class="badge-new">NEW</span>' : ''}</td></tr>`;
         })
         .join('')}</tbody></table>`
     : '<p class="empty">이 기간에 들어온 제보가 없어요.</p>';
 }
 
-const SETUP_MSG =
-  '처음 한 번만 설정이 필요해요: 가치작명소 Supabase → <b>SQL Editor</b>에 가치작명소 저장소의 <code>supabase/hanja_admin.sql</code> 내용을 붙여넣고, 안의 <code>admin@example.com</code>을 관리자 이메일로 바꾼 뒤 <b>Run</b>을 눌러 주세요.';
+function renderFeedback() {
+  const el = $('#fbList');
+  if (!state.demo && state.feedbackState === 'missing') {
+    $('#fbNum').textContent = '';
+    el.innerHTML = `<p class="setup-note">${SETUP_NEED} · naming_feedback 표가 아직 없어요.</p>`;
+    return;
+  }
+  const list = feedbackList(state.feedback);
+  const f = KST({ month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+  $('#fbNum').textContent = list.length ? `${list.length}건` : '';
+  el.innerHTML = list.length
+    ? list
+        .map(
+          (x) => `<div class="fb-item"><div class="fb-meta"><span class="num">${esc(f.format(new Date(x.at)))}</span><span>${esc(x.device)}</span>${
+            x.tab ? `<span>${esc(x.tab)} 화면에서</span>` : ''
+          }${x.isNew ? '<span class="badge-new">NEW</span>' : ''}</div><p class="fb-msg">${esc(x.msg)}</p></div>`
+        )
+        .join('')
+    : '<p class="empty">이 기간에 들어온 의견이 없어요.</p>';
+}
+
+function renderErrors() {
+  const v = errorSignals(state.rows);
+  $('#errNum').textContent = v.total ? `${v.total}건` : '';
+  if (!v.total) {
+    $('#errBody').innerHTML = `<p class="empty">${ERROR_EMPTY}</p>`;
+    return;
+  }
+  const f = KST({ month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+  const tbl = (head: string, rows: [string, number][], lab: (k: string) => string) =>
+    `<table class="rep"><thead><tr><th>${head}</th><th class="r">건수</th></tr></thead><tbody>${rows
+      .map(([k, n]) => `<tr><td>${esc(lab(k))}</td><td class="r num">${fmt(n)}</td></tr>`)
+      .join('')}</tbody></table>`;
+  $('#errBody').innerHTML = `<div class="grid2"><div class="tw">${tbl('종류', v.byKind, kindLabel)}</div><div class="tw">${tbl('화면', v.byRoute, routeLabel)}</div></div>
+    <h3>최근 기록</h3><div class="tw"><table class="rep"><thead><tr><th>시각</th><th>종류</th><th>화면</th></tr></thead><tbody>${v.recent
+      .map((x) => `<tr><td class="num">${esc(f.format(new Date(x.at)))}</td><td>${esc(kindLabel(x.kind))}</td><td>${esc(routeLabel(x.route))}</td></tr>`)
+      .join('')}</tbody></table></div>`;
+}
+
+function renderInbox() {
+  $('#period').textContent = `인박스 · ${state.from} ~ ${state.to} (${spanDays(state.from, state.to)}일)`;
+  renderReports();
+  renderFeedback();
+  renderErrors();
+}
+
+/* ------------------------------------------------------------------ */
+/* 작명 — 한자 추가 · 앱 공지 (메인 프로젝트 hanja_extra)                   */
+/* ------------------------------------------------------------------ */
 
 function renderExtra() {
-  $('#addSetup').hidden = nm.extraOk !== false;
-  $('#addSetup').innerHTML = state.demo ? '예시 데이터 모드에서는 추가해도 저장되지 않아요. 입력하면 자동으로 채워지는 모습만 미리 볼 수 있어요.' : SETUP_MSG;
-  $('#hanjaSrc').textContent = nm.data
-    ? nm.data.source === 'live'
-      ? `한자 목록: 가치작명소 최신본 ${fmt(nm.data.db.rows.length)}자 기준으로 판정해요`
-      : `한자 목록: 가치작명소 최신본을 읽지 못해 관리자에 함께 넣은 사본(${fmt(nm.data.db.rows.length)}자)으로 판정해요`
-    : '';
+  const missing = !state.demo && nm.extraState === 'missing';
+  $('#addSetup').hidden = !(state.demo || missing || nm.extraState === 'forbidden');
+  $('#addSetup').innerHTML = state.demo
+    ? '예시 데이터 모드에서는 추가해도 저장되지 않아요. 입력하면 자동으로 채워지는 모습만 미리 볼 수 있어요.'
+    : missing
+      ? `${SETUP_NEED} · 메인 프로젝트 SQL Editor에서 <code>supabase/naming.sql</code>을 실행하면 한자 추가가 켜져요 (공지·운영 탭에 원문이 있어요).`
+      : '저장 권한이 없어요. SQL의 관리자 이메일이 로그인 이메일과 같은지 확인해 주세요';
+  $<HTMLButtonElement>('#aSave').disabled = missing;
+  $('#hanjaSrc').textContent = nm.data ? `한자 목록: 관리자에 함께 넣은 작명 한자 ${fmt(nm.data.db.rows.length)}자 기준으로 판정해요` : '';
   const base = nm.data?.db.baseKeys;
   const day = (t: string) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date(t)).slice(5).replace('-', '.');
   $('#extraList').innerHTML = nm.extra.length
@@ -624,33 +689,26 @@ function renderExtra() {
             )}</td><td>${esc(r.elem)}</td><td class="num">${esc(day(r.created_at))}</td><td>${r.notice ? '✔' : '—'}</td><td><button type="button" class="mini" data-del="${esc(r.id)}">삭제</button></td></tr>`
         )
         .join('')}</tbody></table>`
-    : `<p class="empty">${nm.extraOk ? '아직 관리자 화면에서 추가한 한자가 없어요.' : '설정 후 여기에 추가한 한자가 쌓여요.'}</p>`;
+    : `<p class="empty">${nm.extraState === 'ok' ? '아직 관리자 화면에서 추가한 한자가 없어요.' : '설정 후 여기에 추가한 한자가 쌓여요.'}</p>`;
 }
 
-async function loadNamingExtras() {
+async function loadExtras() {
   nm.data = await loadNamingData();
   if (state.demo) {
-    nm.extraOk = false;
+    nm.extra = [];
+    nm.extraState = null;
     return;
   }
   try {
-    nm.extra = (await api<ExtraRow[]>('hanja_extra?select=*&order=created_at.desc')) ?? [];
-    nm.extraOk = true;
+    nm.extra = await fetchHanjaExtra();
+    nm.extraState = 'ok';
     nm.data.db.absorb(nm.extra);
   } catch (e) {
     if (e instanceof AuthError) throw e;
-    nm.extraOk = false;
-  }
-  try {
-    const rows = (await api<{ key: string }[]>('report_done?select=key')) ?? [];
-    nm.serverDone = new Set(rows.map((r) => r.key));
-  } catch (e) {
-    if (e instanceof AuthError) throw e;
-    nm.serverDone = null;
+    nm.extra = [];
+    nm.extraState = stateOf(e);
   }
 }
-
-/* ---------- 한자 추가 폼 (가치작명소 관리자와 같은 규칙) ---------- */
 
 const inp = (s: string) => $<HTMLInputElement>(s);
 function lockAuto(lock: boolean) {
@@ -805,16 +863,16 @@ $('#addForm').addEventListener('submit', async (e) => {
   if (!same && d && !d.inmyeong && !confirm(`${row.ch}는 대법원 인명용 한자 목록에서 확인되지 않아요.\n출생신고에 못 쓸 수 있는 글자예요. 그래도 추가할까요?`))
     return setMsg('추가를 취소했어요 (인명용 아님)', 'bad');
   if (state.demo) return setMsg('예시 모드라 저장하지 않았어요 (실제 로그인 후에는 바로 추가돼요)', 'ok');
-  if (nm.extraOk === false) {
+  if (nm.extraState === 'missing') {
     $('#addSetup').hidden = false;
-    return setMsg('먼저 위 안내대로 설정을 한 번 해 주세요', 'bad');
+    return setMsg('naming.sql 설정 필요 · 공지·운영 탭의 SQL 안내를 먼저 실행해 주세요', 'bad');
   }
   const btn = $<HTMLButtonElement>('#aSave');
   btn.disabled = true;
   try {
-    await api('hanja_extra', { method: 'POST', body: JSON.stringify(row), headers: { Prefer: 'return=minimal' } });
-    await loadNamingExtras();
-    render();
+    await addHanjaExtra(row);
+    await loadExtras();
+    renderAll();
     resetForm();
     setMsg(
       same
@@ -823,23 +881,30 @@ $('#addForm').addEventListener('submit', async (e) => {
       'ok'
     );
   } catch (x) {
-    if (x instanceof AuthError) return needLogin('naming');
-    const err = x as Error & { status?: number };
-    setMsg(err.status === 403 || /row-level|permission/i.test(err.message) ? '저장 권한이 없어요. SQL의 관리자 이메일이 로그인 이메일과 같은지 확인해 주세요' : '저장하지 못했어요: ' + err.message, 'bad');
+    if (x instanceof AuthError) return needLogin();
+    const err = x as Error;
+    setMsg(
+      x instanceof PermissionError || /row-level|permission/i.test(err.message)
+        ? '저장 권한이 없어요. SQL의 관리자 이메일이 로그인 이메일과 같은지 확인해 주세요'
+        : x instanceof TableMissingError
+          ? 'naming.sql 설정 필요 · hanja_extra 표가 아직 없어요'
+          : '저장하지 못했어요: ' + err.message,
+      'bad'
+    );
   } finally {
     btn.disabled = false;
   }
 });
 
-// 제보의 '한자 추가' · '처리 완료/불가' · 되돌리기 · 추가한 한자 삭제
+// 제보의 '한자 추가' · 처리 완료/불가/되돌리기 · 추가한 한자 삭제
 document.addEventListener('click', async (e) => {
   const t = e.target as HTMLElement;
   const add = t.closest<HTMLElement>('[data-add]');
-  const done = t.closest<HTMLElement>('[data-done]');
-  const undone = t.closest<HTMLElement>('[data-undone]');
+  const status = t.closest<HTMLButtonElement>('[data-status]');
   const del = t.closest<HTMLElement>('[data-del]');
   if (add) {
     const [eum, hz, hun] = (add.dataset.add ?? '').split('|');
+    setTab('naming');
     resetForm();
     $('#addForm').dataset.eum = eum || '';
     inp('#aHun').dataset.forCh = hz || '';
@@ -853,40 +918,204 @@ document.addEventListener('click', async (e) => {
     $('#addCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
     setTimeout(() => inp(hz ? '#aHun' : '#aCh').focus({ preventScroll: true }), 350);
   }
-  if (done || undone) {
-    const key = (done ? done.dataset.done : undone?.dataset.undone) ?? '';
-    const loc = localDone();
-    const server = nm.serverDone && !state.demo;
-    if (done) {
-      if (server) {
-        nm.serverDone?.add(key);
-        api('report_done', { method: 'POST', body: JSON.stringify({ key }), headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' } }).catch(() => {});
-      } else loc.add(key);
-    } else {
-      loc.delete(key);
-      if (server) {
-        nm.serverDone?.delete(key);
-        api('report_done?key=eq.' + encodeURIComponent(key), { method: 'DELETE' }).catch(() => {});
-      }
+  if (status && !status.disabled) {
+    if (state.demo) return;
+    const ids = (status.dataset.ids ?? '').split(',').map(Number).filter(Number.isFinite);
+    const st = status.dataset.status as 'open' | 'done' | 'impossible';
+    status.disabled = true;
+    try {
+      await updateReportStatus(ids, st);
+      const now = new Date().toISOString();
+      state.reports = state.reports.map((r) => (ids.includes(r.id) ? { ...r, status: st, handled_at: st === 'open' ? null : now } : r));
+      renderAll();
+    } catch (x) {
+      if (x instanceof AuthError) return needLogin();
+      alert('처리 상태를 바꾸지 못했어요: ' + (x as Error).message);
+      status.disabled = false;
     }
-    localDoneSet(loc);
-    renderReports();
   }
   if (del) {
     const r = nm.extra.find((x) => String(x.id) === del.dataset.del);
-    if (!r || !confirm(`${r.ch}(${r.hun} ${r.eum})를 가치작명소에서 뺄까요?`)) return;
+    if (!r || !confirm(`${r.ch}(${r.hun} ${r.eum})를 작명 한자 목록에서 뺄까요?`)) return;
     try {
-      await api('hanja_extra?id=eq.' + r.id, { method: 'DELETE' });
+      await deleteHanjaExtra(r.id);
       nm.data = null;
       void load();
     } catch (x) {
+      if (x instanceof AuthError) return needLogin();
       alert('삭제하지 못했어요: ' + (x as Error).message);
     }
   }
 });
 
 /* ------------------------------------------------------------------ */
-/* 불러오기 · 앱 바꾸기                                                  */
+/* 공지·운영                                                            */
+/* ------------------------------------------------------------------ */
+
+const toLocalInput = (iso: string | null) => {
+  if (!iso) return '';
+  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul', dateStyle: 'short', timeStyle: 'short' }).format(new Date(iso)).replace(' ', 'T');
+};
+const fromLocalInput = (v: string) => (v ? new Date(`${v}:00+09:00`).toISOString() : null);
+let editing: number | null = null;
+
+async function loadNotices() {
+  if (state.demo) {
+    state.notices = [];
+    state.noticesState = null;
+    renderOps();
+    return;
+  }
+  try {
+    state.notices = await fetchNotices();
+    state.noticesState = 'ok';
+  } catch (e) {
+    if (e instanceof AuthError) return needLogin();
+    state.notices = [];
+    state.noticesState = stateOf(e);
+  }
+  if (state.tab === 'ops') renderOps();
+}
+
+function renderNotices() {
+  const missing = !state.demo && state.noticesState === 'missing';
+  $('#noticeSetup').hidden = !(state.demo || missing || state.noticesState === 'forbidden');
+  $('#noticeSetup').innerHTML = state.demo
+    ? '예시 데이터 모드에서는 공지를 저장하지 않아요. 입력 검사만 해 볼 수 있어요.'
+    : missing
+      ? `${SETUP_NEED} · app_notices 표가 아직 없어요. 아래 SQL 안내의 naming.sql을 실행해 주세요. <button type="button" class="mini" data-copy-sql>SQL 복사</button>`
+      : '공지를 읽을 권한이 없어요. SQL의 관리자 이메일을 확인해 주세요.';
+  $<HTMLButtonElement>('#nSave').disabled = missing;
+  const f = KST({ month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+  const when = (n: NoticeRow) => (n.starts_at || n.ends_at ? `${n.starts_at ? f.format(new Date(n.starts_at)) : '처음'} ~ ${n.ends_at ? f.format(new Date(n.ends_at)) : '계속'}` : '기간 제한 없음');
+  $('#noticeList').innerHTML = state.notices.length
+    ? `<table class="rep"><thead><tr><th>제목</th><th>대상</th><th>상태</th><th>기간</th><th>작성</th><th></th></tr></thead><tbody>${state.notices
+        .map(
+          (n) =>
+            `<tr><td><b>${esc(n.title)}</b>${n.body ? `<br><small class="muted">${esc(n.body)}</small>` : ''}</td><td>${(n.modules || [])
+              .map((m) => `<span class="chip">${esc(MODULE_KO[m as keyof typeof MODULE_KO] ?? m)}</span>`)
+              .join(' ')}</td><td>${n.enabled ? '<span class="st ok">켜짐</span>' : '<span class="st no">꺼짐</span>'}</td><td>${esc(when(n))}</td><td class="num">${esc(
+              f.format(new Date(n.created_at))
+            )}</td><td><button type="button" class="mini" data-ntoggle="${n.id}">${n.enabled ? '끄기' : '켜기'}</button> <button type="button" class="mini" data-nedit="${n.id}">수정</button> <button type="button" class="mini no" data-ndel="${n.id}">삭제</button></td></tr>`
+        )
+        .join('')}</tbody></table>`
+    : `<p class="empty">${missing ? '설정 후 여기에 공지가 쌓여요.' : '아직 쓴 공지가 없어요.'}</p>`;
+}
+
+function renderOps() {
+  renderNotices();
+  const p = state.probe;
+  $('#dbStatus').innerHTML = `<table class="rep"><thead><tr><th>표</th><th>상태</th></tr></thead><tbody>${PROBE_TABLES.map(
+    (t) => `<tr><td><code>${t}</code></td><td>${state.demo ? '예시 데이터 모드' : p ? esc(PROBE_LABEL[p[t]]) : '확인 중…'}</td></tr>`
+  ).join('')}</tbody></table>`;
+  const B = DATA_BASIS;
+  $('#basis').textContent = `일정 ${B.events} · 출처 ${B.facts} · 캐릭터 ${B.characters} · 한자 ${fmt(B.hanjaCore)}(+${fmt(B.hanjaExt)}) · 성씨 ${B.surnames} · 버전 ${B.version} · 최근 변경 ${B.updated}`;
+  optOutLabel();
+}
+
+const readNoticeForm = () => ({
+  title: inp('#nTitle').value,
+  body: $<HTMLTextAreaElement>('#nBody').value,
+  modules: $$<HTMLInputElement>('input[name="nMod"]').filter((x) => x.checked).map((x) => x.value),
+  enabled: inp('#nEnabled').checked,
+  starts_at: fromLocalInput(inp('#nStart').value),
+  ends_at: fromLocalInput(inp('#nEnd').value),
+});
+const nMsg = (t: string, cls: '' | 'ok' | 'bad' = '') => {
+  $('#nMsg').textContent = t;
+  $('#nMsg').className = 'amsg' + (cls ? ' ' + cls : '');
+};
+function resetNoticeForm() {
+  ($('#noticeForm') as HTMLFormElement).reset();
+  $$<HTMLInputElement>('input[name="nMod"]').forEach((x) => (x.checked = true));
+  inp('#nEnabled').checked = true;
+  editing = null;
+  $('#nCancel').hidden = true;
+  $('#nSave').textContent = '공지 저장';
+}
+$('#nCancel').addEventListener('click', () => {
+  resetNoticeForm();
+  nMsg('');
+});
+$('#noticeForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const input = readNoticeForm();
+  const err = validateNotice(input);
+  if (err) return nMsg(err, 'bad');
+  if (state.demo) return nMsg('예시 데이터 모드라 저장하지 않았어요 (입력 검사는 통과했어요)', 'ok');
+  const btn = $<HTMLButtonElement>('#nSave');
+  btn.disabled = true;
+  try {
+    if (editing != null) await updateNotice(editing, noticeBody(input));
+    else await createNotice(noticeBody(input));
+    nMsg(editing != null ? '공지를 고쳤어요' : '공지를 저장했어요 · 사용자가 앱을 새로 열면 보여요', 'ok');
+    resetNoticeForm();
+    await loadNotices();
+  } catch (x) {
+    if (x instanceof AuthError) return needLogin();
+    nMsg(x instanceof TableMissingError ? `${SETUP_NEED} · app_notices 표가 없어요` : x instanceof PermissionError ? '저장 권한이 없어요' : '저장하지 못했어요: ' + (x as Error).message, 'bad');
+  } finally {
+    btn.disabled = false;
+  }
+});
+document.addEventListener('click', async (e) => {
+  const t = e.target as HTMLElement;
+  if (t.closest('[data-copy-sql]')) {
+    try {
+      await navigator.clipboard.writeText(namingSql);
+      alert('naming.sql 내용을 복사했어요. Supabase SQL Editor에 붙여넣고, admin@example.com을 관리자 이메일로 바꾼 뒤 Run 하세요.');
+    } catch {
+      alert('복사하지 못했어요. 아래 원문을 직접 선택해 복사해 주세요.');
+    }
+    return;
+  }
+  const tog = t.closest<HTMLElement>('[data-ntoggle]');
+  const ed = t.closest<HTMLElement>('[data-nedit]');
+  const dl = t.closest<HTMLElement>('[data-ndel]');
+  const n = state.notices.find((x) => String(x.id) === (tog ?? ed ?? dl)?.dataset[tog ? 'ntoggle' : ed ? 'nedit' : 'ndel']);
+  if (!n) return;
+  try {
+    if (tog) {
+      await updateNotice(n.id, { enabled: !n.enabled });
+      await loadNotices();
+    }
+    if (ed) {
+      editing = n.id;
+      inp('#nTitle').value = n.title;
+      $<HTMLTextAreaElement>('#nBody').value = n.body;
+      $$<HTMLInputElement>('input[name="nMod"]').forEach((x) => (x.checked = (n.modules || []).includes(x.value)));
+      inp('#nEnabled').checked = n.enabled;
+      inp('#nStart').value = toLocalInput(n.starts_at);
+      inp('#nEnd').value = toLocalInput(n.ends_at);
+      $('#nCancel').hidden = false;
+      $('#nSave').textContent = '공지 고치기';
+      $('#noticeCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    if (dl && confirm(`‘${n.title}’ 공지를 지울까요?`)) {
+      await deleteNotice(n.id);
+      await loadNotices();
+    }
+  } catch (x) {
+    if (x instanceof AuthError) return needLogin();
+    alert('공지를 바꾸지 못했어요: ' + (x as Error).message);
+  }
+});
+
+/** SQL 설정 안내 — 로그인 전 화면과 운영 탭이 같은 내용 */
+function setupHtml() {
+  return `<ol class="steps">
+    <li><b>필수 · 작명·공지 표</b>: 메인 Supabase 프로젝트 → <b>SQL Editor</b>에 <code>supabase/naming.sql</code> 전체를 붙여넣고, 안의 <code>admin@example.com</code>을 관리자 이메일로 바꾼 뒤 <b>Run</b> (여러 번 실행해도 안전해요).
+      <details class="sql"><summary>naming.sql 원문 보기</summary><pre>${esc(namingSql)}</pre></details>
+      <button type="button" class="btn ghost small" data-copy-sql>naming.sql 복사</button></li>
+    <li><b>통계 표</b>: 같은 프로젝트에 <code>supabase/baby_events.sql</code>(이미 실행했다면 건너뛰기). 길일찾기·작명 사용 기록도 모두 여기에 쌓여요.</li>
+    <li><b>길일찾기</b>: 예전 가치택일 저장소의 <code>taekil.sql</code>은 외부 파일이에요. 통합앱 길일찾기는 <code>baby_events</code>만 써요.</li>
+    <li><b>예전 작명 데이터 옮기기(1회)</b>: <code>supabase/legacy_migrate.sql</code> 안내대로 구 프로젝트에서 INSERT 문을 뽑아 메인에서 실행해요.</li>
+    <li><b>관리자 계정</b>: 메인 프로젝트 <b>Authentication → Users</b>의 관리자 이메일 계정 하나 · SQL의 이메일과 같아야 읽고 쓸 수 있어요.</li>
+  </ol>`;
+}
+
+/* ------------------------------------------------------------------ */
+/* 불러오기                                                             */
 /* ------------------------------------------------------------------ */
 
 const today = () => kstDay(new Date());
@@ -895,62 +1124,64 @@ function setPreset(days: number) {
   state.from = addDays(state.to, -(days - 1));
 }
 
-/** 이 저장소의 로그인이 필요할 때 */
-function needLogin(p: ProjectId) {
-  ss.set(PROJECTS[p], null);
-  if (p === 'taekil') {
-    show('vLogin');
-    return;
-  }
-  $('#dashBody').hidden = true;
-  $('#nmLogin').hidden = false;
-  $('#updated').textContent = '';
-  const main = $<HTMLInputElement>('#email').value;
-  if (main && !inp('#nmEmail').value) inp('#nmEmail').value = main;
+function needLogin() {
+  logout();
+  state.loaded = false;
+  show('vLogin');
 }
 
-function applyApp() {
-  const a = app();
-  $$('#appSeg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.app === a.id)));
-  $$('[data-only]').forEach((el) => (el.hidden = el.dataset.only !== a.id));
-  const toApp = $<HTMLAnchorElement>('#toApp');
-  toApp.href = a.url;
-  toApp.textContent = `${a.name}로 가기`;
-  if (a.url.startsWith('http')) {
-    toApp.target = '_blank';
-    toApp.rel = 'noopener';
-  } else toApp.removeAttribute('target');
-  $('#optOut').hidden = !a.optOut;
+function renderTab() {
+  renderBadge();
+  if (state.tab === 'overview') renderOverview();
+  else if (isModule(state.tab)) renderStats();
+  else if (state.tab === 'inbox') renderInbox();
+  else renderOps();
 }
+const renderAll = renderTab;
 
 async function load() {
   const seq = ++state.seq;
-  const a = app();
-  applyApp();
   $('#dashErr').hidden = true;
-  $('#nmLogin').hidden = true;
-  $('#dashBody').hidden = false;
   $('#updated').textContent = '불러오는 중…';
   const prevR = previousRange(state.from, state.to);
   try {
-    const all = state.demo ? a.demo(prevR.from, state.to) : await fetchRows(a, prevR.from);
-    if (a.id === 'naming' && !state.demo) {
-      const extra = await fetchBabyNamingRows(prevR.from);
-      if (extra.length) all.push(...extra), all.sort((x, y) => (x.created_at < y.created_at ? -1 : 1));
+    let all: StatRow[];
+    if (state.demo) {
+      all = babyDemo(prevR.from, state.to);
+      state.reports = demoReports();
+      state.feedback = demoFeedback();
+      state.reportsState = state.feedbackState = 'ok';
+    } else {
+      all = await fetchBabyRows(prevR.from);
+      const [rep, fb] = await Promise.allSettled([fetchNamingReports(state.from), fetchNamingFeedback(state.from)]);
+      for (const r of [rep, fb]) if (r.status === 'rejected' && r.reason instanceof AuthError) throw r.reason;
+      state.reports = rep.status === 'fulfilled' ? rep.value : [];
+      state.reportsState = rep.status === 'fulfilled' ? 'ok' : stateOf(rep.reason);
+      state.feedback = fb.status === 'fulfilled' ? fb.value : [];
+      state.feedbackState = fb.status === 'fulfilled' ? 'ok' : stateOf(fb.reason);
     }
-    if (a.id === 'naming') await loadNamingExtras();
+    await loadExtras();
     if (seq !== state.seq) return;
     state.rows = inRange(all, state.from, state.to);
     state.prev = inRange(all, prevR.from, prevR.to);
-    render();
+    state.loaded = true;
+    renderTab();
     $('#updated').textContent = `갱신 ${KST({ hour: '2-digit', minute: '2-digit' }).format(new Date())} · 기록 ${fmt(state.rows.length)}건`;
     if (!state.demo && !state.rows.length) {
-      $('#dashErr').textContent = `이 기간에 ${a.name} 기록이 없어요. 실제 서비스 주소에서 들어온 방문만 쌓이고, 관리자 이메일이 SQL의 이메일과 같아야 보여요.`;
+      $('#dashErr').textContent = '이 기간에 기록이 없어요. 실제 서비스 주소에서 들어온 방문만 쌓이고, 관리자 이메일이 SQL의 이메일과 같아야 보여요.';
       $('#dashErr').hidden = false;
+    }
+    if (!state.demo) {
+      state.probe = await probeTables().catch((e) => {
+        if (e instanceof AuthError) throw e;
+        return null;
+      });
+      if (seq === state.seq) renderTab();
+      if (state.tab === 'ops' || state.noticesState === null) void loadNotices();
     }
   } catch (e) {
     if (seq !== state.seq) return;
-    if (e instanceof AuthError) return needLogin(e.project);
+    if (e instanceof AuthError) return needLogin();
     $('#updated').textContent = '';
     $('#dashErr').textContent = (e as Error).message;
     $('#dashErr').hidden = false;
@@ -960,18 +1191,6 @@ async function load() {
 function pressed(seg: string, btn: HTMLElement) {
   $$(`${seg} button`).forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
 }
-
-function setApp(id: AppId) {
-  if (!APP_ORDER.includes(id)) return;
-  state.app = id;
-  try {
-    history.replaceState(null, '', `${location.pathname}${location.search}#${id}`);
-  } catch {
-    /* 주소를 못 바꿔도 화면은 바뀐다 */
-  }
-  void load();
-}
-$$('#appSeg button').forEach((b) => b.addEventListener('click', () => setApp(b.dataset.app as AppId)));
 
 $$('#rangeSeg button').forEach((b) =>
   b.addEventListener('click', () => {
@@ -1018,19 +1237,14 @@ $$('#metricSeg button').forEach((b) =>
   })
 );
 $('#reload').addEventListener('click', () => {
-  if (state.app === 'naming') nm.data = null;
+  nm.data = null;
   void load();
 });
 
-// 지금 기간 기록을 엑셀에서 열 수 있는 CSV로 (한국 시간)
+// 지금 탭의 기록을 엑셀에서 열 수 있는 CSV로 (한국 시간)
 $('#csv').addEventListener('click', () => {
   const a = app();
-  const q = (v: unknown) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-  const t = (d: string) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul', dateStyle: 'short', timeStyle: 'medium' }).format(new Date(d));
-  const lines = [['앱', '시각(한국)', '기록', '기기', '실행 방식', '유입', '방문자ID', '세션', '상세'].map(q).join(',')].concat(
-    state.rows.map((r) => [a.name, t(r.created_at), a.labels[r.event] ?? r.event, r.device, r.app_mode, r.referrer, r.visitor, r.session, JSON.stringify(r.meta ?? {})].map(q).join(','))
-  );
-  const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+  const blob = new Blob([csvText(a.name, cur(), a.labels)], { type: 'text/csv;charset=utf-8' });
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
   link.download = `gachi-${a.id}-stats-${state.from}_${state.to}.csv`;
@@ -1062,6 +1276,7 @@ function startDemo() {
   state.demo = true;
   $('#demoBadge').hidden = false;
   show('vDash');
+  setTab(state.tab, false);
   void load();
 }
 $('#demoBtn').addEventListener('click', startDemo);
@@ -1069,66 +1284,30 @@ $('#demoBtn2').addEventListener('click', startDemo);
 $('#setupBtn').addEventListener('click', () => show('vSetup'));
 $('#toLogin').addEventListener('click', () => show('vLogin'));
 $('#logout').addEventListener('click', () => {
-  ss.set(PROJECTS.taekil, null);
-  ss.set(PROJECTS.naming, null);
+  logout();
+  state.loaded = false;
   show('vLogin');
 });
 
-const loginErr = (m: string) => (/invalid/i.test(m) ? '이메일 또는 비밀번호가 맞지 않아요.' : m);
 $('#vLogin').addEventListener('submit', async (e) => {
   e.preventDefault();
   const err = $('#loginErr');
   err.hidden = true;
-  const email = inp('#email').value.trim();
-  const pw = inp('#pw').value;
-  if (!email || !pw) {
-    err.textContent = '이메일과 비밀번호를 입력해 주세요.';
-    err.hidden = false;
-    return;
-  }
   const btn = $<HTMLButtonElement>('#loginBtn');
   btn.disabled = true;
   btn.textContent = '로그인 중…';
   try {
-    // 두 저장소에 함께 — 가치작명소가 실패해도(비밀번호가 다르면) 가치육아·가치택일은 들어간다
-    const [main] = await Promise.allSettled([
-      auth(PROJECTS.taekil, 'password', { email, password: pw }),
-      auth(PROJECTS.naming, 'password', { email, password: pw }),
-    ]);
-    if (main.status === 'rejected') throw main.reason;
-    inp('#nmEmail').value = email;
+    await login(inp('#email').value, inp('#pw').value);
+    inp('#pw').value = '';
     show('vDash');
+    setTab(state.tab, false);
     void load();
   } catch (x) {
-    err.textContent = loginErr((x as Error).message);
+    err.textContent = (x as Error).message;
     err.hidden = false;
   } finally {
     btn.disabled = false;
     btn.textContent = '로그인';
-  }
-});
-$('#nmLogin').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const err = $('#nmLoginErr');
-  err.hidden = true;
-  const email = inp('#nmEmail').value.trim();
-  const pw = inp('#nmPw').value;
-  if (!email || !pw) {
-    err.textContent = '이메일과 비밀번호를 입력해 주세요.';
-    err.hidden = false;
-    return;
-  }
-  const btn = $<HTMLButtonElement>('#nmLoginBtn');
-  btn.disabled = true;
-  try {
-    await auth(PROJECTS.naming, 'password', { email, password: pw });
-    inp('#nmPw').value = '';
-    void load();
-  } catch (x) {
-    err.textContent = loginErr((x as Error).message);
-    err.hidden = false;
-  } finally {
-    btn.disabled = false;
   }
 });
 
@@ -1137,19 +1316,21 @@ let resizeTimer = 0;
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
   resizeTimer = window.setTimeout(() => {
-    if (!$('#vDash').hidden && !$('#dashBody').hidden && (state.rows.length || state.demo)) render();
+    if (!$('#vDash').hidden && state.loaded && isModule(state.tab)) renderStats();
   }, 200);
 });
 
 /* ---------- 시작 ---------- */
+$$('.setup-body').forEach((el) => (el.innerHTML = setupHtml()));
+applyTheme(readTheme());
 setPreset(7);
 optOutLabel();
-const fromHash = location.hash.slice(1) as AppId;
-if (APP_ORDER.includes(fromHash)) state.app = fromHash;
-applyApp();
+state.tab = tabFromLocation(location);
+setTab(state.tab, /[?&]tab=/.test(location.search) || !!location.hash);
 if (/[?&]demo\b/.test(location.search)) startDemo();
-else if (!PROJECTS.taekil.url || !PROJECTS.taekil.key) show('vSetup');
-else if (ss.get(PROJECTS.taekil)) {
+else if (readSession()) {
   show('vDash');
-  void load();
+  ensureToken()
+    .then((t) => (t ? load() : needLogin()))
+    .catch(() => needLogin());
 } else show('vLogin');

@@ -1,6 +1,6 @@
 /**
  * 가치작명소 화면 로직 — gachi-naming 최신본(6b12e6d) docs/index.html의 UI 스크립트를 그대로 옮긴 순수 함수들.
- * 이름 분위기·조건, 새 이름 만들기, 추천 후보 묶음, 이름 풀이 문장, 부모 사주 조화, 가족 투표 링크.
+ * 이름 분위기·조건, 새 이름 만들기, 추천 후보 묶음, 이름 풀이 문장, 부모 사주 조화.
  * 모두 기기 안에서만 계산한다(서버로 보내는 것 없음).
  */
 import { NAMES, NG, ONE, SYL } from './names';
@@ -430,31 +430,6 @@ export function makePool(sur: Surname, gender: Gender | '', sj: Saju): Item[] {
     })
     .filter((x): x is Item => !!x)
     .sort((a, b) => b.ev.total - a.ev.total);
-}
-
-// ---------- 가족 투표 링크 (가치작명소 투표 화면으로 연결) ----------
-// 링크에는 이름·한자·점수·사주에 필요한/많은 기운(오행 글자)만 담음 — 생년월일·성별은 넣지 않음.
-// 투표는 가치작명소(gachi-naming.web.app)에서 받는다. 가치육아는 아무것도 서버로 보내지 않는다.
-export const VOTE_BASE = 'https://gachi-naming.web.app/';
-export interface VoteRow {
-  surKo: string;
-  surHz: string;
-  hz: string;
-  ko: string;
-  score: number;
-  need: string;
-  avoid: string;
-}
-const b64e = (str: string) =>
-  btoa(String.fromCharCode(...new TextEncoder().encode(str)))
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=+$/, '');
-export function voteLink(rows: VoteRow[], rand: () => number = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32) {
-  const abc = 'abcdefghijklmnopqrstuvwxyz0123456789';
-  const id = Array.from({ length: 10 }, () => abc[Math.floor(rand() * 36) % 36]).join('');
-  const d = b64e(JSON.stringify(rows.map((r) => [r.surKo, r.surHz, r.hz, r.ko, r.score, r.need, r.avoid])));
-  return { id, url: `${VOTE_BASE}?vote=${id}&d=${d}` };
 }
 
 // ---------- 부모 사주 읽기 ----------

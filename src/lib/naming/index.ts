@@ -4,7 +4,7 @@
  * 모든 계산은 기기 안에서 하고, 이름·생년월일은 어디로도 보내지 않는다.
  */
 import { KEYS } from '../storageKeys';
-import { NAMING_SUPABASE_KEY, NAMING_SUPABASE_URL } from './remote';
+import { fetchHanjaExtra } from './supabase';
 import engineSrc from './vendor/engine.js?raw';
 import lunarSrc from '../lucky-day/vendor/lunar.js?raw';
 
@@ -52,7 +52,7 @@ export interface Saju {
   tzNote: string;
   jieqiDay: boolean;
 }
-/** 투표 화면처럼 '필요한·많은 기운'만 아는 경우 */
+/** 저장한 이름처럼 '필요한·많은 기운'만 아는 경우 */
 export type SajuLite = Pick<Saju, 'need' | 'avoid'> & Partial<Saju>;
 export interface Gyeok {
   key: string;
@@ -185,21 +185,15 @@ export const extReady = () => extLoaded;
  * 받은 목록은 이 기기에 캐시해 두고 다음에 인터넷이 없어도 쓴다. 새로 합쳤으면 true.
  */
 export async function fetchExtra(): Promise<boolean> {
-  if (typeof location === 'undefined' || location.protocol !== 'https:' || /claude|anthropic|localhost/.test(location.hostname)) return false;
+  const rows = await fetchHanjaExtra();
+  if (!rows) return false;
   try {
-    const r = await fetch(
-      `${NAMING_SUPABASE_URL}/rest/v1/hanja_extra?select=ch,eum,hun,strokes,elem,radical,meaning,notice,created_at&order=created_at.asc`,
-      { headers: { apikey: NAMING_SUPABASE_KEY } }
-    );
-    if (!r.ok) return false;
-    const rows = (await r.json()) as unknown;
-    if (!Array.isArray(rows)) return false;
-    try {
-      localStorage.setItem(EXTRA_CACHE, JSON.stringify(rows));
-    } catch {
-      /* 캐시를 못 해도 이번에는 쓴다 */
-    }
-    mergeExtraRows(rows as ExtraRow[]);
+    localStorage.setItem(EXTRA_CACHE, JSON.stringify(rows));
+  } catch {
+    /* 캐시를 못 해도 이번에는 쓴다 */
+  }
+  try {
+    mergeExtraRows(rows as unknown as ExtraRow[]);
     Naming.index(coreRows);
     return true;
   } catch {

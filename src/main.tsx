@@ -6,8 +6,10 @@ import './styles/v3.css';
 import './styles/babytrend.css';
 import App from './App';
 import { initAnalytics } from './lib/analytics';
+import { installErrorSignals } from './lib/errorSignals';
 
 initAnalytics();
+installErrorSignals();
 
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

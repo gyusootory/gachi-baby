@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Naming as N, type El, type Evaluation, type Given, type Ranked, type SajuLite, type Surname } from '../../lib/naming';
 import { GY_LIFE, meanOf, reading, type FamilyFit } from '../../lib/naming/logic';
 import { ElTag } from './parts';
@@ -93,6 +94,7 @@ export function NameCard({
   onCopy?: () => void;
 }) {
   const { given, ev } = item;
+  const [dtOpen, setDtOpen] = useState(false);
   const fullKo = sur.ko + given.map((g) => g.ko).join('');
   const rd = reading(given, ev, sj);
   const P = ev.parts;
@@ -175,10 +177,10 @@ export function NameCard({
         )}
       </ul>
       <InmLine given={given} />
-      <details className="nm-dt">
+      <details className="nm-dt" open={dtOpen} onToggle={(e) => setDtOpen((e.currentTarget as HTMLDetailsElement).open)}>
         <summary>
           <span>
-            <b>상세 감명 보기</b>
+            <b>{dtOpen ? '상세 감명 접기' : '상세 감명 보기'}</b>
             <small>오행 보완 · 81수리 시기별 풀이 · 점수 구성</small>
           </span>
         </summary>

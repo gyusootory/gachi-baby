@@ -66,13 +66,11 @@ export function NamingGuide() {
       <details className="nm-gbox">
         <summary>자주 묻는 질문</summary>
         <p className="hq">정말 무료인가요?</p>
-        <p className="ha">네. 이름 추천, 한자 찾기, 지금 이름 풀이와 개명할 이름 비교, 저장과 가족 투표까지 결제 없이 쓸 수 있어요.</p>
+        <p className="ha">네. 이름 추천, 한자 찾기, 지금 이름 풀이와 개명할 이름 비교, 저장까지 결제 없이 쓸 수 있어요.</p>
         <p className="hq">입력한 생년월일은 저장되나요?</p>
         <p className="ha">서버로 보내지 않아요. 성씨·성별·생년월일·태어난 시각·부모 생년월일은 이 기기 안에서만 계산해요. 저장한 이름도 이 휴대폰에만 남아요.</p>
         <p className="hq">출생신고에 쓸 수 있는 한자인지 알려 주나요?</p>
         <p className="ha">이름 카드마다 대법원 인명용 한자 여부를 표시하고, 자동 추천에서는 인명용으로 확인된 글자만 써요. 목록은 바뀔 수 있으니 출생신고 전 한 번 더 확인해 주세요.</p>
-        <p className="hq">가족 투표는 어떻게 하나요?</p>
-        <p className="ha">이름을 2개 이상 저장한 뒤 저장 탭에서 2~5개를 골라 ‘투표 링크 보내기’를 누르세요. 가족은 가치작명소 투표 화면에서 호칭(엄마·아빠·할머니…)을 고르고 ♡로 투표해요.</p>
       </details>
       <p className="nm-credit">
         성명학 엔진·한자 사전: 가치작명소 · 대법원 인명용 한자(2024년 6월 확대분 포함) · korean-lunar-calendar(MIT)

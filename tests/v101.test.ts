@@ -11,10 +11,10 @@ import {
   readParents,
   reading,
   sajuOf,
-  voteLink,
   isErr,
 } from '../src/lib/naming/logic';
 import namingSrc from '../src/pages/Naming.tsx?raw';
+import logicSrc from '../src/lib/naming/logic.ts?raw';
 import luckySrc from '../src/pages/LuckyDay.tsx?raw';
 import storeSrc from '../src/lib/store.tsx?raw';
 import indexHtml from '../index.html?raw';
@@ -84,17 +84,9 @@ describe('v10.1 가치작명소 최신본 기능 이식', () => {
     expect(rd.sound).toMatch(/→/);
     expect(rd.flaw.length).toBeGreaterThan(5);
   });
-  it('가족 투표 링크: 가치작명소 투표 화면 · 생년월일 없음', () => {
-    const { id, url } = voteLink([
-      { surKo: '김', surHz: '金', hz: '瑞允', ko: '서윤', score: 90, need: '水木', avoid: '' },
-      { surKo: '김', surHz: '金', hz: '河潤', ko: '하윤', score: 88, need: '水木', avoid: '' },
-    ]);
-    expect(id).toMatch(/^[a-z0-9]{10}$/);
-    expect(url.startsWith('https://gachi-naming.web.app/?vote=')).toBe(true);
-    const d = new URL(url).searchParams.get('d')!;
-    const json = new TextDecoder().decode(Uint8Array.from(atob(d.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)));
-    expect(JSON.parse(json)[0]).toEqual(['김', '金', '瑞允', '서윤', 90, '水木', '']);
-    expect(json).not.toMatch(/20\d\d/);
+  it('v10.7: 가족 투표는 완전히 뺐다 — 투표 링크·외부 투표 화면 없음', () => {
+    expect(logicSrc).not.toMatch(/voteLink|VOTE_BASE|\?vote=/);
+    expect(namingSrc).not.toMatch(/voteLink|\?vote=/);
   });
 });
 
@@ -111,6 +103,6 @@ describe('v10.1 화면 개선', () => {
     expect(indexHtml).toContain("if (p.themeV !== 2 && theme === 'system') theme = 'light';");
   });
   it('캐시 키 v10.1', () => {
-    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-v10\.[1-6]-2026-12-18';/);
+    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-(?:v10\.[1-6]-2026-12-18|v10\.7-2026-12-19)';/);
   });
 });
