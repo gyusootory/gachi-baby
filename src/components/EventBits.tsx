@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { Check, ChevronRight } from 'lucide-react';
 import type { Cat, Phase, ResolvedEvent } from '../types';
 import { CAT_LABEL, CAT_SHORT, PHASE_LABEL, ddayLabel, formatRange, timingText } from '../lib/format';
@@ -56,7 +57,7 @@ function CheckButton({
   size = 'md',
 }: {
   event: ResolvedEvent;
-  onToggle: () => void;
+  onToggle: (el: HTMLElement) => void;
   size?: 'md' | 'sm';
 }) {
   return (
@@ -69,7 +70,7 @@ function CheckButton({
       onClick={(e) => {
         e.stopPropagation();
         e.preventDefault();
-        onToggle();
+        onToggle(e.currentTarget);
       }}
       onKeyDown={(e) => e.stopPropagation()}
     >
@@ -83,16 +84,25 @@ export function TopCard({
   rank,
   onClick,
   onToggleCheck,
+  leaving = false,
+  shiftPx = 0,
 }: {
   event: ResolvedEvent;
   rank: number;
   onClick: () => void;
-  onToggleCheck?: () => void;
+  /** 누른 체크 버튼을 넘겨 준다(홈의 '완료로 날아가기' 움직임 시작점) */
+  onToggleCheck?: (el: HTMLElement) => void;
+  /** 완료 체크 직후 — 완료 모양을 잠깐 보여 주고 옆으로 빠진다 */
+  leaving?: boolean;
+  /** 위 카드가 빠진 만큼(px) 아래에서 올라오는 움직임 */
+  shiftPx?: number;
 }) {
   const phase = phaseOf(event);
   return (
     <div
-      className={`top-card ${event.status === 'overdue' ? 'is-danger' : ''} ${event.done ? 'is-done' : ''}`}
+      className={`top-card ${event.status === 'overdue' ? 'is-danger' : ''} ${event.done ? 'is-done' : ''} ${leaving ? 'is-leaving' : ''} ${shiftPx ? 'is-shifting' : ''}`}
+      style={shiftPx ? ({ '--shift': `${shiftPx}px` } as CSSProperties) : undefined}
+      aria-hidden={leaving || undefined}
       data-phase={phase}
       role="button"
       tabIndex={0}
@@ -122,7 +132,7 @@ export function TopCard({
         <span className="tiny when">{timingText(event) || formatRange(event.fromISO, event.toISO)}</span>
         {onToggleCheck ? (
           <span className="check-wrap">
-            <span className="tiny check-label">{event.done ? '완료됨' : '완료'}</span>
+            <span className="tiny check-label">{leaving ? '완료!' : event.done ? '완료됨' : '완료'}</span>
             <CheckButton event={event} onToggle={onToggleCheck} size="sm" />
           </span>
         ) : (

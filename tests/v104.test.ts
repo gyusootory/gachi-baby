@@ -211,6 +211,6 @@ describe('v10.4 P1 — 검색·캘린더·탭 힌트·캐시', () => {
   });
 
   it('서비스워커 캐시 키 v10.4', () => {
-    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-(?:v10\.[4-6]-2026-12-18|v10\.7(?:\.1)?-2026-12-19)';/);
+    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-(?:v10\.[4-6]-2026-12-18|v10\.7(?:\.[12])?-2026-12-19)';/);
   });
 });

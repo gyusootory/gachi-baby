@@ -103,6 +103,6 @@ describe('v10.1 화면 개선', () => {
     expect(indexHtml).toContain("if (p.themeV !== 2 && theme === 'system') theme = 'light';");
   });
   it('캐시 키 v10.1', () => {
-    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-(?:v10\.[1-6]-2026-12-18|v10\.7(?:\.1)?-2026-12-19)';/);
+    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-(?:v10\.[1-6]-2026-12-18|v10\.7(?:\.[12])?-2026-12-19)';/);
   });
 });
