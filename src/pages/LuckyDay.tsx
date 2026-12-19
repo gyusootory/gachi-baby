@@ -1,7 +1,8 @@
+import { AppbarActions } from '../components/AppbarActions';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { setSaved, useLuckySaved } from '../lib/luckySaved';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { RotateCcw, Share2, Sparkles } from 'lucide-react';
+import { RotateCcw, Sparkles } from 'lucide-react';
 import { useApp } from '../lib/store';
 import { useToast } from '../lib/toast';
 import { track } from '../lib/analytics';
@@ -249,14 +250,6 @@ export default function LuckyDay() {
     if (out === 'failed') toast('공유를 열지 못했어요');
     track('module_use', { name: 'lucky_day', purpose: r.cat, action: 'share' });
   };
-  const shareApp = async () => {
-    const out = await shareWith({
-      title: '가치육아 길일찾기',
-      text: '출산·결혼·이사·개업·계약, 우리 가족의 좋은 날을 만세력으로 무료로 계산해 주는 가치육아 길일찾기예요.',
-      url: `${baseUrl()}?utm_source=share`,
-    });
-    if (out === 'copied') toast('링크를 복사했어요 · 카톡에 붙여넣기 하세요');
-  };
 
   const applyDue = (date: string) => {
     if (!child || !activeChildId) return;
@@ -329,11 +322,7 @@ export default function LuckyDay() {
           <p className="eyebrow">만세력 계산</p>
           <h1>길일찾기</h1>
         </div>
-        <div className="appbar-actions">
-          <button type="button" className="icon-btn" aria-label="길일찾기 공유하기" onClick={shareApp}>
-            <Share2 size={20} />
-          </button>
-        </div>
+        <AppbarActions />
       </header>
       <main className="page" style={{ paddingTop: 0 }}>
         <div className="ld-views" role="group" aria-label="길일 찾기와 저장한 길일">

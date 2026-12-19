@@ -141,6 +141,62 @@ export function moduleView(rows: StatRow[], mod: ModuleId): StatRow[] {
   return out.sort((a, b) => (a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : a.event === 'visit' ? -1 : 1));
 }
 
+/**
+ * 통합 기준 기록 — 방문은 가치육아 전체(모든 탭이 같은 순방문자), 기능 기록은 이 모듈 것만.
+ * 이 기록으로 summarize하면 visitors = 전체 순방문자, activeRate = 전체 방문 중 이 기능을 쓴 비율.
+ */
+export function unifiedView(rows: StatRow[], mod: ModuleId): StatRow[] {
+  if (mod === 'baby') return rows;
+  const out = rows.filter((r) => r.event === 'visit').concat(moduleRows(rows, mod).map((r) => ({ ...r, event: moduleEvent(r) })));
+  return out.sort((a, b) => (a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : a.event === 'visit' ? -1 : 1));
+}
+
+/* ------------------------------------------------------------------ */
+/* 기능별 이용자 — 순방문자는 하나, 기능마다 '써 본 사람'을 따로 센다       */
+/* ------------------------------------------------------------------ */
+
+/** 육아 일정 기능으로 치는 기록(아이 등록·앱 공유·설치·화면 이동은 기능 사용이 아님) */
+const BABY_FEATURE = new Set(['check', 'uncheck', 'event_open', 'growth_open', 'summary_open', 'calendar_add', 'child_edit_open', 'widget_open']);
+export const FEATURE_GROUPS: { id: ModuleId; label: string; match: (r: StatRow) => boolean }[] = [
+  { id: 'baby', label: '육아 일정', match: (r) => BABY_FEATURE.has(r.event) },
+  { id: 'naming', label: '작명', match: (r) => r.event === 'module_use' && r.meta?.name === 'naming' },
+  // 공유 링크로 결과만 본 것은 이용으로 치지 않는다
+  { id: 'luckyday', label: '길일찾기', match: (r) => r.event === 'module_use' && r.meta?.name === 'lucky_day' && r.meta?.action !== 'shared_open' },
+];
+export interface FeatureUser {
+  id: ModuleId;
+  label: string;
+  /** 이 기능을 한 번이라도 쓴 사람 */
+  users: number;
+  /** 기능을 쓴 횟수 */
+  uses: number;
+  /** 전체 순방문자 중 비율(0~1) */
+  share: number;
+}
+export interface FeatureUsers {
+  /** 가치육아 전체 순방문자(모든 탭 같은 값) */
+  visitors: number;
+  groups: FeatureUser[];
+  /** 기능 2개 이상을 쓴 사람 */
+  multi: number;
+  /** 들어왔지만 어떤 기능도 안 쓴 사람 */
+  none: number;
+}
+export function featureUsers(rows: StatRow[]): FeatureUsers {
+  const visitorSet = new Set(rows.filter((r) => r.event === 'visit').map((r) => r.visitor));
+  const visitors = visitorSet.size;
+  const per = new Map<string, Set<ModuleId>>();
+  const groups = FEATURE_GROUPS.map((g) => {
+    const hit = rows.filter(g.match);
+    const u = new Set(hit.map((r) => r.visitor));
+    u.forEach((v) => per.set(v, (per.get(v) ?? new Set<ModuleId>()).add(g.id)));
+    return { id: g.id, label: g.label, users: u.size, uses: hit.length, share: visitors ? u.size / visitors : 0 };
+  });
+  const multi = [...per.values()].filter((s) => s.size >= 2).length;
+  const none = [...visitorSet].filter((v) => !per.has(v)).length;
+  return { visitors, groups, multi, none };
+}
+
 /* ------------------------------------------------------------------ */
 /* 요약 숫자 — 탭 KPI와 개요 카드가 같은 함수를 쓴다                        */
 /* ------------------------------------------------------------------ */
@@ -210,47 +266,40 @@ export interface OverviewInput {
   probeOk: number | null;
 }
 export interface OverviewCard {
-  tab: ModuleId | 'inbox';
   title: string;
   items: [string, string][];
+  /** 카드 아래 '자세히' 버튼으로 갈 탭 */
+  links: (ModuleId | 'inbox')[];
   alert?: boolean;
+  wide?: boolean;
 }
-/** 개요 카드 4개 — 각 탭과 같은 함수로 계산해 숫자가 반드시 같다 */
+const pctText = (x: number) => `${Math.round(x * 100)}%`;
+/** 개요 카드 3개 — 전체(순방문자 하나) · 기능별 이용자 · 인박스. 각 탭과 같은 함수로 계산해 숫자가 반드시 같다 */
 export function overviewSummary(o: OverviewInput): OverviewCard[] {
   const b = babySummary(o.rows);
-  const l = luckySummary(moduleView(o.rows, 'luckyday'));
-  const n = namingSummary(moduleView(o.rows, 'naming'));
+  const f = featureUsers(o.rows);
   return [
     {
-      tab: 'baby',
-      title: '가치육아',
+      title: '가치육아 전체',
+      links: ['baby'],
       items: [
         ['순 방문자', `${fmt(b.visitors)}명`],
-        ['기능 사용률', `${Math.round(b.activeRate * 100)}%`],
-        ['일정 완료 체크', `${fmt(b.checks)}회`],
+        ['방문 수', `${fmt(b.visits)}회`],
+        ['신규 방문자', `${fmt(b.newVisitors)}명`],
+        ['기능 사용률', pctText(b.activeRate)],
       ],
     },
     {
-      tab: 'luckyday',
-      title: '길일찾기',
+      title: '기능별 이용자',
+      links: ['naming', 'luckyday'],
       items: [
-        ['순 방문자', `${fmt(l.visitors)}명`],
-        ['길일 조회', `${fmt(l.search)}회`],
-        ['날짜 저장', `${fmt(l.save)}회`],
+        ...f.groups.map((g): [string, string] => [g.label, `${fmt(g.users)}명 · ${pctText(g.share)}`]),
+        ['2개 이상 기능 이용', `${fmt(f.multi)}명`],
       ],
     },
     {
-      tab: 'naming',
-      title: '작명',
-      items: [
-        ['순 방문자', `${fmt(n.visitors)}명`],
-        ['이름 추천', `${fmt(n.rec)}회`],
-        ['이름 저장', `${fmt(n.save)}회`],
-      ],
-    },
-    {
-      tab: 'inbox',
       title: '인박스',
+      links: ['inbox'],
       alert: o.waitGroups > 0,
       items: [
         ['대기 제보', `${fmt(o.waitGroups)}종`],
@@ -337,7 +386,7 @@ const LUCKYDAY: AppDef = {
     ['날짜 저장', ['save']],
     ['가족 공유', ['share']],
   ],
-  funnelNote: '길일찾기를 연 방문(세션) 중 조회 → 저장 → 가족 공유까지 이어진 비율',
+  funnelNote: '가치육아 전체 방문(세션) 중 길일 조회 → 저장 → 가족 공유까지 이어진 비율',
   kpis: [
     {
       label: '길일 조회',
@@ -391,7 +440,7 @@ const NAMING: AppDef = {
     ['이름 저장', ['save']],
     ['공유·복사', ['share', 'copy', 'share_app']],
   ],
-  funnelNote: '작명을 연 방문(세션) 중 기능을 써 보고, 저장·공유까지 한 비율',
+  funnelNote: '가치육아 전체 방문(세션) 중 작명 기능을 써 보고, 저장·공유까지 한 비율',
   kpis: [
     { label: '이름 추천', unit: '회', value: (r) => count(r, 'rec'), note: (r) => `쓴 사람 ${fmt(people(r, 'rec'))}명` },
     { label: '한자 찾기', unit: '회', value: (r) => count(r, 'find'), note: (r) => `쓴 사람 ${fmt(people(r, 'find'))}명` },
@@ -416,7 +465,7 @@ const NAMING: AppDef = {
 };
 
 export const APPS: Record<ModuleId, AppDef> = { baby: BABY, luckyday: LUCKYDAY, naming: NAMING };
-export const MODULE_ORDER: ModuleId[] = ['baby', 'luckyday', 'naming'];
+export const MODULE_ORDER: ModuleId[] = ['baby', 'naming', 'luckyday'];
 
 /** 작명 탭 '탭별 이용' — rec·find·mine·save 사용자 수/횟수 */
 export const NAMING_TAB: Record<string, string> = { rec: '이름 추천', find: '한자 찾기', mine: '이름 비교', save: '저장' };

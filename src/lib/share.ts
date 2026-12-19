@@ -1,6 +1,7 @@
 /**
  * 앱 공유하기 — iOS Safari처럼 navigator.share를 지원하면 네이티브 공유 시트를,
  * 지원하지 않는 브라우저에서는 주소 복사 + 안내 토스트를 쓴다.
+ * v10.7.1: 앱 공유는 링크(주소)만 보낸다 — 설명 글·제목은 함께 보내지 않는다.
  */
 
 export const SHARE_URL = 'https://gachi-baby.web.app';
@@ -9,20 +10,18 @@ export const SHARE_TEXT =
   '임신부터 7세까지 아기의 개월수나 연령에 따라 필수로 진행해야 하는 지원금 신청, 건강/접종 등 다양한 정보를 꼼꼼하게 챙겨 잊지 않게 안내해드려요';
 
 export interface SharePayload {
-  title: string;
-  text: string;
   url: string;
 }
 
 export type ShareResult = 'shared' | 'copied' | 'failed' | 'cancelled';
 
 export function sharePayload(): SharePayload {
-  return { title: SHARE_TITLE, text: SHARE_TEXT, url: SHARE_URL };
+  return { url: SHARE_URL };
 }
 
-/** 복사할 한 덩어리 — 공유 시트가 없는 곳에서 붙여넣기 좋게 */
+/** 공유 시트가 없는 곳에서 복사할 내용 — 링크만 */
 export function shareClipboardText(): string {
-  return `${SHARE_TEXT}\n${SHARE_URL}`;
+  return SHARE_URL;
 }
 
 export function canNativeShare(): boolean {

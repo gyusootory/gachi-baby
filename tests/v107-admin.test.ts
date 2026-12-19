@@ -16,6 +16,7 @@ import {
 import {
   APPS,
   MODULE_LABEL,
+  actOf,
   PURPOSE,
   babyDemo,
   babySummary,
@@ -28,11 +29,13 @@ import {
   namingDemo,
   namingSummary,
   overviewSummary,
+  featureUsers,
+  unifiedView,
 } from '../src/admin/apps';
 import { ERROR_EMPTY, errorSignals, feedbackList, isNew, reportGroups, waitCount, type FeedbackRow, type ReportRow } from '../src/admin/inbox';
 import { DATA_BASIS, noticeBody, validateNotice, type NoticeInput } from '../src/admin/ops';
 import { HanjaDb, type HanjaRow } from '../src/admin/naming';
-import { csvText, metaUsage, type StatRow } from '../src/admin/stats';
+import { csvText, funnel, metaUsage, summarize, type StatRow } from '../src/admin/stats';
 import { EVENT_LABEL, SUPABASE_KEY, SUPABASE_URL } from '../src/lib/analytics';
 import eventsData from '../data/events.json';
 import { loadCore } from '../src/lib/naming';
@@ -157,7 +160,7 @@ describe('A. 인증 · 세션 하나', () => {
     expect(st.m.has(SESSION_KEY)).toBe(false);
   });
   it('A06 탭 주소 — ?tab= 6개 · 모르는 값·없음 → 개요 · 옛 해시', () => {
-    expect([...TABS]).toEqual(['overview', 'baby', 'luckyday', 'naming', 'inbox', 'ops']);
+    expect([...TABS]).toEqual(['overview', 'baby', 'naming', 'luckyday', 'inbox', 'ops']);
     for (const t of TABS) expect(parseTab(`?tab=${t}`)).toBe(t);
     expect(parseTab('')).toBe('overview');
     expect(parseTab('?tab=xxx')).toBe('overview');
@@ -266,14 +269,48 @@ describe('B. 데이터 원천 · 집계', () => {
       new HanjaDb([], [])
     );
     const cards = overviewSummary({ rows: FIX, waitGroups: waitCount(groups), feedback: 3, errors: errorSignals(FIX).total, probeOk: 5 });
-    const card = (t: string) => Object.fromEntries(cards.find((c) => c.tab === t)!.items);
+    expect(cards.map((c) => c.title)).toEqual(['가치육아 전체', '기능별 이용자', '인박스']);
+    const card = (t: string) => Object.fromEntries(cards.find((c) => c.title === t)!.items);
     const b = babySummary(FIX);
-    expect(card('baby')['순 방문자']).toBe(`${b.visitors}명`);
-    expect(card('baby')['일정 완료 체크']).toBe('1회');
-    expect(card('luckyday')).toMatchObject({ '순 방문자': '2명', '길일 조회': '2회', '날짜 저장': '1회' });
-    expect(card('naming')).toMatchObject({ '순 방문자': '2명', '이름 추천': '2회', '이름 저장': '1회' });
-    expect(card('inbox')).toEqual({ '대기 제보': '2종', 의견: '3건', '오류 신호': '2건', 연결: 'OK 5/5' });
-    expect(cards.find((c) => c.tab === 'inbox')?.alert).toBe(true);
+    // 순방문자는 가치육아 전체 하나뿐 — 모듈별 '순 방문자' 카드는 없다
+    expect(card('가치육아 전체')['순 방문자']).toBe(`${b.visitors}명`);
+    expect(cards.filter((c) => c.items.some(([k]) => k === '순 방문자'))).toHaveLength(1);
+    expect(card('기능별 이용자')).toEqual({ '육아 일정': '1명 · 33%', 길일찾기: '2명 · 67%', 작명: '2명 · 67%', '2개 이상 기능 이용': '0명' });
+    expect(card('인박스')).toEqual({ '대기 제보': '2종', 의견: '3건', '오류 신호': '2건', 연결: 'OK 5/5' });
+    expect(cards.find((c) => c.title === '인박스')?.alert).toBe(true);
+    expect(cards.find((c) => c.title === '기능별 이용자')?.links).toEqual(['naming', 'luckyday']);
+  });
+  it('B05-2 기능별 이용자 — 순방문자 하나 · 공유 링크 열람은 이용 아님 · 여러 기능 · 둘러보기만', () => {
+    const rows = [
+      row({ session: 's1', visitor: 'A' }),
+      row({ session: 's1', visitor: 'A', event: 'check' }),
+      mod('s1', { name: 'naming', mode: 'rec' }, 'A'),
+      row({ session: 's2', visitor: 'B' }),
+      mod('s2', { name: 'lucky_day', purpose: 'birth', action: 'shared_open' }, 'B'), // 결과만 봄
+      row({ session: 's3', visitor: 'C' }),
+      row({ session: 's3', visitor: 'C', event: 'page', meta: { page: '/timeline' } }), // 둘러보기만
+      row({ session: 's4', visitor: 'D' }),
+      mod('s4', { name: 'lucky_day', purpose: 'wed' }, 'D'),
+      mod('s4', { name: 'naming', mode: 'find' }, 'D'),
+      row({ session: 's4', visitor: 'D', event: 'share_app' }), // 앱 공유는 육아 일정 기능 아님
+    ];
+    const f = featureUsers(rows);
+    expect(f.visitors).toBe(4);
+    expect(Object.fromEntries(f.groups.map((g) => [g.id, [g.users, g.uses]]))).toEqual({ baby: [1, 1], luckyday: [1, 1], naming: [2, 2] });
+    expect(f.groups.find((g) => g.id === 'naming')?.share).toBe(0.5);
+    expect(f.multi).toBe(2); // A(육아+작명) · D(길일+작명)
+    expect(f.none).toBe(2); // B는 공유 링크로 결과만 봄, C는 화면만 둘러봄 → 둘 다 '기능 안 씀'
+  });
+  it('B05-3 통합 기준 기록 — 모든 탭의 순방문자가 같고, 사용률은 전체 방문 중 그 기능 비율', () => {
+    const vis = (m: 'baby' | 'luckyday' | 'naming') => summarize(unifiedView(FIX, m), actOf(APPS[m]));
+    const all = summarize(FIX, actOf(APPS.baby)).visitors;
+    expect(vis('baby').visitors).toBe(all);
+    expect(vis('luckyday').visitors).toBe(all);
+    expect(vis('naming').visitors).toBe(all);
+    // 이용 흐름의 첫 단계 '방문'도 전체 기준
+    expect(funnel(unifiedView(FIX, 'luckyday'), APPS.luckyday.funnel, actOf(APPS.luckyday))[0]).toEqual(['방문', 3]);
+    // 길일 기록만 남기고 작명 기록은 섞이지 않는다
+    expect(unifiedView(FIX, 'luckyday').some((r) => ['rec', 'find'].includes(r.event))).toBe(false);
   });
   it('B06 예시 데이터 — 투표·가이드·옛 제보/의견 이벤트 0건, KPI 안내에 가이드 0건', () => {
     const all = [...babyDemo('2026-11-01', '2026-11-30'), ...luckydayDemo('2026-11-01', '2026-11-30'), ...namingDemo('2026-11-01', '2026-11-30')];

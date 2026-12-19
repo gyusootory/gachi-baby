@@ -3,7 +3,7 @@
  */
 import eventsData from '../../data/events.json';
 
-export const NOTICE_MODULES = ['baby', 'luckyday', 'naming'] as const;
+export const NOTICE_MODULES = ['baby', 'naming', 'luckyday'] as const;
 export type NoticeModule = (typeof NOTICE_MODULES)[number];
 export const MODULE_KO: Record<NoticeModule, string> = { baby: '가치육아', luckyday: '길일찾기', naming: '작명' };
 

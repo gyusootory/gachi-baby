@@ -82,11 +82,11 @@ const pngHeader = (name: string) => {
 /** 주석을 뺀 소스(화면 문구 검사용) */
 const code = (p: string) => read(p).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
 
-describe('v10.6 구조: 하단 4탭(홈·길일찾기·작명·캘린더)', () => {
+describe('v10.6 구조: 하단 4탭(홈·작명·길일찾기·캘린더)', () => {
   const app = read('src/App.tsx');
-  it('하단 탭은 홈·길일찾기·작명·캘린더 4개, 가이드·정보 화면은 없다', () => {
+  it('하단 탭은 홈·작명·길일찾기·캘린더 4개, 가이드·정보 화면은 없다', () => {
     const tabs = [...app.matchAll(/\{ to: '([^']+)', label: '([^']+)'/g)].map((m) => `${m[1]}=${m[2]}`);
-    expect(tabs).toEqual(['/home=홈', '/lucky-day=길일찾기', '/naming=작명', '/calendar=캘린더']);
+    expect(tabs).toEqual(['/home=홈', '/naming=작명', '/lucky-day=길일찾기', '/calendar=캘린더']);
     const pages = fs.readdirSync(new URL('../src/pages/', import.meta.url));
     expect(pages).not.toContain('Guide.tsx');
     expect(pages).not.toContain('About.tsx');
@@ -272,6 +272,6 @@ describe('v10 아이콘·공유 이미지', () => {
     for (const f of fs.readdirSync(PUBLIC).filter((x) => x.endsWith('.png'))) expect(refs, f).toContain(f);
   });
   it('서비스워커 캐시 키가 v10', () => {
-    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-(?:v10(?:\.[1-6])?-2026-12-18|v10\.7-2026-12-19)';/);
+    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-(?:v10(?:\.[1-6])?-2026-12-18|v10\.7(?:\.1)?-2026-12-19)';/);
   });
 });

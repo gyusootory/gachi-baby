@@ -33,6 +33,8 @@ import {
   moduleKey,
   moduleView,
   overviewSummary,
+  unifiedView,
+  featureUsers,
   titleOf,
   type AppDef,
   type ModuleId,
@@ -131,9 +133,16 @@ const nm = {
 const isModule = (t: TabId): t is ModuleId => t === 'baby' || t === 'luckyday' || t === 'naming';
 const mod = (): ModuleId => (isModule(state.tab) ? state.tab : 'baby');
 const app = (): AppDef => APPS[mod()];
-/** 지금 탭의 기록(가치육아는 전체, 길일찾기·작명은 모듈 가상 기록) */
+/** 지금 탭의 기록(가치육아는 전체, 길일찾기·작명은 그 기능을 쓴 방문만) — 추이·시간대·기기·최근 기록용 */
 const cur = () => moduleView(state.rows, mod());
-const prevRows = () => moduleView(state.prev, mod());
+/** 통합 기준 — 방문은 가치육아 전체, 기능 기록은 이 탭 것만. 순방문자·사용률·이용 흐름용 */
+const curU = () => unifiedView(state.rows, mod());
+const prevU = () => unifiedView(state.prev, mod());
+/** 받침에 맞춰 '을/를' — 작명을 · 길일찾기를 */
+const eulReul = (w: string) => {
+  const c = w.charCodeAt(w.length - 1) - 0xac00;
+  return w + (c >= 0 && c < 11172 && c % 28 ? '을' : '를');
+};
 const stateOf = (e: unknown): LoadState =>
   e instanceof TableMissingError ? 'missing' : e instanceof PermissionError ? 'forbidden' : 'error';
 
@@ -336,9 +345,11 @@ function renderTrend() {
   const series = timeSeries(cur(), state.from, state.to, state.unit);
   const m = state.metric;
   const tipOf = (b: Bucket) => `${b.from === b.to ? b.from : `${b.from} ~ ${b.to}`} · ${METRIC_LABEL[m]} ${fmt(b[m])}${m === 'visits' ? '회' : '명'}`;
-  $('#trendTitle').textContent = `${app().name} · ${UNIT_LABEL[state.unit]} ${METRIC_LABEL[m]}`;
-  $('#trendSub').textContent =
-    m === 'visitors'
+  const isMod = mod() !== 'baby';
+  $('#trendTitle').textContent = `${isMod ? app().name + ' 이용' : '가치육아 전체'} · ${UNIT_LABEL[state.unit]} ${METRIC_LABEL[m]}`;
+  $('#trendSub').textContent = isMod
+    ? `${eulReul(app().name)} 쓴 방문만 센 추이 (전체 방문자는 '가치육아 전체' 탭)`
+    : m === 'visitors'
       ? '그 기간에 한 번 이상 들어온 서로 다른 사람 수 (주·월은 겹치지 않게 셈)'
       : m === 'visits'
         ? '앱을 연 횟수 (같은 사람이 다시 열면 따로 셈)'
@@ -436,11 +447,12 @@ function renderStats() {
   const a = app();
   const act = actOf(a);
   const R = cur();
-  const P = prevRows();
-  const c = summarize(R, act);
-  const p = summarize(P, act);
+  const P = moduleView(state.prev, mod());
+  const U = curU();
+  const c = summarize(U, act);
+  const p = summarize(prevU(), act);
   const days = spanDays(state.from, state.to);
-  $('#period').textContent = `${a.name} · ${state.from} ~ ${state.to} (${days}일) · 비교: 바로 앞 ${days}일`;
+  $('#period').textContent = `${a.id === 'baby' ? '가치육아 전체' : a.name} · ${state.from} ~ ${state.to} (${days}일) · 비교: 바로 앞 ${days}일`;
   const extra = a.kpis.map((k) => kpi(k.label, `${fmt(k.value(R))}${k.unit}`, k.value(R), k.value(P), k.note(R), k.alert?.(R)));
   if (a.id === 'naming') {
     const groups = currentGroups();
@@ -449,18 +461,30 @@ function renderStats() {
       state.reportsState === 'ok' || state.demo ? `대기 ${fmt(w)}건 · 인박스에서 확인` : state.reportsState === 'missing' ? SETUP_NEED : '불러오지 못했어요';
     extra.push(kpi('없는 한자 제보', `${fmt(state.reports.length)}건`, state.reports.length, 0, note, w > 0));
   }
-  $('#kpis').innerHTML = [
-    kpi('순 방문자', `${fmt(c.visitors)}명`, c.visitors, p.visitors, `신규 ${fmt(c.newVisitors)} · 재방문 ${fmt(c.returning)}`),
-    kpi('방문 수', `${fmt(c.visits)}회`, c.visits, p.visits, `1인당 ${c.perVisitor.toFixed(1)}회${a.id === 'baby' ? ` · 화면 이동 ${fmt(c.pageviews)}회` : ''}`),
-    kpi('신규 방문자', `${fmt(c.newVisitors)}명`, c.newVisitors, p.newVisitors, a.id === 'baby' ? '처음 들어온 사람' : '앱에 처음 들어온 사람'),
-    kpi('기능 사용률', `${Math.round(c.activeRate * 100)}%`, Math.round(c.activeRate * 1000), Math.round(p.activeRate * 1000), '방문 중 기능을 한 번이라도 쓴 비율'),
-    ...extra,
-  ].join('');
+  // 순방문자는 가치육아 전체 하나(모든 탭 같은 값) — 길일찾기·작명 탭은 그 기능 '이용자'를 따로 보여 준다
+  const head =
+    a.id === 'baby'
+      ? [
+          kpi('순 방문자', `${fmt(c.visitors)}명`, c.visitors, p.visitors, `가치육아 전체 · 신규 ${fmt(c.newVisitors)} · 재방문 ${fmt(c.returning)}`),
+          kpi('방문 수', `${fmt(c.visits)}회`, c.visits, p.visits, `1인당 ${c.perVisitor.toFixed(1)}회 · 화면 이동 ${fmt(c.pageviews)}회`),
+          kpi('신규 방문자', `${fmt(c.newVisitors)}명`, c.newVisitors, p.newVisitors, '처음 들어온 사람'),
+          kpi('기능 사용률', `${Math.round(c.activeRate * 100)}%`, Math.round(c.activeRate * 1000), Math.round(p.activeRate * 1000), '방문 중 기능을 한 번이라도 쓴 비율'),
+        ]
+      : (() => {
+          const fu = featureUsers(state.rows).groups.find((g) => g.id === a.id)!;
+          const fp = featureUsers(state.prev).groups.find((g) => g.id === a.id)!;
+          return [
+            kpi('순 방문자', `${fmt(c.visitors)}명`, c.visitors, p.visitors, '가치육아 전체(모든 탭 같은 값)'),
+            kpi(`${a.name} 이용자`, `${fmt(fu.users)}명`, fu.users, fp.users, `전체 방문자의 ${Math.round(fu.share * 100)}% · ${fmt(fu.uses)}회 사용`),
+            kpi('방문 중 사용률', `${Math.round(c.activeRate * 100)}%`, Math.round(c.activeRate * 1000), Math.round(p.activeRate * 1000), `전체 방문 ${fmt(c.visits)}회 중 ${eulReul(a.name)} 쓴 방문`),
+          ];
+        })();
+  $('#kpis').innerHTML = [...head, ...extra].join('');
 
   renderTrend();
   hbars($('#features'), usageBars(featureUsage(R, a.labels, act)));
   renderRefs();
-  const fn = funnel(R, a.funnel, act);
+  const fn = funnel(U, a.funnel, act);
   $('#funnelNote').textContent = a.funnelNote;
   hbars($('#funnel'), shareBars(fn, fn[0][1]), fn[0][1] || 1);
   const vTotal = c.visits || 1;
@@ -484,6 +508,17 @@ function renderStats() {
 
 function renderBaby() {
   const R = state.rows;
+  const fu = featureUsers(R);
+  hbars(
+    $('#featUsers'),
+    [
+      ...fu.groups.map((g) => ({ label: g.label, value: g.users, text: `${fmt(g.users)}명 · ${Math.round(g.share * 100)}% · ${fmt(g.uses)}회` })),
+      { label: '2개 이상 기능 이용', value: fu.multi, text: `${fmt(fu.multi)}명` },
+      { label: '둘러보기만(기능 안 씀)', value: fu.none, text: `${fmt(fu.none)}명` },
+    ],
+    fu.visitors || 1
+  );
+  $('#featUsersNote').textContent = `전체 순방문자 ${fmt(fu.visitors)}명 기준 · 한 사람이 여러 기능을 쓰면 각각 셈`;
   hbars($('#pages'), usageBars(pageUsage(R)));
   const mods = new Map<string, { c: number; u: Set<string> }>();
   R.filter((r) => r.event === 'module_use').forEach((r) => {
@@ -551,12 +586,14 @@ function renderOverview() {
     errors: errorSignals(state.rows).total,
     probeOk,
   });
-  $('#period').textContent = `전체 요약 · ${state.from} ~ ${state.to} (${spanDays(state.from, state.to)}일)`;
+  $('#period').textContent = `가치육아 전체 요약 · ${state.from} ~ ${state.to} (${spanDays(state.from, state.to)}일)`;
   $('#ovCards').innerHTML = cards
     .map(
       (c) => `<section class="card ovcard${c.alert ? ' alert' : ''}"><h2>${esc(c.title)}</h2><ul class="ovlist">${c.items
         .map(([k, v]) => `<li><span>${esc(k)}</span><b class="num">${esc(v)}</b></li>`)
-        .join('')}</ul><button type="button" class="btn ghost small" data-goto="${c.tab}">${esc(TAB_LABEL[c.tab])} 탭에서 자세히 ›</button></section>`
+        .join('')}</ul><div class="ovlinks">${c.links
+        .map((t) => `<button type="button" class="btn ghost small" data-goto="${t}">${esc(TAB_LABEL[t])} 탭 ›</button>`)
+        .join('')}</div></section>`
     )
     .join('');
 }
