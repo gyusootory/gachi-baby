@@ -384,7 +384,7 @@ describe('D. P1 — 캐시 · 추천 탭 · 성별 · 가이드 잔재 · SEO ·
   });
   it('D09 서비스워커 캐시 키 v10.7 · /admin 예외 유지', () => {
     const sw = rd('public/sw.js');
-    expect(sw).toContain("const CACHE = 'gachi-baby-v10.7.3-2026-12-20';");
+    expect(sw).toContain("const CACHE = 'gachi-baby-v10.7.6-2026-12-20';");
     expect(sw).toMatch(/\/admin/);
   });
   it('D10 오류 신호 — 개인정보 없이 {kind, route}만 · 10분에 한 번', () => {
