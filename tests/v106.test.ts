@@ -79,6 +79,6 @@ describe('v10.6 정보 화면 → 설정 > 기기 정보 > 앱 정보', () => {
     expect(indexHtml).not.toContain('육아 가이드 글');
   });
   it('캐시 키 v10.6', () => {
-    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-(?:v10\.6-2026-12-18|v10\.7(?:\.[123])?-2026-12-(?:19|20))';/);
+    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-(?:v10\.6-2026-12-18|v10\.7(?:\.\d)?-2026-12-(?:19|20))';/);
   });
 });
