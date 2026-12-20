@@ -73,21 +73,25 @@ export default function ChildFormFields({
         </p>
       </div>
 
-      <div className="field">
-        <label htmlFor="s-weeks">출생 주수 (미숙아 교정연령)</label>
-        <select
-          id="s-weeks"
-          className="select"
-          value={form.gestWeeks}
-          onChange={(e) => setForm({ ...form, gestWeeks: e.target.value })}
-        >
-          {BIRTH_WEEKS.map((w) => (
-            <option key={w} value={w}>
-              {birthWeekLabel(w)}
-            </option>
-          ))}
-        </select>
-      </div>
+      {/* 출생 주수는 이미 태어난 아기만 — 출생예정일 아기는 아직 알 수 없어 묻지 않는다 */}
+      {!form.isDueDate && (
+        <div className="field">
+          <label htmlFor="s-weeks">출생 주수 (미숙아 교정연령)</label>
+          <select
+            id="s-weeks"
+            className="select"
+            value={form.gestWeeks}
+            onChange={(e) => setForm({ ...form, gestWeeks: e.target.value })}
+          >
+            {BIRTH_WEEKS.map((w) => (
+              <option key={w} value={w}>
+                {birthWeekLabel(w)}
+              </option>
+            ))}
+          </select>
+          <p className="tiny mt-2">37주 전에 태어났다면 발달 일정을 교정연령으로 맞춰 드려요.</p>
+        </div>
+      )}
 
       <div className="field">
         <label htmlFor="s-region">거주 지역</label>

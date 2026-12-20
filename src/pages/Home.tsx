@@ -25,6 +25,7 @@ import SummarySheet, { type SummaryKind } from '../components/SummarySheet';
 import { growthSnapshot } from '../data/growthStages';
 import { useToast } from '../lib/toast';
 import { useToggleCheck } from '../lib/useToggleCheck';
+import { DONE_LEAVE_MS, DONE_SHIFT_MS, bumpDone, flyToDone, reduceMotion } from '../lib/doneMotion';
 import { useApp } from '../lib/store';
 import { calendarTargets, registerCalendar } from '../lib/register';
 import { AppbarActions } from '../components/AppbarActions';
@@ -100,6 +101,11 @@ export default function Home() {
   const [shown, setShown] = useState(PAGE);
   const [infoOpen, setInfoOpen] = useState(false);
   const heroRef = useRef<HTMLElement | null>(null);
+  // 완료 체크 움직임 — 빠지는 카드 · 아래 카드 올라오기 · '완료' 칸
+  const doneLinkRef = useRef<HTMLAnchorElement | null>(null);
+  const top3Ref = useRef<HTMLDivElement | null>(null);
+  const [leaving, setLeaving] = useState<string[]>([]);
+  const [shift, setShift] = useState<{ after: number; px: number; n: number } | null>(null);
 
   // 진행률 설명은 바깥을 누르거나 Esc 로 닫는다
   useEffect(() => {
@@ -140,6 +146,30 @@ export default function Home() {
 
   const sheetItems =
     sheet === 'closing' ? closing : sheet === 'money' ? moneyList : sheet === 'missed' ? missed : [];
+
+  /** 지금 당장 할 일 카드의 완료 체크 — 바로 사라지지 않고 '완료'로 넘어가는 게 보이게 */
+  const completeTop = (e: (typeof visible)[number], btn: HTMLElement, index: number) => {
+    if (e.done || reduceMotion()) {
+      toggleCheck(e);
+      return;
+    }
+    if (leaving.includes(e.id)) return;
+    const card = btn.closest('.top-card') as HTMLElement | null;
+    const gap = top3Ref.current ? parseFloat(getComputedStyle(top3Ref.current).rowGap) || 0 : 0;
+    const px = card ? card.getBoundingClientRect().height + gap : 0;
+    setLeaving((l) => [...l, e.id]);
+    flyToDone(btn, doneLinkRef.current);
+    window.setTimeout(() => {
+      toggleCheck(e);
+      setLeaving((l) => l.filter((x) => x !== e.id));
+      bumpDone(doneLinkRef.current);
+      if (px) {
+        const n = Date.now();
+        setShift({ after: index, px, n });
+        window.setTimeout(() => setShift((s) => (s && s.n === n ? null : s)), DONE_SHIFT_MS + 40);
+      }
+    }, DONE_LEAVE_MS);
+  };
 
   const register = () => {
     const targets = calendarTargets(events, prefs);
@@ -243,7 +273,7 @@ export default function Home() {
           <Link to="/timeline?status=missed" className="phase-link" data-phase="missed">
             놓침 <b className="num">{counts.missed}</b>
           </Link>
-          <Link to="/timeline?status=done" className="phase-link" data-phase="done">
+          <Link to="/timeline?status=done" className="phase-link" data-phase="done" ref={doneLinkRef}>
             완료 <b className="num">{counts.done}</b>
           </Link>
         </nav>
@@ -328,16 +358,21 @@ export default function Home() {
             </div>
           ) : (
             <>
-              <div className="top3">
-                {visible.map((e, i) => (
-                  <TopCard
-                    key={e.id}
-                    event={e}
-                    rank={i + 1}
-                    onClick={() => setSelected(e.id)}
-                    onToggleCheck={() => toggleCheck(e)}
-                  />
-                ))}
+              <div className="top3" ref={top3Ref}>
+                {visible.map((e, i) => {
+                  const isLeaving = leaving.includes(e.id);
+                  return (
+                    <TopCard
+                      key={e.id}
+                      event={isLeaving ? { ...e, done: true } : e}
+                      rank={i + 1}
+                      leaving={isLeaving}
+                      shiftPx={shift && i >= shift.after ? shift.px : 0}
+                      onClick={() => setSelected(e.id)}
+                      onToggleCheck={(btn) => completeTop(e, btn, i)}
+                    />
+                  );
+                })}
               </div>
               {hasMore && (
                 <button type="button" className="btn btn-more mt-3" onClick={() => setShown((n) => n + PAGE)}>
