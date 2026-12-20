@@ -239,25 +239,25 @@ describe('v10 톤: 베이비트렌드 토큰', () => {
 describe('v10 아이콘·공유 이미지', () => {
   const SIZES: Record<string, [number, number]> = {
     'favicon-32-v7.png': [32, 32], 'favicon-64-v7.png': [64, 64], 'icon-192-v7.png': [192, 192], 'icon-512-v7.png': [512, 512],
-    'icon-maskable-512-v7.png': [512, 512], 'apple-touch-icon-v7.png': [180, 180], 'og-image-v9.png': [1200, 630],
+    'icon-maskable-512-v7.png': [512, 512], 'apple-touch-icon-v7.png': [180, 180], 'og-image-v10.png': [1200, 630],
   };
   it.each(Object.entries(SIZES))('%s: 정해진 크기 · 알파 없는 RGB PNG', (name, [w, h]) => {
     const p = pngHeader(name);
     expect(p).toEqual({ png: 'PNG', w, h, colorType: 2 }); // colorType 2 = RGB(알파 없음)
   });
   it('공유 이미지는 1MB 이하', () => {
-    expect(fs.statSync(new URL('og-image-v9.png', PUBLIC)).size).toBeLessThan(1024 * 1024);
+    expect(fs.statSync(new URL('og-image-v10.png', PUBLIC)).size).toBeLessThan(1024 * 1024);
   });
-  it('옛 -v6 아이콘·og-image-v7·v8은 지워졌다', () => {
-    expect(fs.readdirSync(PUBLIC).filter((f) => /-v6\.png$|og-image-v7|og-image-v8/.test(f))).toEqual([]);
+  it('옛 -v6 아이콘·og-image-v7·v8·v9는 지워졌다', () => {
+    expect(fs.readdirSync(PUBLIC).filter((f) => /-v6\.png$|og-image-v7|og-image-v8|og-image-v9/.test(f))).toEqual([]);
   });
-  it('모든 참조가 -v7 / og-image-v9만 가리킨다', () => {
+  it('모든 참조가 -v7 / og-image-v10만 가리킨다', () => {
     const swCode = swSrc.split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
     const all: Record<string, string> = { indexHtml, adminHtml, manifestSrc, swCode, onboardingSrc, ...GUIDES };
-    for (const [name, src] of Object.entries(all)) expect(src, name).not.toMatch(/-v6\.png|og-image-v7|og-image-v8/);
+    for (const [name, src] of Object.entries(all)) expect(src, name).not.toMatch(/-v6\.png|og-image-v7|og-image-v8|og-image-v9/);
     for (const [name, html] of Object.entries({ index: indexHtml, ...GUIDES })) {
-      expect(html, name).toContain('content="https://gachi-baby.web.app/og-image-v9.png"');
-      expect(html.match(/og-image-v9\.png/g)?.length, name).toBe(2); // og:image + twitter:image
+      expect(html, name).toContain('content="https://gachi-baby.web.app/og-image-v10.png"');
+      expect(html.match(/og-image-v10\.png/g)?.length, name).toBe(2); // og:image + twitter:image
       expect(html, name).toContain('href="/favicon-32-v7.png"');
       expect(html, name).toContain('href="/apple-touch-icon-v7.png"');
     }
