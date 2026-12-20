@@ -10,10 +10,10 @@ export interface RouteMeta {
 
 const ORIGIN = 'https://gachi-baby.web.app';
 const ROOT_DESC =
-  '아이 생년월일만 넣으면 출산지원금·부모급여·첫만남이용권 신청부터 국가예방접종 일정, 영유아 건강검진까지 0~7세 육아 타임라인을 날짜로 챙겨 드려요. 무료·회원가입 없음.';
+  '아기 사주·오행 무료 작명, 출산·이사 길일찾기(택일), 0~7세 지원금·예방접종 타임라인까지. 회원가입 없이 무료로 쓰는 출산·육아 통합 앱.';
 
 export const ROUTE_META: Record<string, RouteMeta> = {
-  '/': { path: '/', title: '가치육아 — 우리 아이 날짜로, 잊지 않게', description: ROOT_DESC },
+  '/': { path: '/', title: '가치육아 — 무료 작명·길일찾기·육아 일정까지 한 번에', description: ROOT_DESC },
   '/home': {
     path: '/home',
     title: '내 가치육아 홈 — 가치육아',
