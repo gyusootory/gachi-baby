@@ -1459,3 +1459,11 @@ td .nm-gpill {
 .nm-savehint .nm-linkbtn {
   font-weight: 700;
 }
+
+/* v10.7.7: 작명 화면 맨 위 한 줄 소개 — '가치작명소' 이름 대신 기능을 설명한다 */
+.nm-lead {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-sub);
+}

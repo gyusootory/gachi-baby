@@ -189,7 +189,7 @@
     if (jn) t.push(codeText(jn) + '.');
     const miss = cell.codes.find(c => c.c === 'MISS');
     const want = miss ? miss.els : cell.sj.need.slice(0, 1);
-    t.push(`아기에게 ${want.map(elK).join('·')} 기운이 ${miss ? '비어 있어' : '가장 필요해'}요. 이름 한자의 오행으로 보완하는 방법이 흔히 쓰여요(가치작명소).`);
+    t.push(`아기에게 ${want.map(elK).join('·')} 기운이 ${miss ? '비어 있어' : '가장 필요해'}요. 이름 한자의 오행으로 보완하는 방법이 흔히 쓰여요. 가치육아 '작명' 탭에서 바로 찾아볼 수 있어요.`);
     return t;
   }
 
