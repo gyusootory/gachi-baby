@@ -25,7 +25,6 @@ import SummarySheet, { type SummaryKind } from '../components/SummarySheet';
 import { growthSnapshot } from '../data/growthStages';
 import { useToast } from '../lib/toast';
 import { useToggleCheck } from '../lib/useToggleCheck';
-import { useAddToCalendar } from '../lib/useAddToCalendar';
 import { DONE_LEAVE_MS, DONE_SHIFT_MS, bumpDone, flyToDone, reduceMotion } from '../lib/doneMotion';
 import { useApp } from '../lib/store';
 import { calendarTargets, registerCalendar } from '../lib/register';
@@ -92,8 +91,7 @@ function HeroRing({
 
 export default function Home() {
   const { child, today, events } = useTimeline();
-  const { prefs, activeChild, markCalendar } = useApp();
-  const cal = useAddToCalendar();
+  const { prefs, activeChild } = useApp();
   const toggleCheck = useToggleCheck();
   const toast = useToast();
   const [selected, setSelected] = useState<string | null>(null);
@@ -176,7 +174,6 @@ export default function Home() {
   const register = () => {
     const targets = calendarTargets(events, prefs);
     const n = registerCalendar(targets, child, prefs.icsMoms ?? ['D-7', 'D-1'], today);
-    markCalendar(targets.map((e) => e.id));
     toast(
       n
         ? `일정 ${n}개를 준비했어요. 열린 화면에서 ‘추가’만 누르면 끝이에요.`
@@ -373,8 +370,6 @@ export default function Home() {
                       shiftPx={shift && i >= shift.after ? shift.px : 0}
                       onClick={() => setSelected(e.id)}
                       onToggleCheck={(btn) => completeTop(e, btn, i)}
-                      calAdded={cal.isAdded(e.id)}
-                      onAddCalendar={() => cal.add(e)}
                     />
                   );
                 })}
