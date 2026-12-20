@@ -245,5 +245,53 @@
   "value": "15개월 뒤보기, 앞보기 76cm",
   "url": "https://yugadogam.com/car-seat-age",
   "verifiedAt": "2026-11-29"
+ },
+ "V42": {
+  "title": "보건소 임산부 등록·엽산제·철분제",
+  "value": "보건소 등록 임산부, 엽산제 최대 3개월분·철분제 임신 16주 이상 최대 5개월분(방문 신청)",
+  "url": "https://mediahub.seoul.go.kr/archives/2006643",
+  "verifiedAt": "2026-12-20"
+ },
+ "V43": {
+  "title": "건강보험 임신·출산 진료비 지원",
+  "value": "임신 1회당 100만원(다태아 태아당 100만원), 분만예정일(출산일)로부터 2년 사용",
+  "url": "https://www.gov.kr/portal/service/serviceInfo/SD0000007672",
+  "verifiedAt": "2026-12-20"
+ },
+ "V44": {
+  "title": "목덜미투명대(NT) 검사",
+  "value": "임신 11~14주 초음파로 태아 목 뒤 두께 측정(선별검사)",
+  "url": "https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=5516",
+  "verifiedAt": "2026-12-20"
+ },
+ "V45": {
+  "title": "산전 관리(검사 시기)",
+  "value": "쿼드검사 15~20주, 임신성 당뇨 선별 24~28주 — 병원마다 조금씩 다름",
+  "url": "https://www.msdmanuals.com/ko/home/여성-건강-문제/정상-임신/산전-관리",
+  "verifiedAt": "2026-12-20"
+ },
+ "V46": {
+  "title": "임신부 백일해(Tdap) 접종",
+  "value": "임신 27~36주, 매 임신마다 1회 권고(질병관리청)",
+  "url": "https://www.kdca.go.kr/bbs/kdca/42/239913/download.do",
+  "verifiedAt": "2026-12-20"
+ },
+ "V47": {
+  "title": "임신부 인플루엔자 국가예방접종",
+  "value": "2026-2027절기 2026.9.21~2027.4.30, 임신 주수 관계없이 1회 무료",
+  "url": "https://nip.kdca.go.kr/irhp/infm/goVcntInfo.do?menuCd=134&menuLv=1",
+  "verifiedAt": "2026-12-20"
+ },
+ "V48": {
+  "title": "임신기 근로시간 단축",
+  "value": "임신 12주 이내·32주 이후 하루 2시간, 임금 삭감 없음(2025.2.23 시행)",
+  "url": "https://www.moel.go.kr/policy/policydata/view.do?bbs_seq=20250201644",
+  "verifiedAt": "2026-12-20"
+ },
+ "V49": {
+  "title": "출산전후휴가",
+  "value": "90일(다태아 120일), 출산 후 45일(다태아 60일) 이상",
+  "url": "https://www.gov.kr/portal/service/serviceInfo/WII000001460",
+  "verifiedAt": "2026-12-20"
  }
 }

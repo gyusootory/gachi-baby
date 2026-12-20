@@ -51,14 +51,26 @@ export function resolveEvent(
   };
 }
 
+/**
+ * 임신 중 할 일(stage: 'prenatal') 규칙
+ * - 아기가 태어났으면(생일이 오늘이거나 지났으면) 모두 뺀다.
+ * - 시기가 지난 것은 '놓침'으로 세지 않고 뺀다. 완료 체크한 것은 남겨 완료 수에 넣는다.
+ */
 export function resolveAll(
   seeds: EventSeed[],
   child: Child,
   today: string,
   checks: Record<string, number>
 ): ResolvedEvent[] {
-  return seeds.map((s) => resolveEvent(s, child, today, checks));
+  const born = child.birthDate <= today;
+  return seeds
+    .filter((s) => !(s.stage === 'prenatal' && born))
+    .map((s) => resolveEvent(s, child, today, checks))
+    .filter((e) => !(e.stage === 'prenatal' && e.status === 'overdue'));
 }
+
+/** 타임라인의 '임신 중' 묶음 번호 */
+export const PRENATAL_GROUP = -1;
 
 /**
  * 타임라인 3구분의 단일 판정 함수.
@@ -155,7 +167,7 @@ export function monthGroups(events: ResolvedEvent[], birthDate: string): Map<num
   for (const e of events) {
     // 나이 계산(ageInMonths)과 같은 기준 — 1/31생의 2/28은 생후 1개월이다
     const months = ageInMonths(birthDate, e.fromISO);
-    const key = Math.max(0, months);
+    const key = e.stage === 'prenatal' ? PRENATAL_GROUP : Math.max(0, months);
     if (!map.has(key)) map.set(key, []);
     map.get(key)!.push(e);
   }

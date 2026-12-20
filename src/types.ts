@@ -41,6 +41,11 @@ export interface EventSeed {
   amount?: { text: string; krw?: number };
   disclaimer?: boolean;
   dependsOn?: string[];
+  /**
+   * 'prenatal' = 임신 중 할 일(window는 출생예정일 기준 음수 일). 태어난 뒤에는 목록에서 빠지고,
+   * 시기가 지나도 '놓침'으로 세지 않는다(임신 중간에 등록한 사람에게 이미 한 검사를 놓쳤다고 하지 않게).
+   */
+  stage?: 'prenatal';
 }
 
 export interface Fact {
