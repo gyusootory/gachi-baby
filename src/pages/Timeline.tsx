@@ -10,6 +10,7 @@ import { EventRow } from '../components/EventBits';
 import EventDetailModal from '../components/EventDetailModal';
 import ChildSwitcher from '../components/ChildSwitcher';
 import { useToggleCheck } from '../lib/useToggleCheck';
+import { useAddToCalendar } from '../lib/useAddToCalendar';
 
 const FILTERS: { key: 'ALL' | Cat; label: string }[] = [
   { key: 'ALL', label: '전체' },
@@ -35,6 +36,7 @@ const EMPTY_TEXT: Record<StatusKey, string> = {
 export default function Timeline() {
   const { child, today, events } = useTimeline();
   const toggle = useToggleCheck();
+  const cal = useAddToCalendar();
   const [cat, setCat] = useState<'ALL' | Cat>('ALL');
   const [selected, setSelected] = useState<string | null>(null);
   const [showPast, setShowPast] = useState(false);
@@ -222,6 +224,8 @@ export default function Timeline() {
                       event={e}
                       onClick={() => setSelected(e.id)}
                       onToggleCheck={() => toggle(e)}
+                      calAdded={cal.isAdded(e.id)}
+                      onAddCalendar={() => cal.add(e)}
                     />
                   ))}
                 </div>
@@ -274,6 +278,8 @@ export default function Timeline() {
                         event={e}
                         onClick={() => setSelected(e.id)}
                         onToggleCheck={() => toggle(e)}
+                        calAdded={cal.isAdded(e.id)}
+                        onAddCalendar={() => cal.add(e)}
                       />
                     ))}
                   </div>

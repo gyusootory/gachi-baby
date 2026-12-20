@@ -132,7 +132,9 @@ export function migrateSaved(raw: unknown): SavedState {
       const id = rawId && !seen.has(rawId) ? rawId : newChildId();
       seen.add(id);
       const checks = normalizeChecks((item as Record<string, unknown>)?.completedIds);
-      out.children.push(makeProfile(child, checks, id));
+      const cal = normalizeChecks((item as Record<string, unknown>)?.calendarIds);
+      const profile = makeProfile(child, checks, id);
+      out.children.push(Object.keys(cal).length ? { ...profile, calendarIds: cal } : profile);
     }
     const wanted = typeof src.activeChildId === 'string' ? src.activeChildId : null;
     out.activeChildId = out.children.some((c) => c.id === wanted)
@@ -215,6 +217,20 @@ export function setCheckForActive(
     if (done) next[eventId] = at;
     else delete next[eventId];
     return { ...p, completedIds: next };
+  });
+}
+
+/** 캘린더로 보낸 항목 표시 — 개별 추가·한 번에 등록 모두 같은 자리에 남긴다 */
+export function markCalendarForActive(
+  state: SavedState,
+  eventIds: string[],
+  at: number = Date.now()
+): SavedState {
+  if (!eventIds.length) return state;
+  return patchActiveChild(state, (p) => {
+    const next = { ...(p.calendarIds ?? {}) };
+    for (const id of eventIds) next[id] = at;
+    return { ...p, calendarIds: next };
   });
 }
 

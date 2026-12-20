@@ -7,6 +7,7 @@ import { reloadSaved } from './luckySaved';
 import {
   MAX_CHILDREN,
   makeProfile,
+  markCalendarForActive,
   migrateSaved,
   pickActiveChild,
   removeChildFromList,
@@ -93,6 +94,8 @@ interface Ctx {
   child: Child | null;
   /** 지금 보고 있는 아이의 완료 체크 */
   checks: Checks;
+  /** 지금 아이에서 캘린더로 보낸 항목 */
+  calendarIds: Checks;
   prefs: Prefs;
   ready: boolean;
   /** 지금 아이 정보 저장 (아이가 없으면 첫째로 등록) */
@@ -104,6 +107,7 @@ interface Ctx {
   removeChild: (id: string) => void;
   selectChild: (id: string) => void;
   setCheck: (id: string, done: boolean) => void;
+  markCalendar: (ids: string[]) => void;
   setPrefs: (p: Partial<Prefs>) => void;
   toggleIcsCat: (cat: Cat) => void;
   reset: () => void;
@@ -154,6 +158,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       activeChild,
       child: activeChild,
       checks: activeChild?.completedIds ?? {},
+      calendarIds: activeChild?.calendarIds ?? {},
       prefs: state.prefs,
       ready,
       setChild: (child) => setState((s) => upsertActiveChild(s, child)),
@@ -189,6 +194,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       selectChild: (id) =>
         setState((s) => (s.children.some((c) => c.id === id) ? { ...s, activeChildId: id } : s)),
       setCheck: (id, done) => setState((s) => setCheckForActive(s, id, done)),
+      markCalendar: (ids) => setState((s) => markCalendarForActive(s, ids)),
       setPrefs: (p) => setState((s) => ({ ...s, prefs: { ...s.prefs, ...p } })),
       toggleIcsCat: (cat) =>
         setState((s) => {

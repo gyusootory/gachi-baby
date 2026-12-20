@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import {
   Bell,
+  CalendarCheck,
   CalendarClock,
+  CalendarPlus,
   Check,
   ExternalLink,
   MapPin,
@@ -15,6 +17,7 @@ import { whyNow } from '../lib/engine';
 import { PhaseBadge, CatChip, Disclaimer, TentativeBadge, ddayClass, ddayText } from './EventBits';
 import { useTimeline } from '../lib/useTimeline';
 import { useToggleCheck } from '../lib/useToggleCheck';
+import { useAddToCalendar } from '../lib/useAddToCalendar';
 import { useTrackOpen } from '../lib/useTrackOpen';
 
 const FACTS = facts as Record<string, Fact>;
@@ -28,6 +31,8 @@ export default function EventDetailModal({
 }) {
   const { events } = useTimeline();
   const toggleCheck = useToggleCheck();
+  const cal = useAddToCalendar();
+  const calAdded = cal.isAdded(event.id);
   useTrackOpen('event_open', { id: event.id });
   const prepKey = `gachi-baby:prep:${event.id}`;
   const [prep, setPrep] = useState<Record<string, boolean>>({});
@@ -248,6 +253,17 @@ export default function EventDetailModal({
               }}
             >
               <Check size={18} /> 완료로 표시
+            </button>
+          )}
+          {!event.done && (
+            <button
+              type="button"
+              className={`btn btn-ghost cal-detail-btn ${calAdded ? 'is-added' : ''}`}
+              aria-label={calAdded ? '캘린더에 넣었어요. 다시 넣기' : '이 일정만 캘린더에 추가'}
+              onClick={() => cal.add(event)}
+            >
+              {calAdded ? <CalendarCheck size={18} /> : <CalendarPlus size={18} />}
+              <span>{calAdded ? '넣음' : '캘린더'}</span>
             </button>
           )}
           <button type="button" className="btn btn-ghost" style={{ flex: '0 0 96px' }} onClick={onClose}>

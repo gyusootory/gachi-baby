@@ -7,6 +7,7 @@ import { downloadDayICS } from '../lib/moduleIcs';
 import { useTimeline } from '../lib/useTimeline';
 import { useApp } from '../lib/store';
 import { useToggleCheck } from '../lib/useToggleCheck';
+import { useAddToCalendar } from '../lib/useAddToCalendar';
 import { useToast } from '../lib/toast';
 import { ALARM_LABEL, CAT_LABEL, CAT_ORDER, PHASE_LABEL, formatDateKo, weekdayKo } from '../lib/format';
 import { filterByPhase, phaseCounts } from '../lib/engine';
@@ -36,7 +37,8 @@ const CAT_FILTERS: { key: 'ALL' | Cat; label: string }[] = [
 
 export default function CalendarPage() {
   const { child, today, events } = useTimeline();
-  const { prefs } = useApp();
+  const { prefs, markCalendar } = useApp();
+  const cal = useAddToCalendar();
   const toast = useToast();
   const toggle = useToggleCheck();
   const navigate = useNavigate();
@@ -92,6 +94,7 @@ export default function CalendarPage() {
 
   const register = () => {
     const n = registerCalendar(targets, child, alarms, today);
+    markCalendar(targets.map((e) => e.id));
     toast(
       n
         ? `일정 ${n}개를 준비했어요. 열린 화면에서 ‘추가’만 누르면 끝이에요.`
@@ -249,6 +252,8 @@ export default function CalendarPage() {
                   caption={kind === 'single' || e.done ? undefined : DAY_KIND_LABEL[kind]}
                   onClick={() => setDetail(e.id)}
                   onToggleCheck={() => toggle(e)}
+                  calAdded={cal.isAdded(e.id)}
+                  onAddCalendar={() => cal.add(e)}
                 />
               ))}
             </div>

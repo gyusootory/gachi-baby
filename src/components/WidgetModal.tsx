@@ -23,7 +23,7 @@ export default function WidgetModal({
   onClose: () => void;
   onToast: (m: string) => void;
 }) {
-  const { prefs } = useApp();
+  const { prefs, markCalendar } = useApp();
   const [tab, setTab] = useState<'scriptable' | 'calendar'>('scriptable');
   useSheetLock(onClose);
   useTrackOpen('widget_open');
@@ -40,7 +40,9 @@ export default function WidgetModal({
   };
 
   const register = () => {
-    const n = registerCalendar(calendarTargets(events, prefs), child, prefs.icsMoms ?? ['D-7', 'D-1'], today);
+    const targets = calendarTargets(events, prefs);
+    const n = registerCalendar(targets, child, prefs.icsMoms ?? ['D-7', 'D-1'], today);
+    markCalendar(targets.map((e) => e.id));
     onToast(n ? `일정 ${n}개를 준비했어요. 열린 화면에서 ‘추가’만 누르면 끝이에요.` : '등록할 일정이 없어요.');
   };
 

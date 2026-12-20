@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { Check, ChevronRight } from 'lucide-react';
+import { CalendarCheck, CalendarPlus, Check, ChevronRight } from 'lucide-react';
 import type { Cat, Phase, ResolvedEvent } from '../types';
 import { CAT_LABEL, CAT_SHORT, PHASE_LABEL, ddayLabel, formatRange, timingText } from '../lib/format';
 import { phaseOf, whyNow } from '../lib/engine';
@@ -79,6 +79,41 @@ function CheckButton({
   );
 }
 
+/**
+ * v10.7.9 — 항목별 '캘린더에 추가' 버튼. 완료 버튼 옆에 같은 크기로 붙는다.
+ * 넣은 뒤에는 달력 체크 모양으로 바뀌고, 다시 누르면 한 번 더 내려받을 수 있다.
+ */
+export function CalendarButton({
+  event,
+  added,
+  onAdd,
+  size = 'md',
+}: {
+  event: ResolvedEvent;
+  added: boolean;
+  onAdd: () => void;
+  size?: 'md' | 'sm';
+}) {
+  const Icon = added ? CalendarCheck : CalendarPlus;
+  return (
+    <button
+      type="button"
+      className={`cal-btn ${size === 'sm' ? 'cal-btn-sm' : ''}`}
+      data-added={added || undefined}
+      aria-label={added ? `${event.title} 캘린더에 다시 넣기` : `${event.title} 캘린더에 추가`}
+      title={added ? '캘린더에 넣었어요 (다시 넣기)' : '캘린더에 추가'}
+      onClick={(e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        onAdd();
+      }}
+      onKeyDown={(e) => e.stopPropagation()}
+    >
+      <Icon size={size === 'sm' ? 15 : 16} strokeWidth={2.4} />
+    </button>
+  );
+}
+
 export function TopCard({
   event,
   rank,
@@ -86,6 +121,8 @@ export function TopCard({
   onToggleCheck,
   leaving = false,
   shiftPx = 0,
+  calAdded = false,
+  onAddCalendar,
 }: {
   event: ResolvedEvent;
   rank: number;
@@ -96,6 +133,10 @@ export function TopCard({
   leaving?: boolean;
   /** 위 카드가 빠진 만큼(px) 아래에서 올라오는 움직임 */
   shiftPx?: number;
+  /** 캘린더에 이미 넣었는지 */
+  calAdded?: boolean;
+  /** 있으면 완료 버튼 옆에 '캘린더에 추가' 버튼을 붙인다 */
+  onAddCalendar?: () => void;
 }) {
   const phase = phaseOf(event);
   return (
@@ -132,6 +173,9 @@ export function TopCard({
         <span className="tiny when">{timingText(event) || formatRange(event.fromISO, event.toISO)}</span>
         {onToggleCheck ? (
           <span className="check-wrap">
+            {onAddCalendar && !event.done && !leaving && (
+              <CalendarButton event={event} added={calAdded} onAdd={onAddCalendar} size="sm" />
+            )}
             <span className="tiny check-label">{leaving ? '완료!' : event.done ? '완료됨' : '완료'}</span>
             <CheckButton event={event} onToggle={onToggleCheck} size="sm" />
           </span>
@@ -151,10 +195,15 @@ export function EventRow({
   onToggleCheck,
   showTiming = true,
   caption,
+  calAdded = false,
+  onAddCalendar,
 }: {
   event: ResolvedEvent;
   onClick: () => void;
   onToggleCheck?: () => void;
+  calAdded?: boolean;
+  /** 있으면 완료 버튼 앞에 '캘린더에 추가' 버튼을 붙인다(완료한 항목은 숨김) */
+  onAddCalendar?: () => void;
   /** 기간 대신 '언제 해야 하는지' 라벨(신청 기한 · …)을 보여준다 */
   showTiming?: boolean;
   caption?: string;
@@ -195,6 +244,9 @@ export function EventRow({
         <PhaseBadge event={event} />
         {!event.done && <span className={`dday-mini ${ddayClass(event)} num`}>{ddayText(event)}</span>}
       </div>
+      {onAddCalendar && !event.done && (
+        <CalendarButton event={event} added={calAdded} onAdd={onAddCalendar} />
+      )}
       {onToggleCheck && <CheckButton event={event} onToggle={onToggleCheck} />}
     </div>
   );

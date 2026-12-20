@@ -80,6 +80,8 @@ export interface ChildProfile extends Child {
   /** 기기 안에서만 쓰는 구분자 */
   id: string;
   completedIds: Checks;
+  /** v10.7.9 — 항목별 '캘린더에 추가'를 누른 시각(ms). 완료 체크와 같이 아이마다 따로 둔다. */
+  calendarIds?: Checks;
 }
 
 export interface Prefs {
