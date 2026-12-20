@@ -98,7 +98,8 @@ export function normalizeChild(v: unknown): Child | null {
     birthDate: src.birthDate,
     isDueDate: Boolean(src.isDueDate),
     dueDate: isISO(src.dueDate) ? src.dueDate : null,
-    gestWeeks: typeof src.gestWeeks === 'number' ? src.gestWeeks : 40,
+    // 출생예정일 아기는 주수를 아직 모른다 — 예전에 넣은 값이 있어도 만삭(40)으로 본다
+    gestWeeks: !src.isDueDate && typeof src.gestWeeks === 'number' ? src.gestWeeks : 40,
     region: typeof src.region === 'string' ? src.region : undefined,
     birthOrder: order,
     gender: normalizeGender(src.gender),

@@ -27,7 +27,8 @@ export default function Onboarding() {
       birthDate: date,
       isDueDate: mode === 'due',
       dueDate: mode === 'due' ? date : null,
-      gestWeeks: Number(gestWeeks) || 40,
+      // 출생예정일 아기는 주수를 아직 모른다 → 만삭(40) 기준
+      gestWeeks: mode === 'due' ? 40 : Number(gestWeeks) || 40,
       region,
       birthOrder,
       gender,
@@ -133,7 +134,10 @@ export default function Onboarding() {
             <br />
             조금만 더
           </h2>
-          <p className="lead">미숙아 교정연령과 지자체 지원금에만 쓰여요. 건너뛰어도 괜찮아요.</p>
+          <p className="lead">
+            {mode === 'due' ? '캐릭터와 지자체 지원금에만 쓰여요.' : '미숙아 교정연령과 지자체 지원금에만 쓰여요.'} 건너뛰어도
+            괜찮아요.
+          </p>
 
           <div className="field">
             <label>성별</label>
@@ -141,16 +145,20 @@ export default function Onboarding() {
             <p className="tiny mt-2">고른 성별로 시기별 캐릭터가 달라져요. 아직 모르면 그냥 넘어가도 돼요.</p>
           </div>
 
-          <div className="field">
-            <label htmlFor="weeks">출생 주수</label>
-            <select id="weeks" className="select" value={gestWeeks} onChange={(e) => setGestWeeks(e.target.value)}>
-              {BIRTH_WEEKS.map((w) => (
-                <option key={w} value={w}>
-                  {birthWeekLabel(w)}
-                </option>
-              ))}
-            </select>
-          </div>
+          {/* 출생 주수는 이미 태어난 아기만 */}
+          {mode === 'birth' && (
+            <div className="field">
+              <label htmlFor="weeks">출생 주수</label>
+              <select id="weeks" className="select" value={gestWeeks} onChange={(e) => setGestWeeks(e.target.value)}>
+                {BIRTH_WEEKS.map((w) => (
+                  <option key={w} value={w}>
+                    {birthWeekLabel(w)}
+                  </option>
+                ))}
+              </select>
+              <p className="tiny mt-2">37주 전에 태어났다면 발달 일정을 교정연령으로 맞춰 드려요.</p>
+            </div>
+          )}
 
           <div className="field">
             <label htmlFor="region">거주 지역</label>
