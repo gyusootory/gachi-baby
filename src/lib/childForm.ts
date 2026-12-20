@@ -74,3 +74,8 @@ export function payloadOf(form: ChildForm): Child {
     gender: form.gender,
   };
 }
+
+/** 저장할 값이 지금 저장된 아이 정보와 같은지 — 바뀐 게 없으면 다시 쓰지 않는다 */
+export function sameChildInfo(saved: Child, next: Child): boolean {
+  return (Object.keys(next) as (keyof Child)[]).every((k) => (saved[k] ?? null) === (next[k] ?? null));
+}
