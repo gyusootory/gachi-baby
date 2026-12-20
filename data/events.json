@@ -1,5 +1,37 @@
 [
  {
+  "id": "pre_first_visit",
+  "cat": "HEA",
+  "kind": "checkup",
+  "stage": "prenatal",
+  "title": "첫 산전 진찰·임신확인서 받기",
+  "ageLabel": "임신 4~8주(임신 반응 확인 후)",
+  "timingLabel": "검진 시기",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": -252
+   },
+   "to": {
+    "d": -218
+   }
+  },
+  "priority": 0,
+  "prep": [
+   "신분증",
+   "마지막 월경 시작일 메모"
+  ],
+  "where": "산부인과",
+  "url": "https://www.msdmanuals.com/ko/home/여성-건강-문제/정상-임신/산전-관리",
+  "src": [
+   "V45",
+   "V53"
+  ],
+  "verifiedAt": "2026-12-20",
+  "note": "초음파로 아기집·심장 박동을 보고 출산예정일을 정해요. 이때 받는 임신확인서로 진료비 바우처·보건소 등록을 신청해요. 첫 혈액검사(혈액형·빈혈·풍진·B형간염·매독 등)도 이 무렵 해요. 이후 정기검진은 28주까지 4주마다예요.",
+  "dependsOn": []
+ },
+ {
   "id": "pre_health_center",
   "cat": "HEA",
   "kind": "admin",
@@ -10,7 +42,7 @@
   "ageBasis": "chronological",
   "window": {
    "from": {
-    "d": -245
+    "d": -252
    },
    "to": {
     "d": -190
@@ -28,7 +60,7 @@
    "V42"
   ],
   "verifiedAt": "2026-12-20",
-  "note": "보건소에 임산부로 등록하면 엽산제(최대 3개월분)를 받을 수 있고, 임신 16주부터 철분제(최대 5개월분)도 받아요. 무료 산전검사 항목은 보건소마다 달라 전화로 먼저 확인하세요.",
+  "note": "보건소에 임산부로 등록하면 엽산제(최대 3개월분)를 받고, 임신 16주부터 철분제(최대 5개월분)도 받아요. 엽산은 임신 전부터 12주까지 먹는 게 좋아요. 무료 산전검사 항목은 보건소마다 달라 전화로 먼저 확인하세요.",
   "dependsOn": []
  },
  {
@@ -56,14 +88,48 @@
   "where": "국민건강보험공단·정부24·카드사·보건소",
   "url": "https://www.gov.kr/portal/service/serviceInfo/SD0000007672",
   "src": [
-   "V43"
+   "V43",
+   "V54"
   ],
   "verifiedAt": "2026-12-20",
   "amount": {
    "text": "100만원(다태아 태아당 100만원)",
    "krw": 1000000
   },
-  "note": "국민행복카드로 산전검사·진료비 본인부담금에 써요. 분만예정일로부터 2년 안에 쓰고, 남은 금액은 사라져요. 분만취약지에 30일 이상 살면 20만원이 더해져요.",
+  "note": "국민행복카드로 산전검사·진료비 본인부담금에 써요. 분만예정일로부터 2년 안에 쓰고, 남은 금액은 사라져요. 분만취약지에 30일 이상 살면 20만원이 더해져요. 정부24 '맘편한 임신'으로 신청하면 KTX 특실 이용(일반실 요금) 같은 임산부 혜택도 한 번에 신청할 수 있어요.",
+  "dependsOn": []
+ },
+ {
+  "id": "pre_work_reduce",
+  "cat": "ADM",
+  "kind": "admin",
+  "stage": "prenatal",
+  "title": "직장인 임신 보호 제도 신청",
+  "ageLabel": "임신 확인 후 회사에 알리기",
+  "timingLabel": "신청 시기",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": -245
+   },
+   "to": {
+    "d": -1
+   }
+  },
+  "priority": 2,
+  "prep": [
+   "임신 주수가 적힌 진단서·임신확인서",
+   "회사 신청서 서식"
+  ],
+  "where": "회사 인사팀",
+  "url": "https://www.moel.go.kr/policy/policydata/view.do?bbs_seq=20250201644",
+  "src": [
+   "V48",
+   "V53",
+   "V55"
+  ],
+  "verifiedAt": "2026-12-20",
+  "note": "① 근로시간 단축: 임신 12주 이내·32주 이후 하루 2시간, 월급 그대로(시작 3일 전 서면). ② 태아검진 시간: 정기검진(28주까지 4주 1회·29~36주 2주 1회·37주 이후 매주) 시간을 유급으로 써요. ③ 출퇴근 시각 변경: 하루 근로시간은 그대로 두고 시작·끝 시각을 바꿀 수 있어요. ④ 유산·조산 위험이 있으면 임신 중 육아휴직(배우자도 2026.9.18부터 가능).",
   "dependsOn": []
  },
  {
@@ -95,37 +161,6 @@
   ],
   "verifiedAt": "2026-12-20",
   "note": "매년 9월 하순~이듬해 4월 국가 무료 접종 기간에 임신 주수와 관계없이 1회 맞아요(2026-2027절기 2026.9.21~2027.4.30). 기간 밖이면 다음 절기에 맞아요.",
-  "dependsOn": []
- },
- {
-  "id": "pre_work_reduce",
-  "cat": "ADM",
-  "kind": "admin",
-  "stage": "prenatal",
-  "title": "임신기 근로시간 단축 신청(직장인)",
-  "ageLabel": "임신 12주 이내 · 32주 이후",
-  "timingLabel": "신청 시기",
-  "ageBasis": "chronological",
-  "window": {
-   "from": {
-    "d": -245
-   },
-   "to": {
-    "d": -1
-   }
-  },
-  "priority": 3,
-  "prep": [
-   "임신 주수가 적힌 진단서",
-   "단축 신청서(회사 서식)"
-  ],
-  "where": "회사 인사팀",
-  "url": "https://www.moel.go.kr/policy/policydata/view.do?bbs_seq=20250201644",
-  "src": [
-   "V48"
-  ],
-  "verifiedAt": "2026-12-20",
-  "note": "임신 12주 이내와 32주 이후에 하루 2시간 줄여 일할 수 있고 월급은 그대로예요. 시작 3일 전까지 서면으로 신청해요. 유산·조산 위험이 있으면 임신 전 기간에 쓸 수 있어요.",
   "dependsOn": []
  },
  {
@@ -281,6 +316,102 @@
   ],
   "verifiedAt": "2026-12-20",
   "note": "첫 접종(생후 2개월) 전 아기가 백일해 면역을 갖고 태어나도록 매 임신마다 1회 맞아요. 비용 지원은 지자체마다 달라요. 임신 중 못 맞았다면 출산 후 바로 맞아요.",
+  "dependsOn": []
+ },
+ {
+  "id": "pre_high_risk",
+  "cat": "BEN",
+  "kind": "benefit",
+  "stage": "prenatal",
+  "title": "고위험 임산부 의료비 지원(해당 시)",
+  "ageLabel": "고위험 임신질환으로 입원했다면",
+  "timingLabel": "대상 시기",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": -245
+   },
+   "to": {
+    "d": -1
+   }
+  },
+  "priority": 3,
+  "prep": [
+   "진단서·입퇴원확인서",
+   "진료비 영수증·세부내역서"
+  ],
+  "where": "주소지 보건소·e보건소",
+  "url": "https://www.mohw.go.kr/menu.es?mid=a10711020200",
+  "src": [
+   "V52"
+  ],
+  "verifiedAt": "2026-12-20",
+  "amount": {
+   "text": "최대 300만원(입원 치료 시)"
+  },
+  "note": "조기진통·임신중독증 등 19대 고위험 임신질환으로 입원 치료를 받았다면 소득과 관계없이 1인 최대 300만원까지 지원받아요. 신청 기한·서류는 보건소에 확인하세요.",
+  "dependsOn": []
+ },
+ {
+  "id": "pre_gbs",
+  "cat": "HEA",
+  "kind": "checkup",
+  "stage": "prenatal",
+  "title": "막달 검사(B군 연쇄구균 등)",
+  "ageLabel": "임신 35~37주",
+  "timingLabel": "검진 시기",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": -35
+   },
+   "to": {
+    "d": -15
+   }
+  },
+  "priority": 2,
+  "prep": [
+   "산모수첩",
+   "국민행복카드"
+  ],
+  "where": "다니는 산부인과",
+  "url": "https://www.cdc.gov/group-b-strep/testing/index.html",
+  "src": [
+   "V50"
+  ],
+  "verifiedAt": "2026-12-20",
+  "note": "분만 전에 B군 연쇄구균(GBS) 같은 검사를 해요. 양성이면 아기가 감염되지 않도록 분만 중 항생제를 맞아요. 막달 검사 항목과 시기는 병원마다 달라요.",
+  "dependsOn": []
+ },
+ {
+  "id": "pre_postpartum_care",
+  "cat": "BEN",
+  "kind": "benefit",
+  "stage": "prenatal",
+  "title": "산모·신생아 건강관리(산후도우미) 신청",
+  "ageLabel": "출산예정일 40일 전부터",
+  "timingLabel": "신청 시기",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": -40
+   },
+   "to": {
+    "d": -1
+   }
+  },
+  "priority": 1,
+  "prep": [
+   "신분증",
+   "임신확인서(출산예정일 기재)"
+  ],
+  "where": "주소지 보건소·복지로",
+  "url": "https://www.yeonsu.go.kr/clinic/health/mathernal_child/guide/info.asp",
+  "src": [
+   "V51"
+  ],
+  "verifiedAt": "2026-12-20",
+  "note": "건강관리사가 집으로 와서 산모·아기를 돌봐 주는 바우처예요. 기준 중위소득 150% 이하가 대상이지만 지자체마다 예외 지원이 있어요. 출산 후 60일까지도 신청할 수 있어요.",
   "dependsOn": []
  },
  {

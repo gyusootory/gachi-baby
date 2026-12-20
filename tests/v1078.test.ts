@@ -14,9 +14,9 @@ const due = (d: string): Child => ({ nickname: '토리', birthDate: d, isDueDate
 const ids = (list: { id: string }[]) => list.map((e) => e.id);
 
 describe('v10.7.8 임신 중 할 일', () => {
-  it('임신 중 할 일 10개는 모두 공식 출처(facts)가 있다', () => {
+  it('임신 중 할 일 14개는 모두 공식 출처(facts)가 있다', () => {
     const pre = seeds.filter((s) => s.stage === 'prenatal');
-    expect(pre).toHaveLength(10);
+    expect(pre).toHaveLength(14);
     for (const s of pre) for (const v of s.src) expect(facts as Record<string, unknown>, `${s.id}:${v}`).toHaveProperty([v]);
   });
 
@@ -64,5 +64,42 @@ describe('v10.7.8 임신 중 할 일', () => {
     const v = seeds.find((s) => s.id === 'pre_voucher')!;
     expect(v.amount?.krw).toBe(1_000_000);
     expect((facts as Record<string, { value: string }>).V43.value).toContain('100만원');
+  });
+});
+
+describe('v10.7.8 임신 중 할 일 — 빠짐·겹침 점검', () => {
+  const pre = seeds.filter((s) => s.stage === 'prenatal');
+  const days = (o: { d?: number }) => o.d ?? 0;
+
+  it('4개 카테고리(지원금·행정·건강·보육 준비 중 해당)가 모두 들어 있다', () => {
+    const cats = new Set(pre.map((s) => s.cat));
+    for (const c of ['BEN', 'ADM', 'HEA']) expect(cats, c).toContain(c);
+  });
+
+  it('제목·id가 겹치지 않는다', () => {
+    expect(new Set(pre.map((s) => s.title)).size).toBe(pre.length);
+    expect(new Set(pre.map((s) => s.id)).size).toBe(pre.length);
+  });
+
+  it('모든 임신 중 할 일은 임신 4주~출생 전 안에 있고 from ≤ to', () => {
+    for (const s of pre) {
+      expect(days(s.window.from), s.id).toBeGreaterThanOrEqual(-36 * 7);
+      expect(days(s.window.to), s.id).toBeLessThanOrEqual(0);
+      expect(days(s.window.from), s.id).toBeLessThanOrEqual(days(s.window.to));
+    }
+  });
+
+  it('임신 4주부터 39주까지 매주 할 일이 하나 이상 있다(빈 주 없음)', () => {
+    for (let w = 4; w <= 39; w++) {
+      const d = (w - 40) * 7 + 3;
+      const active = pre.filter((s) => days(s.window.from) <= d && d <= days(s.window.to));
+      expect(active.length, `임신 ${w}주`).toBeGreaterThan(0);
+    }
+  });
+
+  it('검사·접종은 서로 다른 항목이다(같은 검사를 두 번 넣지 않음)', () => {
+    const tests = pre.filter((s) => s.kind === 'checkup' || s.kind === 'vaccine').map((s) => s.title);
+    expect(tests).toEqual(expect.arrayContaining(['첫 산전 진찰·임신확인서 받기', '1차 기형아 검사(목덜미투명대·NT)', '2차 기형아 검사(쿼드)', '정밀 초음파', '임신성 당뇨 선별검사', '막달 검사(B군 연쇄구균 등)', '임신부 백일해(Tdap) 접종', '임신부 독감 무료 접종']));
+    expect(tests).toHaveLength(8);
   });
 });

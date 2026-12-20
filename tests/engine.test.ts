@@ -161,8 +161,8 @@ describe('상태·Top3', () => {
 });
 
 describe('데이터 무결성', () => {
-  it('시드 이벤트 96개(임신 중 10개 포함), id 중복 없음', () => {
-    expect(seeds.length).toBe(96);
+  it('시드 이벤트 100개(임신 중 14개 포함), id 중복 없음', () => {
+    expect(seeds.length).toBe(100);
     expect(new Set(seeds.map((s) => s.id)).size).toBe(seeds.length);
   });
 
@@ -181,9 +181,9 @@ describe('데이터 무결성', () => {
     expect(cats).toEqual(['ADM', 'BEN', 'CAR', 'HEA']);
     expect(CAT_ORDER).toEqual(['BEN', 'ADM', 'HEA', 'CAR']);
     expect(CAT_LABEL).toEqual({ BEN: '지원금', ADM: '행정', HEA: '건강·접종', CAR: '보육·발달' });
-    expect(seeds.filter((s) => s.cat === 'BEN')).toHaveLength(13);
+    expect(seeds.filter((s) => s.cat === 'BEN')).toHaveLength(15);
     expect(seeds.filter((s) => s.cat === 'ADM')).toHaveLength(17);
-    expect(seeds.filter((s) => s.cat === 'HEA')).toHaveLength(43);
+    expect(seeds.filter((s) => s.cat === 'HEA')).toHaveLength(45);
     expect(seeds.filter((s) => s.cat === 'CAR')).toHaveLength(23);
   });
 

@@ -293,5 +293,41 @@
   "value": "90일(다태아 120일), 출산 후 45일(다태아 60일) 이상",
   "url": "https://www.gov.kr/portal/service/serviceInfo/WII000001460",
   "verifiedAt": "2026-12-20"
+ },
+ "V50": {
+  "title": "B군 연쇄구균(GBS) 선별검사",
+  "value": "임신 36~37주(35~37주) 질·항문 배양 검사, 양성이면 분만 중 항생제",
+  "url": "https://www.cdc.gov/group-b-strep/testing/index.html",
+  "verifiedAt": "2026-12-20"
+ },
+ "V51": {
+  "title": "산모·신생아 건강관리 지원",
+  "value": "기준 중위소득 150% 이하(지자체 예외 지원), 출산예정일 40일 전~출산 후 60일 신청",
+  "url": "https://www.yeonsu.go.kr/clinic/health/mathernal_child/guide/info.asp",
+  "verifiedAt": "2026-12-20"
+ },
+ "V52": {
+  "title": "고위험 임산부 의료비 지원",
+  "value": "19대 고위험 임신질환 입원 치료, 소득 무관 1인 최대 300만원",
+  "url": "https://www.mohw.go.kr/menu.es?mid=a10711020200",
+  "verifiedAt": "2026-12-20"
+ },
+ "V53": {
+  "title": "임산부 정기건강진단·태아검진 시간",
+  "value": "28주까지 4주 1회·29~36주 2주 1회·37주 이후 1주 1회, 검진 시간 유급 보장(근로기준법 제74조의2)",
+  "url": "https://www.law.go.kr/LSW/flDownload.do?gubun=&flSeq=46432965",
+  "verifiedAt": "2026-12-20"
+ },
+ "V54": {
+  "title": "맘편한 임신 원스톱 서비스",
+  "value": "정부24·주민센터·보건소에서 임신 지원(진료비·엽산·철분제·KTX 등)을 한 번에 신청",
+  "url": "https://www.bokjiro.go.kr/ssis-tbu/cms/pc/news/promotion/1307166_1118.html",
+  "verifiedAt": "2026-12-20"
+ },
+ "V55": {
+  "title": "임신 중 육아휴직(배우자 포함)",
+  "value": "유산·조산 위험 시 임신 중 육아휴직, 남성도 2026.9.18부터 출생 전 사용",
+  "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148970585",
+  "verifiedAt": "2026-12-20"
  }
 }

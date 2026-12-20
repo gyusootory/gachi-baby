@@ -51,7 +51,7 @@ export function noticeBody(n: NoticeInput) {
 /** 운영 탭 '데이터 기준' — 일정은 실제 데이터에서 세고, 나머지는 테스트(v107-admin)가 실제 값과 같은지 확인한다 */
 export const DATA_BASIS = {
   events: (eventsData as unknown[]).length,
-  facts: 49,
+  facts: 55,
   characters: 83,
   hanjaCore: 575,
   hanjaExt: 6846,
