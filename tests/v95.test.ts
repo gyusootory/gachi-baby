@@ -260,7 +260,7 @@ describe('v9.5 · 관리자 화면 배포 설정', () => {
     expect(fb.hosting.rewrites.at(-1)?.source).toBe('**');
   });
   it('서비스워커는 관리자 화면을 캐시하지 않고 캐시 키를 v9.5로 올렸다', () => {
-    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-(?:v9\.(5|6|7|7\.1|7\.2|7\.3)-2026-12-01|v10(?:\.[1-6])?-2026-12-18|v10\.7(?:\.[12])?-2026-12-19)'/);
+    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-(?:v9\.(5|6|7|7\.1|7\.2|7\.3)-2026-12-01|v10(?:\.[1-6])?-2026-12-18|v10\.7(?:\.[123])?-2026-12-(?:19|20))'/);
     expect(swSrc).toContain("url.pathname.startsWith('/admin')");
   });
   it('저장소 표는 기록만 누구나, 조회는 관리자만', () => {

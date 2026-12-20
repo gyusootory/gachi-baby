@@ -68,8 +68,7 @@ export function payloadOf(form: ChildForm): Child {
     birthDate: form.birthDate,
     isDueDate: form.isDueDate,
     dueDate: form.isDueDate ? form.birthDate : null,
-    // 출생예정일(태어나기 전)이면 주수는 아직 모른다 → 만삭(40) 기준, 교정연령 없음
-    gestWeeks: form.isDueDate ? 40 : Number(form.gestWeeks) || 40,
+    gestWeeks: Number(form.gestWeeks) || 40,
     region: form.region,
     birthOrder: form.birthOrder,
     gender: form.gender,

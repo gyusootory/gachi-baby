@@ -272,6 +272,6 @@ describe('v10 아이콘·공유 이미지', () => {
     for (const f of fs.readdirSync(PUBLIC).filter((x) => x.endsWith('.png'))) expect(refs, f).toContain(f);
   });
   it('서비스워커 캐시 키가 v10', () => {
-    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-(?:v10(?:\.[1-6])?-2026-12-18|v10\.7(?:\.[12])?-2026-12-19)';/);
+    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-(?:v10(?:\.[1-6])?-2026-12-18|v10\.7(?:\.[123])?-2026-12-(?:19|20))';/);
   });
 });
