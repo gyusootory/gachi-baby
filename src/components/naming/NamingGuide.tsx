@@ -73,7 +73,7 @@ export function NamingGuide() {
         <p className="ha">이름 카드마다 대법원 인명용 한자 여부를 표시하고, 자동 추천에서는 인명용으로 확인된 글자만 써요. 목록은 바뀔 수 있으니 출생신고 전 한 번 더 확인해 주세요.</p>
       </details>
       <p className="nm-credit">
-        성명학 엔진·한자 사전: 가치작명소 · 대법원 인명용 한자(2024년 6월 확대분 포함) · korean-lunar-calendar(MIT)
+        성명학 엔진: 가치육아 · 한자 사전: 대법원 인명용 한자(2024년 6월 확대분 포함) · 만세력: korean-lunar-calendar(MIT)
       </p>
     </section>
   );

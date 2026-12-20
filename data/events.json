@@ -1,5 +1,451 @@
 [
  {
+  "id": "pre_first_visit",
+  "cat": "HEA",
+  "kind": "checkup",
+  "stage": "prenatal",
+  "title": "첫 산전 진찰·임신확인서 받기",
+  "ageLabel": "임신 4~8주(임신 반응 확인 후)",
+  "timingLabel": "검진 시기",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": -252
+   },
+   "to": {
+    "d": -218
+   }
+  },
+  "priority": 0,
+  "prep": [
+   "신분증",
+   "마지막 월경 시작일 메모"
+  ],
+  "where": "산부인과",
+  "url": "https://www.msdmanuals.com/ko/home/여성-건강-문제/정상-임신/산전-관리",
+  "src": [
+   "V45",
+   "V53"
+  ],
+  "verifiedAt": "2026-12-20",
+  "note": "초음파로 아기집·심장 박동을 보고 출산예정일을 정해요. 이때 받는 임신확인서로 진료비 바우처·보건소 등록을 신청해요. 첫 혈액검사(혈액형·빈혈·풍진·B형간염·매독 등)도 이 무렵 해요. 이후 정기검진은 28주까지 4주마다예요.",
+  "dependsOn": []
+ },
+ {
+  "id": "pre_health_center",
+  "cat": "HEA",
+  "kind": "admin",
+  "stage": "prenatal",
+  "title": "보건소 임산부 등록·엽산제 받기",
+  "ageLabel": "임신 확인 후 바로",
+  "timingLabel": "권장 시기",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": -252
+   },
+   "to": {
+    "d": -190
+   }
+  },
+  "priority": 1,
+  "prep": [
+   "신분증",
+   "임신확인서",
+   "주민등록등본(보건소마다 다름)"
+  ],
+  "where": "주소지 보건소(방문)",
+  "url": "https://mediahub.seoul.go.kr/archives/2006643",
+  "src": [
+   "V42"
+  ],
+  "verifiedAt": "2026-12-20",
+  "note": "보건소에 임산부로 등록하면 엽산제(최대 3개월분)를 받고, 임신 16주부터 철분제(최대 5개월분)도 받아요. 엽산은 임신 전부터 12주까지 먹는 게 좋아요. 무료 산전검사 항목은 보건소마다 달라 전화로 먼저 확인하세요.",
+  "dependsOn": []
+ },
+ {
+  "id": "pre_voucher",
+  "cat": "BEN",
+  "kind": "benefit",
+  "stage": "prenatal",
+  "title": "임신·출산 진료비 바우처 신청",
+  "ageLabel": "임신 확인 후",
+  "timingLabel": "신청 시기",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": -245
+   },
+   "to": {
+    "d": 0
+   }
+  },
+  "priority": 0,
+  "prep": [
+   "임신확인서(병원 발급)",
+   "신분증"
+  ],
+  "where": "국민건강보험공단·정부24·카드사·보건소",
+  "url": "https://www.gov.kr/portal/service/serviceInfo/SD0000007672",
+  "src": [
+   "V43",
+   "V54"
+  ],
+  "verifiedAt": "2026-12-20",
+  "amount": {
+   "text": "100만원(다태아 태아당 100만원)",
+   "krw": 1000000
+  },
+  "note": "국민행복카드로 산전검사·진료비 본인부담금에 써요. 분만예정일로부터 2년 안에 쓰고, 남은 금액은 사라져요. 분만취약지에 30일 이상 살면 20만원이 더해져요. 정부24 '맘편한 임신'으로 신청하면 KTX 특실 이용(일반실 요금) 같은 임산부 혜택도 한 번에 신청할 수 있어요.",
+  "dependsOn": []
+ },
+ {
+  "id": "pre_work_reduce",
+  "cat": "ADM",
+  "kind": "admin",
+  "stage": "prenatal",
+  "title": "직장인 임신 보호 제도 신청",
+  "ageLabel": "임신 확인 후 회사에 알리기",
+  "timingLabel": "신청 시기",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": -245
+   },
+   "to": {
+    "d": -1
+   }
+  },
+  "priority": 2,
+  "prep": [
+   "임신 주수가 적힌 진단서·임신확인서",
+   "회사 신청서 서식"
+  ],
+  "where": "회사 인사팀",
+  "url": "https://www.moel.go.kr/policy/policydata/view.do?bbs_seq=20250201644",
+  "src": [
+   "V48",
+   "V53",
+   "V55"
+  ],
+  "verifiedAt": "2026-12-20",
+  "note": "① 근로시간 단축: 임신 12주 이내·32주 이후 하루 2시간, 월급 그대로(시작 3일 전 서면). ② 태아검진 시간: 정기검진(28주까지 4주 1회·29~36주 2주 1회·37주 이후 매주) 시간을 유급으로 써요. ③ 출퇴근 시각 변경: 하루 근로시간은 그대로 두고 시작·끝 시각을 바꿀 수 있어요. ④ 유산·조산 위험이 있으면 임신 중 육아휴직(배우자도 2026.9.18부터 가능).",
+  "dependsOn": []
+ },
+ {
+  "id": "pre_flu",
+  "cat": "HEA",
+  "kind": "vaccine",
+  "stage": "prenatal",
+  "title": "임신부 독감 무료 접종",
+  "ageLabel": "임신 중 언제든(독감 접종 기간)",
+  "timingLabel": "접종 시기",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": -245
+   },
+   "to": {
+    "d": -1
+   }
+  },
+  "priority": 2,
+  "prep": [
+   "신분증",
+   "산모수첩 또는 임신확인서"
+  ],
+  "where": "가까운 지정의료기관(주소지 무관)",
+  "url": "https://nip.kdca.go.kr/irhp/infm/goVcntInfo.do?menuCd=134&menuLv=1",
+  "src": [
+   "V47"
+  ],
+  "verifiedAt": "2026-12-20",
+  "note": "매년 9월 하순~이듬해 4월 국가 무료 접종 기간에 임신 주수와 관계없이 1회 맞아요(2026-2027절기 2026.9.21~2027.4.30). 기간 밖이면 다음 절기에 맞아요.",
+  "dependsOn": []
+ },
+ {
+  "id": "pre_nt",
+  "cat": "HEA",
+  "kind": "checkup",
+  "stage": "prenatal",
+  "title": "1차 기형아 검사(목덜미투명대·NT)",
+  "ageLabel": "임신 11~14주",
+  "timingLabel": "검진 시기",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": -203
+   },
+   "to": {
+    "d": -176
+   }
+  },
+  "priority": 1,
+  "prep": [
+   "산모수첩",
+   "국민행복카드"
+  ],
+  "where": "다니는 산부인과",
+  "url": "https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=5516",
+  "src": [
+   "V44"
+  ],
+  "verifiedAt": "2026-12-20",
+  "note": "초음파로 태아 목 뒤 두께를 재는 선별검사예요. 확진 검사가 아니라서 이상 소견이면 추가 검사를 해요. NIPT(혈액으로 하는 비침습 산전검사)는 보통 10주 이후 고를 수 있는 선택 검사예요(비용·시기는 병원마다 달라요).",
+  "dependsOn": []
+ },
+ {
+  "id": "pre_quad",
+  "cat": "HEA",
+  "kind": "checkup",
+  "stage": "prenatal",
+  "title": "2차 기형아 검사(쿼드)",
+  "ageLabel": "임신 15~20주",
+  "timingLabel": "검진 시기",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": -175
+   },
+   "to": {
+    "d": -134
+   }
+  },
+  "priority": 2,
+  "prep": [
+   "산모수첩",
+   "국민행복카드"
+  ],
+  "where": "다니는 산부인과",
+  "url": "https://www.msdmanuals.com/ko/home/여성-건강-문제/정상-임신/산전-관리",
+  "src": [
+   "V45"
+  ],
+  "verifiedAt": "2026-12-20",
+  "note": "엄마 혈액으로 신경관 결손·염색체 이상 위험도를 보는 선별검사예요. 검사 시기는 병원마다 조금씩 달라요.",
+  "dependsOn": []
+ },
+ {
+  "id": "pre_detail_us",
+  "cat": "HEA",
+  "kind": "checkup",
+  "stage": "prenatal",
+  "title": "정밀 초음파",
+  "ageLabel": "임신 중기(18~24주 무렵)",
+  "timingLabel": "검진 시기",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": -154
+   },
+   "to": {
+    "d": -106
+   }
+  },
+  "priority": 2,
+  "prep": [
+   "산모수첩",
+   "국민행복카드"
+  ],
+  "where": "다니는 산부인과",
+  "url": "https://www.msdmanuals.com/ko/home/여성-건강-문제/정상-임신/산전-관리",
+  "src": [
+   "V45"
+  ],
+  "verifiedAt": "2026-12-20",
+  "note": "아기 몸의 구조를 자세히 보는 초음파예요. 정확한 주수는 병원마다 달라서 담당 의사 일정을 따르세요.",
+  "dependsOn": []
+ },
+ {
+  "id": "pre_gdm",
+  "cat": "HEA",
+  "kind": "checkup",
+  "stage": "prenatal",
+  "title": "임신성 당뇨 선별검사",
+  "ageLabel": "임신 24~28주",
+  "timingLabel": "검진 시기",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": -112
+   },
+   "to": {
+    "d": -78
+   }
+  },
+  "priority": 1,
+  "prep": [
+   "산모수첩",
+   "국민행복카드",
+   "병원 안내에 따라 공복 여부 확인"
+  ],
+  "where": "다니는 산부인과",
+  "url": "https://www.msdmanuals.com/ko/home/여성-건강-문제/정상-임신/산전-관리",
+  "src": [
+   "V45"
+  ],
+  "verifiedAt": "2026-12-20",
+  "note": "당분을 마신 뒤 혈당을 재는 검사예요. 위험 요인이 있으면 더 일찍 하기도 해요.",
+  "dependsOn": []
+ },
+ {
+  "id": "pre_tdap",
+  "cat": "HEA",
+  "kind": "vaccine",
+  "stage": "prenatal",
+  "title": "임신부 백일해(Tdap) 접종",
+  "ageLabel": "임신 27~36주",
+  "timingLabel": "접종 시기",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": -91
+   },
+   "to": {
+    "d": -22
+   }
+  },
+  "priority": 1,
+  "prep": [
+   "산모수첩"
+  ],
+  "where": "산부인과·위탁의료기관",
+  "url": "https://www.kdca.go.kr/bbs/kdca/42/239913/download.do",
+  "src": [
+   "V46"
+  ],
+  "verifiedAt": "2026-12-20",
+  "note": "첫 접종(생후 2개월) 전 아기가 백일해 면역을 갖고 태어나도록 매 임신마다 1회 맞아요. 비용 지원은 지자체마다 달라요. 임신 중 못 맞았다면 출산 후 바로 맞아요.",
+  "dependsOn": []
+ },
+ {
+  "id": "pre_high_risk",
+  "cat": "BEN",
+  "kind": "benefit",
+  "stage": "prenatal",
+  "title": "고위험 임산부 의료비 지원(해당 시)",
+  "ageLabel": "고위험 임신질환으로 입원했다면",
+  "timingLabel": "대상 시기",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": -245
+   },
+   "to": {
+    "d": -1
+   }
+  },
+  "priority": 3,
+  "prep": [
+   "진단서·입퇴원확인서",
+   "진료비 영수증·세부내역서"
+  ],
+  "where": "주소지 보건소·e보건소",
+  "url": "https://www.mohw.go.kr/menu.es?mid=a10711020200",
+  "src": [
+   "V52"
+  ],
+  "verifiedAt": "2026-12-20",
+  "amount": {
+   "text": "최대 300만원(입원 치료 시)"
+  },
+  "note": "조기진통·임신중독증 등 19대 고위험 임신질환으로 입원 치료를 받았다면 소득과 관계없이 1인 최대 300만원까지 지원받아요. 신청 기한·서류는 보건소에 확인하세요.",
+  "dependsOn": []
+ },
+ {
+  "id": "pre_gbs",
+  "cat": "HEA",
+  "kind": "checkup",
+  "stage": "prenatal",
+  "title": "막달 검사(B군 연쇄구균 등)",
+  "ageLabel": "임신 35~37주",
+  "timingLabel": "검진 시기",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": -35
+   },
+   "to": {
+    "d": -15
+   }
+  },
+  "priority": 2,
+  "prep": [
+   "산모수첩",
+   "국민행복카드"
+  ],
+  "where": "다니는 산부인과",
+  "url": "https://www.cdc.gov/group-b-strep/testing/index.html",
+  "src": [
+   "V50"
+  ],
+  "verifiedAt": "2026-12-20",
+  "note": "분만 전에 B군 연쇄구균(GBS) 같은 검사를 해요. 양성이면 아기가 감염되지 않도록 분만 중 항생제를 맞아요. 막달 검사 항목과 시기는 병원마다 달라요.",
+  "dependsOn": []
+ },
+ {
+  "id": "pre_postpartum_care",
+  "cat": "BEN",
+  "kind": "benefit",
+  "stage": "prenatal",
+  "title": "산모·신생아 건강관리(산후도우미) 신청",
+  "ageLabel": "출산예정일 40일 전부터",
+  "timingLabel": "신청 시기",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": -40
+   },
+   "to": {
+    "d": -1
+   }
+  },
+  "priority": 1,
+  "prep": [
+   "신분증",
+   "임신확인서(출산예정일 기재)"
+  ],
+  "where": "주소지 보건소·복지로",
+  "url": "https://www.yeonsu.go.kr/clinic/health/mathernal_child/guide/info.asp",
+  "src": [
+   "V51"
+  ],
+  "verifiedAt": "2026-12-20",
+  "note": "건강관리사가 집으로 와서 산모·아기를 돌봐 주는 바우처예요. 기준 중위소득 150% 이하가 대상이지만 지자체마다 예외 지원이 있어요. 출산 후 60일까지도 신청할 수 있어요.",
+  "dependsOn": []
+ },
+ {
+  "id": "pre_maternity_leave",
+  "cat": "ADM",
+  "kind": "admin",
+  "stage": "prenatal",
+  "title": "출산전후휴가 신청(엄마·직장인)",
+  "ageLabel": "출산 전 44일부터",
+  "timingLabel": "신청 시기",
+  "ageBasis": "chronological",
+  "window": {
+   "from": {
+    "d": -44
+   },
+   "to": {
+    "d": -1
+   }
+  },
+  "priority": 1,
+  "prep": [
+   "출산예정일 진단서",
+   "휴가 신청서(회사 서식)"
+  ],
+  "where": "회사 인사팀 · 급여는 고용24",
+  "url": "https://www.gov.kr/portal/service/serviceInfo/WII000001460",
+  "src": [
+   "V49"
+  ],
+  "verifiedAt": "2026-12-20",
+  "note": "출산 전후 합쳐 90일(다태아 120일)이고, 출산 후 45일(다태아 60일)은 꼭 남겨야 해요. 그래서 출산 전에는 최대 44일까지 쓸 수 있어요. 급여는 휴가 시작 1개월 뒤부터 고용24에서 신청해요.",
+  "dependsOn": []
+ },
+ {
   "id": "admin_birth_report",
   "cat": "ADM",
   "kind": "deadline",

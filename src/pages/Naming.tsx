@@ -103,12 +103,16 @@ export default function Naming() {
     <>
       <header className="appbar">
         <div>
-          <p className="eyebrow">가치작명소</p>
+          <p className="eyebrow">성명학 기반 무료 작명</p>
           <h1>아기 작명</h1>
         </div>
         <AppbarActions />
       </header>
       <main className="page nm-page" style={{ paddingTop: 0 }}>
+        <p className="nm-lead">
+          사주·오행·획수(수리)를 함께 따져 우리 아기에게 맞는 이름을 추천해요. 한자 찾기·이름 비교까지, 회원가입 없이
+          무료예요.
+        </p>
         {load === 'loading' && (
           <div role="status" aria-live="polite">
             <div className="mod-skel" style={{ height: 120 }} />

@@ -35,7 +35,7 @@ it('전 기간·전 케이스 점검: 이상 문구·어긋난 월 묶음·없�
     // 4 from<=to
     for (const e of evs) { if (e.fromISO > e.toISO) log(`from>to ${e.id} ${b}`); if (e.hardISO && e.hardISO < e.fromISO) log(`hard<from ${e.id}`); }
     // 5 monthGroups vs ageInMonths
-    for (const [m, list] of monthGroups(evs, b)) for (const e of list) { const a = Math.max(0, ageInMonths(b, e.fromISO)); if (a !== m) log(`group ${e.id} birth ${b}: group ${m} vs age ${a}`); }
+    for (const [m, list] of monthGroups(evs, b)) for (const e of list) { const a = e.stage === 'prenatal' ? -1 : Math.max(0, ageInMonths(b, e.fromISO)); if (a !== m) log(`group ${e.id} birth ${b}: group ${m} vs age ${a}`); }
     // 6 ICS
     const ics = buildICS(evs, child);
     if (typeof ics === 'string' && /NaN|undefined/.test(ics)) log(`ics bad ${b}`);

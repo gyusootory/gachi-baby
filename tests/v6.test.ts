@@ -35,8 +35,8 @@ const TIMING_LABELS = [
 ];
 
 describe('v6 · 카드 시기 라벨 (요구 2)', () => {
-  it('86개 일정 모두 시기 라벨을 갖고, 정해진 표현만 쓴다', () => {
-    expect(seeds).toHaveLength(86);
+  it('100개 일정 모두 시기 라벨을 갖고, 정해진 표현만 쓴다', () => {
+    expect(seeds).toHaveLength(100);
     for (const s of seeds) {
       expect(s.timingLabel, s.id).toBeTruthy();
       expect(TIMING_LABELS, s.id).toContain(s.timingLabel);

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronUp, ListChecks } from 'lucide-react';
 import { useTimeline } from '../lib/useTimeline';
-import { filterByPhase, monthGroups, phaseCounts, phaseOf } from '../lib/engine';
+import { PRENATAL_GROUP, filterByPhase, monthGroups, phaseCounts, phaseOf } from '../lib/engine';
 import { ageInMonths, addMonths, parseDate, toISO } from '../lib/date';
 import { CAT_LABEL, CAT_ORDER, PHASE_LABEL, formatDate } from '../lib/format';
 import type { Cat, Phase, ResolvedEvent } from '../types';
@@ -52,7 +52,7 @@ export default function Timeline() {
 
   const currentMonth = useMemo(() => {
     if (!child) return 0;
-    if (child.birthDate > today) return 0;
+    if (child.birthDate > today) return PRENATAL_GROUP;
     return Math.max(0, ageInMonths(child.birthDate, today));
   }, [child, today]);
 
@@ -104,6 +104,12 @@ export default function Timeline() {
 
   if (!child) return null;
 
+  /** 묶음 이름 — 임신 중 할 일은 '임신 중', 나머지는 생후 N개월 */
+  const groupLabel = (m: number) => (m === PRENATAL_GROUP ? '임신 중' : `${m}개월`);
+  const groupAnchor = (m: number) =>
+    m === PRENATAL_GROUP
+      ? `${formatDate(child.birthDate)} 출생 전까지`
+      : formatDate(toISO(addMonths(parseDate(child.birthDate), m)));
   const pastMonths = months.filter((m) => m < currentMonth);
   const pastCount = pastMonths.reduce((n, m) => n + (groups.get(m)?.length ?? 0), 0);
   const event = events.find((e) => e.id === selected) ?? null;
@@ -116,7 +122,7 @@ export default function Timeline() {
             <ChevronLeft size={20} />
           </Link>
           <div>
-            <p className="eyebrow">0세부터 7세까지 · {events.length}개 일정</p>
+            <p className="eyebrow">{child.birthDate > today ? '임신부터 7세까지' : '0세부터 7세까지'} · {events.length}개 일정</p>
             <h1>전체 일정</h1>
           </div>
         </div>
@@ -201,11 +207,11 @@ export default function Timeline() {
                   descending ? b.fromISO.localeCompare(a.fromISO) : a.fromISO.localeCompare(b.fromISO)
                 );
               const missedInGroup = list.filter((e) => phaseOf(e) === 'missed').length;
-              const anchor = formatDate(toISO(addMonths(parseDate(child.birthDate), m)));
+              const anchor = groupAnchor(m);
               return (
                 <div key={m} className="flat-group">
                   <div className="flat-head">
-                    <span className="age num">{m}개월</span>
+                    <span className="age num">{groupLabel(m)}</span>
                     <span className="when num">{anchor}</span>
                     {missedInGroup > 0 && <span className="month-miss">놓침 {missedInGroup}</span>}
                     <span className="count num">{list.length}</span>
@@ -233,7 +239,7 @@ export default function Timeline() {
               .sort((a, b) => a.fromISO.localeCompare(b.fromISO));
             const isOpen = open[m] ?? false;
             const missedInGroup = list.filter((e) => phaseOf(e) === 'missed').length;
-            const anchor = formatDate(toISO(addMonths(parseDate(child.birthDate), m)));
+            const anchor = groupAnchor(m);
             return (
               <div
                 key={m}
@@ -248,7 +254,7 @@ export default function Timeline() {
                 >
                   <span className="flex flex-col items-start">
                     <span className="age num">
-                      {m}개월{m === currentMonth ? <em className="now-tag">지금</em> : null}
+                      {groupLabel(m)}{m === currentMonth ? <em className="now-tag">지금</em> : null}
                     </span>
                     <span className="when">{anchor}</span>
                   </span>

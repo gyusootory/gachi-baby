@@ -161,15 +161,16 @@ describe('상태·Top3', () => {
 });
 
 describe('데이터 무결성', () => {
-  it('시드 이벤트 86개, id 중복 없음', () => {
-    expect(seeds.length).toBe(86);
+  it('시드 이벤트 100개(임신 중 14개 포함), id 중복 없음', () => {
+    expect(seeds.length).toBe(100);
     expect(new Set(seeds.map((s) => s.id)).size).toBe(seeds.length);
   });
 
   it('모든 이벤트에 src·verifiedAt·url이 있고, src는 FACT_LEDGER에 존재', () => {
     for (const e of seeds) {
       expect(e.src.length, e.id).toBeGreaterThan(0);
-      expect(e.verifiedAt, e.id).toBe('2026-11-29');
+      // v10.7.8 임신 중 할 일은 2026-12-20에 공식 출처로 확인
+      expect(['2026-11-29', '2026-12-20'], e.id).toContain(e.verifiedAt);
       expect(e.url.startsWith('https://'), e.id).toBe(true);
       for (const s of e.src) expect(facts as Record<string, unknown>, `${e.id}:${s}`).toHaveProperty([s]);
     }
@@ -180,9 +181,9 @@ describe('데이터 무결성', () => {
     expect(cats).toEqual(['ADM', 'BEN', 'CAR', 'HEA']);
     expect(CAT_ORDER).toEqual(['BEN', 'ADM', 'HEA', 'CAR']);
     expect(CAT_LABEL).toEqual({ BEN: '지원금', ADM: '행정', HEA: '건강·접종', CAR: '보육·발달' });
-    expect(seeds.filter((s) => s.cat === 'BEN')).toHaveLength(12);
-    expect(seeds.filter((s) => s.cat === 'ADM')).toHaveLength(15);
-    expect(seeds.filter((s) => s.cat === 'HEA')).toHaveLength(36);
+    expect(seeds.filter((s) => s.cat === 'BEN')).toHaveLength(15);
+    expect(seeds.filter((s) => s.cat === 'ADM')).toHaveLength(17);
+    expect(seeds.filter((s) => s.cat === 'HEA')).toHaveLength(45);
     expect(seeds.filter((s) => s.cat === 'CAR')).toHaveLength(23);
   });
 

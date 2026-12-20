@@ -21,3 +21,20 @@ describe('v10.7.2 홈 완료 체크 움직임', () => {
     expect(home).toContain('ref={doneLinkRef}');
   });
 });
+
+import namingPage from '../src/pages/Naming.tsx?raw';
+import namingGuide from '../src/components/naming/NamingGuide.tsx?raw';
+import birthJs from '../src/lib/lucky-day/vendor/birth.js?raw';
+
+describe('v10.7.7 작명 화면에 옛 서비스명(가치작명소)을 보이지 않는다', () => {
+  it('머리 문구는 성명학 기반 무료 작명 + 기능 소개 한 줄', () => {
+    expect(namingPage).toContain('<p className="eyebrow">성명학 기반 무료 작명</p>');
+    expect(namingPage).toContain('className="nm-lead"');
+  });
+  it('화면에 나오는 글에 가치작명소가 없다(주석 제외)', () => {
+    const visible = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
+    expect(visible(namingPage)).not.toContain('가치작명소');
+    expect(visible(namingGuide)).not.toContain('가치작명소');
+    expect(birthJs).not.toContain('(가치작명소)');
+  });
+});

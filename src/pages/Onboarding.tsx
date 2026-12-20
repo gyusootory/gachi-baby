@@ -96,7 +96,7 @@ export default function Onboarding() {
             알려주세요
           </h2>
           <p className="lead">
-            이 날짜 하나로 0~7세 일정 86개가 전부 우리 아이 날짜로 계산돼요.
+            이 날짜 하나로 임신부터 7세까지 일정 100개가 전부 우리 아이 날짜로 계산돼요.
           </p>
           <div className="segmented mb-4">
             <button type="button" aria-pressed={mode === 'due'} onClick={() => setMode('due')}>
