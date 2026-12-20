@@ -352,7 +352,9 @@ describe('D. P1 — 캐시 · 추천 탭 · 성별 · 가이드 잔재 · SEO ·
       const m = routeMeta(p);
       expect(m.title.length, p).toBeGreaterThan(5);
       expect(m.description.length, p).toBeGreaterThan(20);
-      expect(m.title + m.description, p).not.toContain('택일');
+      // v10.7.4: 루트 설명만 검색 키워드로 '길일찾기(택일)'을 괄호로 함께 적는다 — 제목·다른 화면은 여전히 0
+      expect(m.title, p).not.toContain('택일');
+      expect(m.description.replace('길일찾기(택일)', '길일찾기'), p).not.toContain('택일');
       expect(m.canonical).toBe('https://gachi-baby.web.app' + p);
     }
     expect(routeMeta('/naming/').canonical).toBe('https://gachi-baby.web.app/naming');

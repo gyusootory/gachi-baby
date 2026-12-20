@@ -6,9 +6,9 @@ import onboardingSrc from '../src/pages/Onboarding.tsx?raw';
 
 /**
  * v9.4 · 앱 아이콘·파비콘·공유 이미지를 3D 클레이 캐릭터로 교체
- * - 새 아이콘(v10부터 -v7)·공유 이미지(og-image-v8)가 정해진 크기로 들어 있는가
+ * - 새 아이콘(v10부터 -v7)·공유 이미지(v10.7.4부터 og-image-v9)가 정해진 크기로 들어 있는가
  * - index.html·manifest·서비스워커가 모두 새 파일만 가리키는가
- * - 옛 아이콘(-v5·-v6, icon-v5.svg, og-image-v6·v7)이 public에 남아 있지 않은가
+ * - 옛 아이콘(-v5·-v6, icon-v5.svg, og-image-v6·v7·v8)이 public에 남아 있지 않은가
  */
 
 // public 폴더 파일은 Vite가 그대로 복사만 하므로, Node 파일 API로 직접 읽는다
@@ -37,7 +37,7 @@ const EXPECTED: Record<string, [number, number]> = {
   'apple-touch-icon-v7.png': [180, 180],
   'favicon-32-v7.png': [32, 32],
   'favicon-64-v7.png': [64, 64],
-  'og-image-v8.png': [1200, 630],
+  'og-image-v9.png': [1200, 630],
 };
 
 describe('v9.4 · 새 아이콘과 공유 이미지', () => {
@@ -47,7 +47,7 @@ describe('v9.4 · 새 아이콘과 공유 이미지', () => {
   });
 
   it('옛 플랫 아이콘·공유 이미지가 public에 남아 있지 않다', () => {
-    const stale = publicFiles.filter((f) => /-v5\.(png|svg)$|icon-v5|og-image-v6|-v6\.png$|og-image-v7/.test(f));
+    const stale = publicFiles.filter((f) => /-v5\.(png|svg)$|icon-v5|og-image-v6|-v6\.png$|og-image-v7|og-image-v8/.test(f));
     expect(stale).toEqual([]);
   });
 
@@ -64,8 +64,8 @@ describe('v9.4 · 참조 경로', () => {
     expect(indexHtml).toContain('href="/favicon-32-v7.png"');
     expect(indexHtml).toContain('href="/favicon-64-v7.png"');
     expect(indexHtml).toContain('href="/apple-touch-icon-v7.png"');
-    expect(indexHtml).toContain('content="https://gachi-baby.web.app/og-image-v8.png"');
-    expect(indexHtml).not.toMatch(/-v5\.|icon-v5\.svg|og-image-v6|-v6\.png|og-image-v7/);
+    expect(indexHtml).toContain('content="https://gachi-baby.web.app/og-image-v9.png"');
+    expect(indexHtml).not.toMatch(/-v5\.|icon-v5\.svg|og-image-v6|-v6\.png|og-image-v7|og-image-v8/);
   });
 
   it('manifest 에 일반 아이콘 2개 + maskable 1개가 있다', () => {

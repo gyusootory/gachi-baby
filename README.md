@@ -84,7 +84,7 @@ GitHub이 그대로 읽어 실행하며, 블록 YAML로 바꾸고 싶다면 웹 
 
 - `tsconfig.json`에 `noUnusedLocals`·`noUnusedParameters`가 켜져 있어, 쓰지 않는 변수·import는 `npm run build`에서 막힙니다.
 - 시기별 그림은 `public/characters`의 3D 클레이 캐릭터만 씁니다. v8의 코드 드로잉 아이콘(`BabyStageIcon`)은 v9에서 걷어냈습니다.
-- 앱 아이콘(`icon-*-v7.png`·`apple-touch-icon-v7.png`·`favicon-*-v7.png`)과 공유 이미지(`og-image-v8.png`)는 크림 배경 + 3D 캐릭터(`boy_12m`)로 만듭니다(v10). 생성 스크립트는 `scripts/brand/`에 있습니다: `cutout.py`(드라이브 2048px 원본 → `source/boy_12m_cutout.webp`) → `make_icons.py`(아이콘 6종) · `shot_home.mjs`(새 홈 화면 캡처, `vite preview` 필요) → `make_og.mjs`(`og-image.html`을 1200×630으로 촬영). 온보딩 로고도 `icon-192-v7.png`를 씁니다. 그림을 바꿀 때는 파일명 버전을 올리고 `index.html`·`admin.html`·`manifest.webmanifest`·`public/sw.js`·정적 가이드 4장을 함께 고칩니다.
+- 앱 아이콘(`icon-*-v7.png`·`apple-touch-icon-v7.png`·`favicon-*-v7.png`)과 공유 이미지(`og-image-v9.png`)는 크림 배경 + 3D 캐릭터(`boy_12m`)로 만듭니다(v10, v10.7.4에서 작명·길일찾기·육아 일정·지원금·접종 칩으로 갱신). 생성 스크립트는 `scripts/brand/`에 있습니다: `cutout.py`(드라이브 2048px 원본 → `source/boy_12m_cutout.webp`) → `make_icons.py`(아이콘 6종) · `shot_home.mjs`(새 홈 화면 캡처, `vite preview` 필요) → `make_og.mjs`(`og-image.html`을 1200×630으로 촬영). 온보딩 로고도 `icon-192-v7.png`를 씁니다. 그림을 바꿀 때는 파일명 버전을 올리고 `index.html`·`admin.html`·`manifest.webmanifest`·`public/sw.js`·정적 가이드 4장을 함께 고칩니다.
 - 화면에 쓰지 않는 데이터 필드는 두지 않습니다. 시기 카드 문구는 `tag`·`line`·`story`·`points`·`parentRole`에만 있습니다.
 - 완료 체크는 `src/lib/useToggleCheck.ts` 하나를 홈·타임라인·캘린더·상세 시트가 함께 씁니다(문구·저장 규칙이 갈라지지 않게).
 - 날짜 입력은 `DateSelect`(`년·월·일` 세 칸) 하나만 씁니다. 온보딩·설정·아이 정보 시트가 같은 부품을 씁니다.
