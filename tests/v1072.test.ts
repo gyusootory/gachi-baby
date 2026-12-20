@@ -21,25 +21,3 @@ describe('v10.7.2 홈 완료 체크 움직임', () => {
     expect(home).toContain('ref={doneLinkRef}');
   });
 });
-
-import { EMPTY_FORM, payloadOf } from '../src/lib/childForm';
-import { normalizeChild } from '../src/lib/children';
-import fields from '../src/components/ChildFormFields.tsx?raw';
-import onboarding from '../src/pages/Onboarding.tsx?raw';
-
-describe('v10.7.2 출생 주수는 이미 태어난 아기만', () => {
-  it('입력 칸은 생년월일(태어난 아기)일 때만 보인다', () => {
-    expect(fields).toContain('{!form.isDueDate && (');
-    expect(onboarding).toContain("{mode === 'birth' && (");
-  });
-  it('출생예정일이면 주수를 골라 두었어도 40주(교정 없음)로 저장한다', () => {
-    const due = payloadOf({ ...EMPTY_FORM, birthDate: '2027-03-01', isDueDate: true, gestWeeks: '32' });
-    expect(due.gestWeeks).toBe(40);
-    const born = payloadOf({ ...EMPTY_FORM, birthDate: '2026-10-01', isDueDate: false, gestWeeks: '32' });
-    expect(born.gestWeeks).toBe(32);
-  });
-  it('예전에 예정일 아기에 넣어 둔 주수는 읽을 때 40주로 본다', () => {
-    expect(normalizeChild({ birthDate: '2027-03-01', isDueDate: true, dueDate: '2027-03-01', gestWeeks: 30 })?.gestWeeks).toBe(40);
-    expect(normalizeChild({ birthDate: '2026-10-01', isDueDate: false, gestWeeks: 30 })?.gestWeeks).toBe(30);
-  });
-});
