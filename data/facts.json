@@ -329,5 +329,53 @@
   "value": "유산·조산 위험 시 임신 중 육아휴직, 남성도 2026.9.18부터 출생 전 사용",
   "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148970585",
   "verifiedAt": "2026-12-20"
+ },
+ "V56": {
+  "title": "태아보험 가입 시기(태아 특약은 보통 22주 이내)",
+  "value": "태아 특약은 상품마다 가입 가능 주수가 다르며 대체로 임신 22주 이내, 이후엔 어린이보험 본체만 가능",
+  "url": "https://kbthink.com/insurance/trend/prenatal-insurance.html",
+  "verifiedAt": "2026-12-22"
+ },
+ "V57": {
+  "title": "금감원, 태아보험 알릴의무 해지 관행 주의(2026.9)",
+  "value": "임신부 알릴의무 위반을 이유로 자녀 담보까지 해지하는 사례에 주의 요청",
+  "url": "https://biz.sbs.co.kr/amp/article/20000334408",
+  "verifiedAt": "2026-12-22"
+ },
+ "V58": {
+  "title": "산후조리원 선택하기(찾기쉬운 생활법령)",
+  "value": "신고된 업체 선택, 계약 해제 시 입소예정일 31일 전 계약금 전액·21~30일 전 60%·10~20일 전 30% 환급",
+  "url": "https://www.easylaw.go.kr/CSA/template/hwp/csm/735/3-3-1-18/parsed/content.view.html",
+  "verifiedAt": "2026-12-22"
+ },
+ "V59": {
+  "title": "공정위, 52개 산후조리원 불공정 약관 시정(2025.9)",
+  "value": "위약금·예정일 변동 정산 등 5개 유형 시정",
+  "url": "https://news.seoul.go.kr/economy/archives/568793",
+  "verifiedAt": "2026-12-22"
+ },
+ "V60": {
+  "title": "제대혈 기증 절차(국립장기조직혈액관리원)",
+  "value": "산모나 기증협약병원이 기증제대혈은행에 연락해 채취키트를 받고 동의서 서명 후 분만 때 채취",
+  "url": "https://www.konos.go.kr/page/subPage.do?page=sub1_1_5_2",
+  "verifiedAt": "2026-12-22"
+ },
+ "V61": {
+  "title": "출생 전(태아) 가입 보험의 출생 후 자녀 등재",
+  "value": "출생 후 자녀 등재 시 출생예정일을 실제 출생일로 바꾸고 성별·출생일에 따라 보험료 정산",
+  "url": "https://www.lifeplanet.co.kr/products/pg/PG58002P.dev",
+  "verifiedAt": "2026-12-22"
+ },
+ "V62": {
+  "title": "산후조리원 예약 시기(언론 정리)",
+  "value": "인기 조리원은 임신 8~16주에 마감되는 경우가 많아 12주 전후 계약을 흔히 권함(지역·시설별 차이 큼)",
+  "url": "https://news.jkn.co.kr/post/1099282",
+  "verifiedAt": "2026-12-22"
+ },
+ "V63": {
+  "title": "출산가방 준비 시기(베이비뉴스)",
+  "value": "조산 가능성을 고려해 늦어도 임신 36주 전에 출산가방을 챙김",
+  "url": "https://www.ibabynews.com/qa/cc4-prep-hospital-bag",
+  "verifiedAt": "2026-12-22"
  }
 }

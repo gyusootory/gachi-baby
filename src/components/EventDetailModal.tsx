@@ -12,7 +12,7 @@ import facts from '../../data/facts.json';
 import type { Fact, ResolvedEvent } from '../types';
 import { formatRange, CAT_LABEL, asOfLabel, timingText } from '../lib/format';
 import { whyNow } from '../lib/engine';
-import { PhaseBadge, CatChip, Disclaimer, TentativeBadge, ddayClass, ddayText } from './EventBits';
+import { PhaseBadge, CatChip, Disclaimer, OptionalBadge, TentativeBadge, ddayClass, ddayText } from './EventBits';
 import { useTimeline } from '../lib/useTimeline';
 import { useToggleCheck } from '../lib/useToggleCheck';
 import { useTrackOpen } from '../lib/useTrackOpen';
@@ -81,6 +81,7 @@ export default function EventDetailModal({
             <div className="flex flex-wrap items-center gap-2">
               <CatChip cat={event.cat} />
               <PhaseBadge event={event} />
+              {event.optional && <OptionalBadge />}
               {event.tentative && <TentativeBadge />}
             </div>
             <h2>{event.title}</h2>
@@ -228,6 +229,12 @@ export default function EventDetailModal({
         </div>
 
         {event.disclaimer && <Disclaimer />}
+        {event.optional && (
+          <Disclaimer>
+            정부 제도가 아닌 민간·선택 준비예요. 꼭 하지 않아도 되고, 특정 상품이나 업체를 권하지 않아요.
+            조건은 업체·상품마다 다르니 계약 전에 직접 확인하세요.
+          </Disclaimer>
+        )}
 
         <div className="sticky-actions">
           {event.done ? (

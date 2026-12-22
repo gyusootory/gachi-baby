@@ -26,6 +26,11 @@ export function PhaseBadge({ event, label }: { event: ResolvedEvent; label?: str
   );
 }
 
+/** 민간·선택 준비 항목 표시 */
+export function OptionalBadge() {
+  return <span className="badge badge-optional">선택</span>;
+}
+
 export function TentativeBadge() {
   return <span className="badge badge-tentative">미확정</span>;
 }
@@ -121,6 +126,7 @@ export function TopCard({
         <span className="flex items-center gap-2">
           <CatChip cat={event.cat} short />
           {phase !== 'planned' && <PhaseBadge event={event} />}
+          {event.optional ? <OptionalBadge /> : null}
           {event.tentative ? <TentativeBadge /> : null}
         </span>
         <span className={`dday-chip ${ddayClass(event)} num`}>{ddayText(event)}</span>
@@ -180,6 +186,7 @@ export function EventRow({
         <div className="title">{event.title}</div>
         <div className="sub">
           {caption ? `${caption} · ` : ''}
+          {event.optional ? <span className="row-optional">선택 · </span> : null}
           <span className={`row-cat cat-${event.cat}`}>
             {CAT_SHORT[event.cat]}
           </span>

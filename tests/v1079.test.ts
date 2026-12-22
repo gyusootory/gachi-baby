@@ -36,3 +36,50 @@ describe('v10.7.9 출산예정일 바꾸면 바로 일정 반영', () => {
     expect(top('2027-02-07')).toContain('pre_tdap');
   });
 });
+
+describe('v10.7.9 민간·선택 준비 항목', () => {
+  const seeds = events as EventSeed[];
+  const mk = (d: string, isDueDate = true): Child => ({ nickname: '토리', birthDate: d, isDueDate, dueDate: isDueDate ? d : null, gestWeeks: 40, birthOrder: 1, gender: 'unknown' });
+  const opt = seeds.filter((s) => s.optional);
+
+  it('5개, 모두 출처가 있고 금액은 넣지 않는다', () => {
+    expect(opt.map((s) => s.id).sort()).toEqual(
+      ['opt_birth_prep', 'opt_cord_blood', 'opt_fetal_ins_register', 'opt_fetal_insurance', 'opt_postnatal_center'].sort()
+    );
+    for (const s of opt) {
+      expect(s.src.length, s.id).toBeGreaterThan(0);
+      expect(s.amount, s.id).toBeUndefined();
+    }
+  });
+
+  it('태아보험은 임신 6주부터 22주 끝까지, 1차 기형아 검사(11주)보다 먼저 시작한다', () => {
+    const s = seeds.find((x) => x.id === 'opt_fetal_insurance')!;
+    expect(s.window.from.d).toBe((6 - 40) * 7);
+    expect(s.window.to.d).toBe((22 - 40) * 7 + 6);
+    const nt = seeds.find((x) => x.id === 'pre_nt')!;
+    expect(s.window.from.d!).toBeLessThan(nt.window.from.d!);
+    expect(s.note).toContain('22주');
+  });
+
+  it('출산가방·카시트는 36주 전에 끝나고, 조리원은 8~16주', () => {
+    expect(seeds.find((x) => x.id === 'opt_birth_prep')!.window.to.d).toBe((35 - 40) * 7 + 6);
+    const c = seeds.find((x) => x.id === 'opt_postnatal_center')!;
+    expect([c.window.from.d, c.window.to.d]).toEqual([(8 - 40) * 7, (16 - 40) * 7 + 6]);
+  });
+
+  it('시기가 지나도 놓침으로 세지 않는다(태어난 아이의 자녀 등재 포함)', () => {
+    const born = resolveAll(seeds, mk('2026-06-01', false), '2026-12-22', {});
+    expect(born.find((e) => e.id === 'opt_fetal_ins_register')).toBeUndefined();
+    const newborn = resolveAll(seeds, mk('2026-12-10', false), '2026-12-22', {});
+    expect(newborn.find((e) => e.id === 'opt_fetal_ins_register')?.status).toMatch(/open|closing/);
+    const late = resolveAll(seeds, mk('2027-02-07'), '2026-12-22', {});
+    expect(late.find((e) => e.id === 'opt_fetal_insurance')).toBeUndefined();
+  });
+
+  it('급한 정도가 같으면 공식 일정이 먼저 — 8주 위 3개는 모두 공식, 33주는 백일해가 출산가방보다 위', () => {
+    const top8 = rankNow(resolveAll(seeds, mk('2027-07-31'), '2026-12-20', {})).slice(0, 3);
+    expect(top8.every((e) => !e.optional)).toBe(true);
+    const r33 = rankNow(resolveAll(seeds, mk('2027-02-07'), '2026-12-20', {})).map((e) => e.id);
+    expect(r33.indexOf('pre_tdap')).toBeLessThan(r33.indexOf('opt_birth_prep'));
+  });
+});

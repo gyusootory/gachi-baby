@@ -1062,3 +1062,15 @@
     animation: none;
   }
 }
+
+/* ---------- v10.7.9 민간·선택 준비 항목 표시 ---------- */
+.badge-optional {
+  color: var(--text-sub);
+  background: transparent;
+  border: 1px solid var(--line-strong);
+}
+
+.row-optional {
+  color: var(--text-sub);
+  font-weight: 600;
+}
