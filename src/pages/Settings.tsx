@@ -26,6 +26,7 @@ import { MAX_CHILDREN, childLabel, defaultBirthOrder, nextOrderLabel } from '../
 import { EMPTY_FORM, formOf, payloadOf, type ChildForm } from '../lib/childForm';
 import { formatDate } from '../lib/format';
 import { track } from '../lib/analytics';
+import { useLiveChildSave } from '../lib/useLiveChildSave';
 
 const VERSION = '2026.12.18';
 const FACTS = facts as Record<string, Fact>;
@@ -58,6 +59,7 @@ export default function Settings() {
   const [editing, setEditing] = useState<Editing>(null);
   const [form, setForm] = useState<ChildForm>(() => (activeChild ? formOf(activeChild) : EMPTY_FORM));
   const askedAdd = useRef(false);
+  useLiveChildSave(editing?.mode === 'edit' ? editing.id : null, form);
 
   // 상단 전환기의 '아이 추가'로 들어오면 바로 등록 화면을 연다
   useEffect(() => {
@@ -247,7 +249,9 @@ export default function Settings() {
                   ))}
 
                 <p className="tiny mt-3 text-center" style={{ color: 'var(--text-weak)' }}>
-                  아이 정보와 완료 체크는 이 기기 브라우저에만 저장돼요.
+                  {isNew
+                    ? '아이 정보와 완료 체크는 이 기기 브라우저에만 저장돼요.'
+                    : '바꾼 내용은 바로 저장되고 일정도 새 날짜로 바뀌어요. 이 기기 브라우저에만 저장돼요.'}
                 </p>
               </section>
             )}

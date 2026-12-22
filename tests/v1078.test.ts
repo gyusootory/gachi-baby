@@ -15,7 +15,7 @@ const ids = (list: { id: string }[]) => list.map((e) => e.id);
 
 describe('v10.7.8 임신 중 할 일', () => {
   it('임신 중 할 일 14개는 모두 공식 출처(facts)가 있다', () => {
-    const pre = seeds.filter((s) => s.stage === 'prenatal');
+    const pre = seeds.filter((s) => s.stage === 'prenatal' && !s.optional);
     expect(pre).toHaveLength(14);
     for (const s of pre) for (const v of s.src) expect(facts as Record<string, unknown>, `${s.id}:${v}`).toHaveProperty([v]);
   });
@@ -68,7 +68,7 @@ describe('v10.7.8 임신 중 할 일', () => {
 });
 
 describe('v10.7.8 임신 중 할 일 — 빠짐·겹침 점검', () => {
-  const pre = seeds.filter((s) => s.stage === 'prenatal');
+  const pre = seeds.filter((s) => s.stage === 'prenatal' && !s.optional);
   const days = (o: { d?: number }) => o.d ?? 0;
 
   it('4개 카테고리(지원금·행정·건강·보육 준비 중 해당)가 모두 들어 있다', () => {

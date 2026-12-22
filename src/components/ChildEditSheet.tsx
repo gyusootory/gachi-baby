@@ -6,6 +6,7 @@ import { formOf, payloadOf } from '../lib/childForm';
 import { useApp } from '../lib/store';
 import { useSheetLock } from '../lib/useSheetLock';
 import { useTrackOpen } from '../lib/useTrackOpen';
+import { useLiveChildSave } from '../lib/useLiveChildSave';
 import { useToast } from '../lib/toast';
 import ChildFormFields from './ChildFormFields';
 
@@ -25,6 +26,7 @@ export default function ChildEditSheet({
   const toast = useToast();
   const [form, setForm] = useState(() => formOf(child));
   useSheetLock(onClose);
+  useLiveChildSave(child.id, form);
   useTrackOpen('child_edit_open');
 
   const name = form.nickname.trim() || '우리 아이';
@@ -74,7 +76,7 @@ export default function ChildEditSheet({
         </Link>
 
         <p className="tiny mt-3 text-center" style={{ color: 'var(--text-weak)' }}>
-          아이 정보와 완료 체크는 이 기기 브라우저에만 저장돼요.
+          바꾼 내용은 바로 저장되고 일정도 새 날짜로 바뀌어요. 이 기기 브라우저에만 저장돼요.
         </p>
       </div>
     </div>

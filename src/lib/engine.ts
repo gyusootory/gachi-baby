@@ -66,7 +66,7 @@ export function resolveAll(
   return seeds
     .filter((s) => !(s.stage === 'prenatal' && born))
     .map((s) => resolveEvent(s, child, today, checks))
-    .filter((e) => !(e.stage === 'prenatal' && e.status === 'overdue'));
+    .filter((e) => !((e.stage === 'prenatal' || e.optional) && e.status === 'overdue'));
 }
 
 /** 타임라인의 '임신 중' 묶음 번호 */
@@ -125,6 +125,10 @@ export function moneyItems(events: ResolvedEvent[]): ResolvedEvent[] {
 
 export function compareRank(a: ResolvedEvent, b: ResolvedEvent): number {
   if (b.score !== a.score) return b.score - a.score;
+  // 급한 정도가 같으면 정부·공식 일정을 민간·선택 준비보다 먼저 보여 준다
+  const ao = a.optional ? 1 : 0;
+  const bo = b.optional ? 1 : 0;
+  if (ao !== bo) return ao - bo;
   const ah = a.hardDeadline ? 1 : 0;
   const bh = b.hardDeadline ? 1 : 0;
   if (bh !== ah) return bh - ah;

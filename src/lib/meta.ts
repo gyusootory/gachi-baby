@@ -22,7 +22,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   '/timeline': {
     path: '/timeline',
     title: '전체 일정 — 가치육아',
-    description: '임신부터 7세까지 지원금·행정·건강·보육 일정 100개를 시기와 상태별로 한눈에 확인해요.',
+    description: '임신부터 7세까지 지원금·행정·건강·보육 일정 105개를 시기와 상태별로 한눈에 확인해요.',
   },
   '/calendar': {
     path: '/calendar',
@@ -32,7 +32,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   '/settings': {
     path: '/settings',
     title: '설정 — 가치육아',
-    description: '아이 정보·가족 정보·테마·앱 정보(공식 출처 55건)를 설정하고 데이터를 관리해요.',
+    description: '아이 정보·가족 정보·테마·앱 정보(출처 63건)를 설정하고 데이터를 관리해요.',
   },
   '/lucky-day': {
     path: '/lucky-day',
