@@ -6,6 +6,7 @@ import {
   ExternalLink,
   MapPin,
   RotateCcw,
+  Share2,
   X,
 } from 'lucide-react';
 import facts from '../../data/facts.json';
@@ -16,6 +17,9 @@ import { PhaseBadge, CatChip, Disclaimer, OptionalBadge, TentativeBadge, ddayCla
 import { useTimeline } from '../lib/useTimeline';
 import { useToggleCheck } from '../lib/useToggleCheck';
 import { useTrackOpen } from '../lib/useTrackOpen';
+import { SHARE_URL, eventShareText, shareToastMessage, shareWith } from '../lib/share';
+import { useToast } from '../lib/toast';
+import { track } from '../lib/analytics';
 
 const FACTS = facts as Record<string, Fact>;
 
@@ -28,6 +32,13 @@ export default function EventDetailModal({
 }) {
   const { events } = useTimeline();
   const toggleCheck = useToggleCheck();
+  const toast = useToast();
+  const shareEvent = async () => {
+    const out = await shareWith({ title: `가치육아 · ${event.title}`, text: eventShareText(event), url: SHARE_URL });
+    if (out !== 'cancelled') track('event_share', { id: event.id, result: out });
+    const msg = out === 'copied' ? '내용과 링크를 복사했어요. 붙여넣기로 보내 주세요.' : shareToastMessage(out);
+    if (msg) toast(msg);
+  };
   useTrackOpen('event_open', { id: event.id });
   const prepKey = `gachi-baby:prep:${event.id}`;
   const [prep, setPrep] = useState<Record<string, boolean>>({});
@@ -89,9 +100,14 @@ export default function EventDetailModal({
               {timingText(event)}
             </p>
           </div>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="닫기">
-            <X size={20} />
-          </button>
+          <div className="sheet-head-actions">
+            <button type="button" className="icon-btn" onClick={shareEvent} aria-label={`${event.title} 공유하기`} title="공유하기">
+              <Share2 size={19} />
+            </button>
+            <button type="button" className="icon-btn" onClick={onClose} aria-label="닫기">
+              <X size={20} />
+            </button>
+          </div>
         </div>
 
         <div className="card mt-4" style={{ padding: 16 }}>

@@ -1074,3 +1074,11 @@
   color: var(--text-sub);
   font-weight: 600;
 }
+
+/* ---------- v10.7.10 일정 상세 공유 버튼(닫기 옆) ---------- */
+.sheet-head-actions {
+  display: flex;
+  gap: 8px;
+  flex: 0 0 auto;
+  align-items: flex-start;
+}

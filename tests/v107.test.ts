@@ -286,7 +286,7 @@ describe('C. 없는 한자 제보 · 의견', () => {
     expect(Object.keys(EVENT_LABEL).sort()).toEqual(
       [
         'visit', 'page', 'onboard_done', 'child_add', 'check', 'uncheck', 'event_open', 'growth_open', 'child_edit_open',
-        'summary_open', 'calendar_add', 'share_app', 'widget_open', 'install', 'module_use', 'client_error',
+        'summary_open', 'calendar_add', 'share_app', 'event_share', 'widget_open', 'install', 'module_use', 'client_error',
       ].sort()
     );
   });
@@ -384,7 +384,7 @@ describe('D. P1 — 캐시 · 추천 탭 · 성별 · 가이드 잔재 · SEO ·
   });
   it('D09 서비스워커 캐시 키 v10.7 · /admin 예외 유지', () => {
     const sw = rd('public/sw.js');
-    expect(sw).toContain("const CACHE = 'gachi-baby-v10.7.9-2026-12-20';");
+    expect(sw).toContain("const CACHE = 'gachi-baby-v10.7.10-2026-12-24';");
     expect(sw).toMatch(/\/admin/);
   });
   it('D10 오류 신호 — 개인정보 없이 {kind, route}만 · 10분에 한 번', () => {

@@ -94,3 +94,29 @@ export async function shareWith(
 
 /** 글만 복사 */
 export const copyText = (text: string) => defaultCopy(text);
+
+/**
+ * v10.7.10 — 일정 하나(상세 화면)를 지인에게 공유할 글.
+ * 우리 아이 날짜(기간·남은 날·이름)는 넣지 않는다: 받는 사람 아이와 날짜가 다르고, 출생(예정)일이 드러나기 때문.
+ * 누구에게나 같은 정보(시기 설명·금액·장소·준비물·설명·공식 링크)만 보낸다.
+ */
+export function eventShareText(e: {
+  title: string;
+  timingLabel?: string;
+  ageLabel?: string;
+  amount?: { text: string };
+  where?: string;
+  prep?: string[];
+  note?: string;
+  url: string;
+  optional?: true;
+}): string {
+  const lines = [`[가치육아] ${e.title}${e.optional ? ' (선택)' : ''}`];
+  if (e.ageLabel) lines.push(`· ${e.timingLabel ?? '시기'}: ${e.ageLabel}`);
+  if (e.amount?.text) lines.push(`· 받을 수 있어요: ${e.amount.text}`);
+  if (e.where) lines.push(`· 어디서: ${e.where}`);
+  if (e.prep?.length) lines.push(`· 준비물: ${e.prep.join(', ')}`);
+  if (e.note) lines.push('', e.note);
+  lines.push('', `공식 안내: ${e.url}`, '', '우리 아이 날짜로 계산해 보기 👇');
+  return lines.join('\n');
+}

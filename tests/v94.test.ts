@@ -82,7 +82,7 @@ describe('v9.4 · 참조 경로', () => {
 
 describe('v9.4 · 서비스워커', () => {
   it('캐시 키를 v9.4로 올려 옛 플랫 아이콘이 남지 않게 한다', () => {
-    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-(?:v9\.(4|5|6|7|7\.1|7\.2|7\.3)-2026-12-01|v10(?:\.[1-6])?-2026-12-18|v10\.7(?:\.\d)?-2026-12-(?:19|20))'/);
+    expect(swSrc).toMatch(/const CACHE = 'gachi-baby-(?:v9\.(4|5|6|7|7\.1|7\.2|7\.3)-2026-12-01|v10(?:\.[1-6])?-2026-12-18|v10\.7(?:\.\d+)?-2026-12-(?:19|20|24))'/);
     expect(swSrc).not.toContain("'gachi-baby-v9.3-2026-12-01'");
     expect(swSrc).toContain("'/icon-192-v7.png'");
     expect(swSrc).not.toMatch(/-v5\.(png|svg)/);

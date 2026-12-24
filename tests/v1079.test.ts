@@ -12,7 +12,7 @@ import type { EventSeed } from '../src/types';
 
 describe('v10.7.9 서비스워커', () => {
   it('서비스워커 캐시 키를 올렸다', () => {
-    expect(sw).toContain("const CACHE = 'gachi-baby-v10.7.9-2026-12-20';");
+    expect(sw).toContain("const CACHE = 'gachi-baby-v10.7.10-2026-12-24';");
   });
 });
 
@@ -81,5 +81,26 @@ describe('v10.7.9 민간·선택 준비 항목', () => {
     expect(top8.every((e) => !e.optional)).toBe(true);
     const r33 = rankNow(resolveAll(seeds, mk('2027-02-07'), '2026-12-20', {})).map((e) => e.id);
     expect(r33.indexOf('pre_tdap')).toBeLessThan(r33.indexOf('opt_birth_prep'));
+  });
+});
+
+describe('v10.7.10 일정 상세 공유', () => {
+  it('공유 글에는 일정 정보·공식 링크만 있고, 우리 아이 날짜·이름은 없다', async () => {
+    const { eventShareText } = await import('../src/lib/share');
+    const ev = (events as EventSeed[]).find((e) => e.id === 'pre_voucher')!;
+    const text = eventShareText({ ...ev, fromISO: '2026-05-31', toISO: '2027-01-31', nickname: '토리' } as never);
+    expect(text).toContain('[가치육아] 임신·출산 진료비 바우처 신청');
+    expect(text).toContain('받을 수 있어요: 100만원');
+    expect(text).toContain(`공식 안내: ${ev.url}`);
+    expect(text).not.toMatch(/2026|2027|토리|D-\d/);
+  });
+
+  it('선택 항목은 (선택) 표시, 상세 화면 닫기 옆에 공유 버튼', async () => {
+    const { eventShareText } = await import('../src/lib/share');
+    const ev = (events as EventSeed[]).find((e) => e.id === 'opt_fetal_insurance')!;
+    expect(eventShareText(ev).split('\n')[0]).toBe('[가치육아] 태아보험(어린이보험) 알아보기·가입 (선택)');
+    const detail = (await import('../src/components/EventDetailModal.tsx?raw')).default;
+    expect(detail).toContain('aria-label={`${event.title} 공유하기`}');
+    expect(detail).toContain("track('event_share'");
   });
 });

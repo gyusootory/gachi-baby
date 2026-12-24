@@ -34,6 +34,7 @@ export const EVENT_LABEL = {
   summary_open: '홈 요약 열기',
   calendar_add: '캘린더에 등록',
   share_app: '앱 공유',
+  event_share: '일정 공유',
   widget_open: '위젯 안내 열기',
   install: '홈 화면 설치',
   module_use: '길일·작명 사용',
