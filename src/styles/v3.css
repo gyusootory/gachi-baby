@@ -939,7 +939,7 @@ body {
 
 [data-theme='dark'] .empty-mark {
   background: var(--brand-weak);
-  color: #74c7ac;
+  color: var(--brand);
 }
 
 /* ---------- 3구분 필터: 월 구분선만 있는 한 장 카드 ---------- */
@@ -1268,7 +1268,7 @@ body {
 }
 
 [data-theme='dark'] .growth-point {
-  color: #9fe0c9;
+  color: var(--brand-deep);
 }
 
 /* 이 시기 부모의 역할 — 아이 이야기와 구분되는 부모용 카드 */

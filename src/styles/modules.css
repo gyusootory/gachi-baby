@@ -26,7 +26,7 @@
   color: #fff;
 }
 [data-theme='dark'] .mod-tab[aria-pressed='true'] {
-  color: #12211d;
+  color: #0f1320;
 }
 .mod-card {
   background: var(--card);

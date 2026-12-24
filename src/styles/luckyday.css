@@ -14,7 +14,7 @@
   --el-earth: #dcbc7c;
   --el-metal: #cfcdc6;
   --el-water: #94bccd;
-  --on-fill: #12211d;
+  --on-fill: #0f1320;
 }
 .ld-page .num {
   font-variant-numeric: tabular-nums;
@@ -72,7 +72,7 @@
   color: #fff;
 }
 [data-theme='dark'] .ld-views button[aria-pressed='true'] {
-  color: #12211d;
+  color: #0f1320;
 }
 .ld-badge {
   min-width: 18px;
@@ -87,7 +87,7 @@
   place-items: center;
 }
 [data-theme='dark'] .ld-badge {
-  color: #12211d;
+  color: #0f1320;
   background: var(--accent);
 }
 
@@ -242,7 +242,7 @@
   color: #fff;
 }
 [data-theme='dark'] .ld-chip[aria-pressed='true'] {
-  color: #12211d;
+  color: #0f1320;
 }
 .ld-span {
   display: grid;
@@ -278,7 +278,7 @@
 }
 [data-theme='dark'] .ld-compass button[aria-pressed='true'] {
   background: var(--accent);
-  color: #12211d;
+  color: #0f1320;
 }
 .ld-medical {
   background: var(--warn-weak);
@@ -439,7 +439,7 @@
   font-weight: 700;
 }
 [data-theme='dark'] .ld-page .g1 {
-  color: #12211d;
+  color: #0f1320;
 }
 .ld-page .g2 {
   background: var(--brand-weak);
@@ -940,7 +940,7 @@
   color: #fff;
 }
 [data-theme='dark'] .ld-act.primary {
-  color: #12211d;
+  color: #0f1320;
 }
 .ld-rowd > summary {
   list-style: none;

@@ -946,7 +946,7 @@ td .nm-gpill {
   white-space: nowrap;
 }
 [data-theme='dark'] .nm-act {
-  color: #12211d;
+  color: #0f1320;
 }
 .nm-act:disabled {
   opacity: 0.45;
@@ -1034,7 +1034,7 @@ td .nm-gpill {
   color: #fff;
 }
 [data-theme='dark'] .nm-pager button[aria-current='page'] {
-  color: #12211d;
+  color: #0f1320;
 }
 .nm-pager button:disabled {
   opacity: 0.4;

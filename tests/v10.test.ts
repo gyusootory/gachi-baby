@@ -210,7 +210,7 @@ describe('v10 톤: 베이비트렌드 토큰', () => {
   it('다크 핵심 토큰', () => {
     const b = block("[data-theme='dark']");
     const want: Record<string, string> = {
-      '--bg': '#1d2c28', '--bg-2': '#17241f', '--card': '#293d37', '--text': '#f7f5ef', '--brand': '#74c7ac', '--accent': '#f0926a',
+      '--bg': '#111318', '--bg-2': '#0c0e12', '--card': '#181b22', '--text': '#f3f4f7', '--brand': '#8ea6ff', '--accent': '#f0926a',
     };
     for (const [k, v] of Object.entries(want)) expect(b, k).toMatch(new RegExp(`${k}: ${v};`));
   });
@@ -220,10 +220,10 @@ describe('v10 톤: 베이비트렌드 토큰', () => {
   });
   it('정적 가이드 토큰(guide.css)과 HTML 5장의 theme-color', () => {
     expect(guideCss).toContain(':root{--bg:#faf7f1;--card:#fff;--ink:#1d1b17;--sub:#55504a;--mute:#6e685f;--line:#e6dfd2;--blue:#1e5349;--blue-soft:#e6efeb;--warn:#ab4529}');
-    expect(guideCss).toContain('--bg:#1d2c28;--card:#293d37;');
+    expect(guideCss).toContain('--bg:#111318;--card:#181b22;');
     for (const [name, html] of Object.entries({ index: indexHtml, admin: adminHtml, ...GUIDES }))
       expect(html, name).toMatch(/<meta name="theme-color" content="#FAF7F1"/);
-    expect(indexHtml).toContain('media="(prefers-color-scheme: dark)" content="#1D2C28"');
+    expect(indexHtml).toContain('media="(prefers-color-scheme: dark)" content="#111318"');
     const m = JSON.parse(manifestSrc) as { background_color: string; theme_color: string };
     expect([m.background_color, m.theme_color]).toEqual(['#FAF7F1', '#FAF7F1']);
   });

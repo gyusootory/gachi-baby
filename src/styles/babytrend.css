@@ -92,23 +92,23 @@
    더 맑고 선명한 민트·테라코타로 끌어올린 가치육아 전용 다크 톤. */
 [data-theme='dark'] {
   /* 2026.12.18: '너무 어둡다'는 의견으로 배경·카드를 한 단계 밝히고 카드와 배경의 차이를 키움 */
-  --bg: #1d2c28;
-  --bg-2: #17241f;
-  --card: #293d37;
-  --card-2: #314741;
-  --text: #f7f5ef;
-  --text-sub: #cdd7d2;
-  --text-weak: #a9b6b0;
-  --line: rgba(226, 240, 234, 0.2);
-  --line-strong: rgba(226, 240, 234, 0.3);
-  --brand: #74c7ac;
-  --brand-deep: #9fe0c9;
-  --brand-weak: #2a4a42;
+  --bg: #111318;
+  --bg-2: #0c0e12;
+  --card: #181b22;
+  --card-2: #20242d;
+  --text: #f3f4f7;
+  --text-sub: #b6bbc8;
+  --text-weak: #8c92a1;
+  --line: rgba(196, 206, 238, 0.14);
+  --line-strong: rgba(196, 206, 238, 0.26);
+  --brand: #8ea6ff;
+  --brand-deep: #b4c4ff;
+  --brand-weak: #1f2741;
   --accent: #f0926a;
   --accent-weak: #3a231b;
   --accent-ink: #f6c1a6;
   --ok: #74cf9f;
-  --ok-weak: #16291f;
+  --ok-weak: #142520;
   --warn: #e0bc7d;
   --warn-weak: #2b2418;
   --warn-ink: #ebcb96;
@@ -116,24 +116,24 @@
   --danger-weak: #331f18;
   --coral: #f0926a;
   --coral-weak: #3a231b;
-  --green-weak: #16291f;
+  --green-weak: #142520;
 
   --cat-ben: #9ac394;
   --cat-ben-ink: #9ac394;
   --cat-ben-fill: #9ac394;
-  --cat-ben-on: #12211d;
+  --cat-ben-on: #0f1320;
   --cat-adm: #94bccd;
   --cat-adm-ink: #94bccd;
   --cat-adm-fill: #94bccd;
-  --cat-adm-on: #12211d;
+  --cat-adm-on: #0f1320;
   --cat-hea: #f0926a;
   --cat-hea-ink: #f0926a;
   --cat-hea-fill: #f0926a;
-  --cat-hea-on: #12211d;
+  --cat-hea-on: #0f1320;
   --cat-car: #dcbc7c;
   --cat-car-ink: #dcbc7c;
   --cat-car-fill: #dcbc7c;
-  --cat-car-on: #12211d;
+  --cat-car-on: #0f1320;
 
   --shadow: 0 2px 6px rgba(0, 0, 0, 0.45), 0 18px 36px -22px rgba(0, 0, 0, 0.6);
   --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.35);
@@ -292,9 +292,9 @@
 
 [data-theme='dark'] .hero {
   background:
-    radial-gradient(120% 120% at 100% 0%, rgba(239, 144, 104, 0.12) 0%, rgba(239, 144, 104, 0) 46%),
-    radial-gradient(120% 120% at 0% 100%, rgba(116, 199, 172, 0.1) 0%, rgba(116, 199, 172, 0) 55%),
-    linear-gradient(180deg, #2c443d 0%, #233731 100%);
+    radial-gradient(120% 120% at 100% 0%, rgba(142, 166, 255, 0.14) 0%, rgba(142, 166, 255, 0) 46%),
+    radial-gradient(120% 120% at 0% 100%, rgba(142, 166, 255, 0.08) 0%, rgba(142, 166, 255, 0) 55%),
+    linear-gradient(180deg, #1c2030 0%, #161922 100%);
   border-color: var(--line);
   box-shadow: 0 16px 34px -24px rgba(0, 0, 0, 0.6);
 }
@@ -304,15 +304,15 @@
 }
 
 [data-theme='dark'] .hero .bar {
-  background: #3a564e;
+  background: #2a3045;
 }
 
 [data-theme='dark'] .hero .bar > i {
-  background: linear-gradient(90deg, #5cc0a2, #9fe0c9);
+  background: linear-gradient(90deg, #7b93f5, #b4c4ff);
 }
 
 [data-theme='dark'] .hero-ring-track {
-  stroke: #3a564e;
+  stroke: #2a3045;
 }
 
 /* ---------- 4. 상태·카테고리 색 ---------- */
@@ -455,9 +455,9 @@
   box-shadow: 0 10px 22px -14px rgba(30, 83, 73, 0.85);
 }
 
-/* 다크에서는 밝은 파인그린 바탕 위에 어두운 글씨로 바꾼다 */
+/* 다크에서는 밝은 블루(가치작명소 톤) 바탕 위에 어두운 글씨로 바꾼다 */
 [data-theme='dark'] .btn-primary {
-  color: #12211d;
+  color: #0f1320;
 }
 
 .btn-primary:active {
@@ -609,7 +609,7 @@
 }
 
 [data-theme='dark'] .toast {
-  background: #3a524b;
+  background: #2a2f3c;
   color: #f4f2ec;
 }
 
@@ -743,7 +743,7 @@
 }
 
 [data-theme='dark'] .growth-role-list li i {
-  box-shadow: inset 0 0 0 1px rgba(116, 199, 172, 0.28);
+  box-shadow: inset 0 0 0 1px rgba(142, 166, 255, 0.28);
 }
 
 [data-theme='dark'] .btn-more {
@@ -751,7 +751,7 @@
 }
 
 [data-theme='dark'] .cal-cell.is-selected .cal-day {
-  color: #12211d;
+  color: #0f1320;
 }
 
 [data-theme='dark'] .hero-ring-face {
@@ -759,11 +759,11 @@
 }
 
 [data-theme='dark'] .kid-chip.is-on {
-  color: #12211d;
+  color: #0f1320;
 }
 
 [data-theme='dark'] .kid-chip.is-on .kid-order {
-  color: rgba(18, 33, 29, 0.62);
+  color: rgba(15, 19, 32, 0.62);
 }
 
 /* ---------- 13. 데스크톱 — 크림 캔버스 위에 앱 프레임 ---------- */
