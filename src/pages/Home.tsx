@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   CalendarClock,
   CalendarPlus,
@@ -94,7 +94,12 @@ export default function Home() {
   const { prefs, activeChild } = useApp();
   const toggleCheck = useToggleCheck();
   const toast = useToast();
-  const [selected, setSelected] = useState<string | null>(null);
+  // v10.7.10 — 일정 공유 링크(/event/:id → /home?e=id)로 들어오면 그 일정 상세를 바로 연다
+  const [params, setParams] = useSearchParams();
+  const [selected, setSelected] = useState<string | null>(() => params.get('e'));
+  useEffect(() => {
+    if (params.has('e')) setParams({}, { replace: true });
+  }, [params, setParams]);
   const [sheet, setSheet] = useState<SummaryKind | null>(null);
   const [growthOpen, setGrowthOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);

@@ -9,6 +9,7 @@ import Home from './pages/Home';
 import Timeline from './pages/Timeline';
 import CalendarPage from './pages/CalendarPage';
 import Settings from './pages/Settings';
+import EventShared from './pages/EventShared';
 import { applyRouteMeta } from './lib/meta';
 import { AppNoticeBanner } from './components/AppNoticeBanner';
 
@@ -176,6 +177,8 @@ function Layout() {
             </PublicModule>
           }
         />
+        {/* v10.7.10 일정 공유 링크 — 아이가 있으면 홈에서 그 일정 상세가 열리고, 없으면 설명만 보여 준다 */}
+        <Route path="/event/:id" element={<EventShared />} />
         <Route path="*" element={<Navigate to={child ? '/home' : '/'} replace />} />
       </Routes>
       {!hideNav && child && <BottomNav />}

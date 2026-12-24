@@ -104,3 +104,29 @@ describe('v10.7.10 일정 상세 공유', () => {
     expect(detail).toContain("track('event_share'");
   });
 });
+
+describe('v10.7.10 공유 링크 — 탭은 그 탭 첫 화면, 일정은 그 일정 상세', () => {
+  it('탭 공유 주소', async () => {
+    const { pageShareUrl, eventShareUrl, eventShareText } = await import('../src/lib/share');
+    expect(pageShareUrl('/home')).toBe('https://gachi-baby.web.app/home');
+    expect(pageShareUrl('/naming')).toBe('https://gachi-baby.web.app/naming');
+    expect(pageShareUrl('/lucky-day')).toBe('https://gachi-baby.web.app/lucky-day');
+    expect(pageShareUrl('/calendar')).toBe('https://gachi-baby.web.app/calendar');
+    expect(pageShareUrl('/settings')).toBe('https://gachi-baby.web.app');
+    expect(pageShareUrl()).toBe('https://gachi-baby.web.app');
+    expect(eventShareUrl('pre_voucher')).toBe('https://gachi-baby.web.app/event/pre_voucher');
+    const ev = (events as EventSeed[]).find((e) => e.id === 'pre_voucher')!;
+    expect(eventShareText(ev)).toContain('가치육아에서 자세히 보기');
+  });
+
+  it('/event/:id 경로·홈 ?e= 열기·상세 공유 주소가 연결돼 있다', async () => {
+    const app = (await import('../src/App.tsx?raw')).default;
+    const home = (await import('../src/pages/Home.tsx?raw')).default;
+    const detail = (await import('../src/components/EventDetailModal.tsx?raw')).default;
+    const bar = (await import('../src/components/AppbarActions.tsx?raw')).default;
+    expect(app).toContain('<Route path="/event/:id" element={<EventShared />} />');
+    expect(home).toContain("useState<string | null>(() => params.get('e'))");
+    expect(detail).toContain('url: eventShareUrl(event.id)');
+    expect(bar).toContain('shareApp({ pathname })');
+  });
+});

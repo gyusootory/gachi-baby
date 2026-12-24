@@ -1082,3 +1082,22 @@
   flex: 0 0 auto;
   align-items: flex-start;
 }
+
+/* ---------- v10.7.10 공유받은 일정 화면 ---------- */
+.event-shared-title {
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 800;
+  margin: 10px 0 0;
+}
+
+.event-shared-prep {
+  margin: 0;
+  padding: 10px 16px 10px 34px;
+  list-style: disc;
+}
+
+.event-shared-prep li {
+  padding: 4px 0;
+  font-size: 14.5px;
+}

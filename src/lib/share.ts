@@ -15,13 +15,24 @@ export interface SharePayload {
 
 export type ShareResult = 'shared' | 'copied' | 'failed' | 'cancelled';
 
-export function sharePayload(): SharePayload {
-  return { url: SHARE_URL };
+/** v10.7.10 — 탭에서 공유하면 그 탭 첫 화면이 열리는 주소. 모르는 화면이면 앱 주소. */
+export const SHARE_PATHS = ['/home', '/timeline', '/calendar', '/naming', '/lucky-day'];
+export function pageShareUrl(pathname?: string): string {
+  return pathname && SHARE_PATHS.includes(pathname) ? `${SHARE_URL}${pathname}` : SHARE_URL;
+}
+
+/** 일정 상세 공유 주소 — 받은 사람이 누르면 그 일정 상세가 바로 열린다 */
+export function eventShareUrl(id: string): string {
+  return `${SHARE_URL}/event/${encodeURIComponent(id)}`;
+}
+
+export function sharePayload(pathname?: string): SharePayload {
+  return { url: pageShareUrl(pathname) };
 }
 
 /** 공유 시트가 없는 곳에서 복사할 내용 — 링크만 */
-export function shareClipboardText(): string {
-  return SHARE_URL;
+export function shareClipboardText(pathname?: string): string {
+  return pageShareUrl(pathname);
 }
 
 export function canNativeShare(): boolean {
@@ -53,18 +64,22 @@ async function defaultCopy(text: string): Promise<boolean> {
  * 공유를 시도한다. 사용자가 공유 시트를 닫으면 'cancelled'(토스트 없음).
  * 네이티브 공유가 없거나 실패하면 링크 복사로 대신한다.
  */
-export async function shareApp(opts?: { copy?: (text: string) => Promise<boolean> }): Promise<ShareResult> {
+export async function shareApp(opts?: {
+  copy?: (text: string) => Promise<boolean>;
+  /** 지금 보고 있는 화면 주소 — 그 화면 첫 화면 링크를 보낸다 */
+  pathname?: string;
+}): Promise<ShareResult> {
   const copy = opts?.copy ?? defaultCopy;
   if (canNativeShare()) {
     try {
-      await navigator.share(sharePayload());
+      await navigator.share(sharePayload(opts?.pathname));
       return 'shared';
     } catch (err) {
       if ((err as { name?: string } | null)?.name === 'AbortError') return 'cancelled';
       // 다른 이유로 실패하면 복사로 넘어간다
     }
   }
-  return (await copy(shareClipboardText())) ? 'copied' : 'failed';
+  return (await copy(shareClipboardText(opts?.pathname))) ? 'copied' : 'failed';
 }
 
 /** 결과에 맞는 안내 문구 */
@@ -117,6 +132,6 @@ export function eventShareText(e: {
   if (e.where) lines.push(`· 어디서: ${e.where}`);
   if (e.prep?.length) lines.push(`· 준비물: ${e.prep.join(', ')}`);
   if (e.note) lines.push('', e.note);
-  lines.push('', `공식 안내: ${e.url}`, '', '우리 아이 날짜로 계산해 보기 👇');
+  lines.push('', `공식 안내: ${e.url}`, '', '가치육아에서 자세히 보기 👇');
   return lines.join('\n');
 }

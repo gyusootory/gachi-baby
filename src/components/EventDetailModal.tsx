@@ -17,7 +17,7 @@ import { PhaseBadge, CatChip, Disclaimer, OptionalBadge, TentativeBadge, ddayCla
 import { useTimeline } from '../lib/useTimeline';
 import { useToggleCheck } from '../lib/useToggleCheck';
 import { useTrackOpen } from '../lib/useTrackOpen';
-import { SHARE_URL, eventShareText, shareToastMessage, shareWith } from '../lib/share';
+import { eventShareText, eventShareUrl, shareToastMessage, shareWith } from '../lib/share';
 import { useToast } from '../lib/toast';
 import { track } from '../lib/analytics';
 
@@ -34,7 +34,7 @@ export default function EventDetailModal({
   const toggleCheck = useToggleCheck();
   const toast = useToast();
   const shareEvent = async () => {
-    const out = await shareWith({ title: `가치육아 · ${event.title}`, text: eventShareText(event), url: SHARE_URL });
+    const out = await shareWith({ title: `가치육아 · ${event.title}`, text: eventShareText(event), url: eventShareUrl(event.id) });
     if (out !== 'cancelled') track('event_share', { id: event.id, result: out });
     const msg = out === 'copied' ? '내용과 링크를 복사했어요. 붙여넣기로 보내 주세요.' : shareToastMessage(out);
     if (msg) toast(msg);
